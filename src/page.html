@@ -28,7 +28,7 @@ table,tbody{display:block}thead{display:none}tbody tr{position:relative;display:
 <div class="scroll"><table><thead><tr><th>最新公告 ↓</th><th>案号</th><th>涉及商品</th><th class="industry">所属行业</th><th>措施类型</th><th>最新进度</th><th>程序状态</th><th>本次公告税率</th><th></th></tr></thead><tbody id="body"></tbody></table></div><div class="bottom"><span id="range"></span><div class="group"><select aria-label="每页案件数" id="size"><option value="15">15 条/页</option><option value="30">30 条/页</option><option value="60">60 条/页</option></select><button id="prev">上一页</button><span id="pages"></span><button id="next">下一页</button></div></div></section>
 </div>
 <footer>来源　<a href="https://tron.trade.ec.europa.eu/investigations/home" target="_blank" rel="noopener">欧委会 TRON</a>　·　<a href="https://eur-lex.europa.eu/" target="_blank" rel="noopener">EUR-Lex 欧盟公报</a>　　点击案件查看历次公告和企业税率。税率按公告列示，实际适用范围以法规及后续修订为准。</footer>
-</main><dialog id="dialog"><div class="close"><strong id="label"></strong><button id="dismiss" aria-label="关闭">×</button></div><div class="inside" id="detail"></div></dialog>
+</main><dialog id="dialog" aria-labelledby="label"><div class="close"><button id="panelBack" type="button">← 返回</button><strong id="label"></strong><button id="dismiss" type="button" aria-label="关闭全部" title="关闭全部">×</button></div><div class="inside" id="detail"></div></dialog>
 <script>
 const db=/*DATA*/;
 const $=id=>document.getElementById(id),cases=db.cases,events=cases.flatMap(c=>c.events),latest=c=>c.events[0],esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),nameOf=c=>c.cn||c.en;
@@ -67,8 +67,57 @@ $('tabs').onclick=e=>{let b=e.target.closest('button');if(b){tab=+b.dataset.i;re
 for(let id of ['q','kind','industry','stage','sort','size'])$(id).oninput=reset;
 $('reset').onclick=()=>{tab=0;$('q').value='';for(let s of $('cases').querySelectorAll('select'))s.selectedIndex=0;reset()};
 for(let id of ['prev','next'])$(id).onclick=()=>{page+=id==='prev'?-1:1;draw();$('tabs').scrollIntoView()};
-function modal(label,html){$('label').textContent=label;$('detail').innerHTML=html;$('dialog').showModal();$('dialog').scrollTop=0}
-$('dismiss').onclick=()=>$('dialog').close();$('dialog').onclick=e=>{if(e.clientX<$('dialog').getBoundingClientRect().left)$('dialog').close()};
+// Keep the actual list nodes so returning preserves their handlers and scroll position.
+const panel=$('dialog'),panelStack=[];
+history.scrollRestoration='manual';
+let depth=0,goingBack=false;
+function displayPanel(next){
+  if(depth){
+    const current=panelStack[depth-1];
+    current.top=panel.scrollTop;
+    current.focus=document.activeElement;
+  }
+  depth=next;
+  if(!depth){
+    panel.close();
+    $('detail').replaceChildren();
+    const {x,y}=panelStack[0];
+    window.scrollTo(x,y);
+    requestAnimationFrame(()=>{if(!depth)window.scrollTo(x,y)});
+    return;
+  }
+  const view=panelStack[depth-1];
+  $('label').textContent=view.label;
+  $('panelBack').textContent='← '+view.back;
+  $('detail').replaceChildren(view.content);
+  if(!panel.open)panel.showModal();
+  (view.focus||$('panelBack')).focus({preventScroll:true});
+  panel.scrollTop=view.top;
+}
+function modal(label,html){
+  const content=document.createElement('div');
+  content.innerHTML=html;
+  const back=depth?'返回公告':!$('analysis').hidden?'返回统计':!$('cases').hidden?'返回列表':'返回';
+  const key=Date.now()+'-'+Math.random();
+  panelStack.length=depth;
+  panelStack.push({label,content,back,key,top:0,x:window.scrollX,y:window.scrollY});
+  history.pushState({panelKey:key},'');
+  displayPanel(depth+1);
+}
+function exitPanel(all=false){
+  if(!depth||goingBack)return;
+  goingBack=true;
+  history.go(all?-depth:-1);
+}
+window.addEventListener('popstate',event=>{
+  goingBack=false;
+  const index=panelStack.findIndex(view=>view.key===event.state?.panelKey);
+  if(depth||index>=0)displayPanel(index+1);
+});
+$('panelBack').onclick=()=>exitPanel();
+$('dismiss').onclick=()=>exitPanel(true);
+panel.oncancel=e=>{e.preventDefault();exitPanel(true)};
+panel.onclick=e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)exitPanel(true)};
 function show(c){
  let rows=[...(c.statusNote?[["状态说明",c.statusNote]]:[]),['程序类型',c.proc],['涉华范围',c.scope],['所属行业',c.industry],['CN / TARIC 编码',c.codes?.join('、')||'见官方案卷'],...Object.entries(c.milestones||{}).map(([k,v])=>[labels[k],v])];
  modal(c.no+'　案件详情','<h2>'+esc(nameOf(c))+'</h2><p class="sub">'+esc(c.en)+'</p><div class="flex">'+tag(c)+status(c)+link(c.url,'欧委会案卷')+'</div><div class="box">'+rows.map(([k,v])=>'<div><b>'+k+'</b>'+esc(v)+'</div>').join('')+'</div><small>初裁、终裁节点为案卷列示日期，可能调整。税率仅对应各次公告，适用条件、豁免和后续修订请查阅原文。</small><h3>公告时间线</h3>'+
