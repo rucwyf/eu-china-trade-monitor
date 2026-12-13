@@ -12,16 +12,21 @@ button,input,select{font:inherit;color:inherit;background:white;border:1px solid
 @media(max-width:1050px){.industry{display:none}.tools .right{display:none}.group{gap:6px}.summary>div{padding:0 14px}.chart{gap:4px}}
 @media(max-width:760px){.brand small,.desktop{display:none}.nav{height:51px}.title{margin:16px 0}h1{font-size:21px}.primary{padding:8px 10px;font-size:12px}.sub{font-size:12px}.summary{grid-template-columns:repeat(3,1fr);padding:13px 0 24px;margin-bottom:13px}.summary>div{padding:0 10px}.summary>div:nth-child(3){border:none}.metric{font-size:12px}.num{font-size:25px}.summary small{font-size:11px}.trend{grid-column:1/-1;border-top:1px solid var(--line);margin:12px 4px 0;padding-top:10px!important}.tabs{padding:0 11px;gap:16px;overflow:auto}.tabs button{font-size:13px}.tabs span{padding-left:3px;font-size:11px}.tools{padding:12px;gap:6px}.search{flex-basis:100%;max-width:none}.tools select{max-width:calc(33.33% - 4px);flex:1;padding:6px 3px;height:34px;font-size:12px}.tools select:nth-of-type(4){max-width:48%}.tools .right{display:block;font-size:11px}.bottom{padding:10px;gap:6px}.bottom .group{gap:5px}.bottom button,.bottom select{padding:4px 6px}.inside{padding:8px 17px}.firm{grid-template-columns:1fr 55px 70px}
 table,tbody{display:block}thead{display:none}tbody tr{position:relative;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:6px 9px;padding:14px 12px;border-top:1px solid var(--line)}td,td:first-child{padding:0;border:0;font-size:12px}.prod{grid-row:1;grid-column:1/4;max-width:none;min-width:0;font-size:15px}.dt{grid-area:3/1/4/3;color:#667c8c}.progress{grid-area:3/3/4/5;text-align:right}.duty{grid-area:1/4;text-align:right}.arrow{display:none}.rate{font-size:13px}.code{grid-column:1}.tag{font-size:11px}.status{font-size:12px}.muted{font-size:11px}}
+/*views.css*/
 </style></head>
 <body>
 <header><div class="nav"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 10 16 3l14 7-14 7z" fill="#54d1bd"/><path d="m3 16 13 6.5L29 16M3 22l13 6.5L29 22" stroke="#d4fff8" stroke-width="2.6"/></svg>贸易防御观察<small>TRADE DEFENCE MONITOR</small></div><button id="help">ⓘ　数据说明</button></div></header>
 <main><section class="title"><div><h1>欧盟对华双反进度表</h1><div class="sub" id="asof"></div></div>
 <button class="primary" id="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出<span class="desktop"> CSV</span></button></section>
-<div id="alert"></div><section class="panel summary" id="summary"></section>
+<div id="alert"></div>
+<nav id="views" aria-label="页面导航"><a href="#cases">案件进度</a><a href="#analysis">统计分析</a><a href="#guide">双反流程</a></nav>
+/*views.html*/
+<div id="cases"><section class="panel summary" id="summary"></section>
 <section class="panel"><div class="tabs" id="tabs"></div>
 <div class="tools"><label class="search"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6.5"/><path d="m13 13 5 5"/></svg><input type="search" aria-label="搜索" id="q" placeholder="搜索商品、案号、法规号或编码"></label>
 <select id="kind" aria-label="措施类型"></select><select id="industry" aria-label="行业"></select><select id="stage" aria-label="最新阶段"></select><select id="sort" aria-label="排序"><option>最新公告优先</option><option>最早公告优先</option><option>下个节点优先</option></select><button class="clear" id="reset">重置</button><small class="right" id="count"></small></div>
 <div class="scroll"><table><thead><tr><th>最新公告 ↓</th><th>案号</th><th>涉及商品</th><th class="industry">所属行业</th><th>措施类型</th><th>最新进度</th><th>程序状态</th><th>本次公告税率</th><th></th></tr></thead><tbody id="body"></tbody></table></div><div class="bottom"><span id="range"></span><div class="group"><select aria-label="每页案件数" id="size"><option value="15">15 条/页</option><option value="30">30 条/页</option><option value="60">60 条/页</option></select><button id="prev">上一页</button><span id="pages"></span><button id="next">下一页</button></div></div></section>
+</div>
 <footer>来源　<a href="https://tron.trade.ec.europa.eu/investigations/home" target="_blank" rel="noopener">欧委会 TRON</a>　·　<a href="https://eur-lex.europa.eu/" target="_blank" rel="noopener">EUR-Lex 欧盟公报</a>　　点击案件查看历次公告和企业税率。税率按公告列示，实际适用范围以法规及后续修订为准。</footer>
 </main><dialog id="dialog"><div class="close"><strong id="label"></strong><button id="dismiss" aria-label="关闭">×</button></div><div class="inside" id="detail"></div></dialog>
 <script>
@@ -60,7 +65,7 @@ function draw(){
 function reset(){page=1;draw()}
 $('tabs').onclick=e=>{let b=e.target.closest('button');if(b){tab=+b.dataset.i;reset()}};
 for(let id of ['q','kind','industry','stage','sort','size'])$(id).oninput=reset;
-$('reset').onclick=()=>{tab=0;$('q').value='';for(let s of document.querySelectorAll('select'))s.selectedIndex=0;reset()};
+$('reset').onclick=()=>{tab=0;$('q').value='';for(let s of $('cases').querySelectorAll('select'))s.selectedIndex=0;reset()};
 for(let id of ['prev','next'])$(id).onclick=()=>{page+=id==='prev'?-1:1;draw();$('tabs').scrollIntoView()};
 function modal(label,html){$('label').textContent=label;$('detail').innerHTML=html;$('dialog').showModal();$('dialog').scrollTop=0}
 $('dismiss').onclick=()=>$('dialog').close();$('dialog').onclick=e=>{if(e.clientX<$('dialog').getBoundingClientRect().left)$('dialog').close()};
@@ -73,9 +78,14 @@ $('body').onclick=e=>{let r=e.target.closest('[data-n]');if(r)show(results[+r.da
 $('body').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}};
 $('help').onclick=()=>modal('数据说明','<h2>如何阅读进度表</h2><h3>范围与统计</h3><p>自 2022 年起，按欧委会案号汇总涉及中国的反倾销、反补贴及相关复审、反规避程序。未覆盖此前所有存量措施。公告按产品与税种分别计数，发布日期与生效日可能不同。已结案仅指程序结束。</p><h3>税率口径</h3><p>仅展示最新一条公告中识别出的中国企业税率或单位税额区间，点击案件查看历史。横线表示该节点未列示提取结果，不代表零税率。复审立案期间可能仍有原措施。税率取自法规条款，配额、价格承诺、豁免、发票要求及后续修订须单独核对。</p><h3>更新方式</h3><p>历史整理截至 '+db.baseline+'。之后根据 TRON 在查清单、公告及案卷更新，使用欧盟出版局的法规正文解析税率。新产品暂缺中文译名时显示英文。已提取 '+events.filter(e=>e.rate).length+' 条公告税率。自动分类和解析可能存在遗漏。</p><p>TRON 数据时间（北京时间） '+new Date(db.sourceTimestamp+28800000).toISOString().slice(0,16).replace("T"," ")+'<br>本站检查日期 '+db.checked+'</p>'+db.warnings.map(w=>'<div>'+esc(w)+'</div>').join(''));
 $('export').onclick=()=>{
+ if(!$('analysis').hidden)return exportMatches();
  const rows=[['案号','商品','英文名称','行业','税种','程序','状态','CN编码','最新公告','进度','法规号','本次公告税率或税额','下个节点','节点日期','案卷','法规'],...results.map(c=>{let e=latest(c),n=nextDate(c);return [c.no,nameOf(c),c.en,c.industry,c.kind,c.proc,c.status,c.codes?.map(x=>x).join('、'),e.date,e.stage,e.doc,rate(e),n?labels[n[0]]:'',n?.[1],c.url,e.url]})];
+ saveCsv(rows)
+};
+function saveCsv(rows){
  const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='欧盟双反_'+db.checked+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=($('analysis').hidden?'欧盟双反_':'双反事件_'+$('from').value+'_')+($('analysis').hidden?db.checked:$('to').value)+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 };
 draw();
+/*views.js*/
 </script></body></html>

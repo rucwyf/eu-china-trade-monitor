@@ -182,7 +182,10 @@ def render(db):
         if not c['url'].startswith(TRON) or not all(e['url'].startswith(('https://eur-lex.europa.eu/','https://tron.trade.ec.europa.eu/')) for e in c['events']):
             raise ValueError('Unexpected link '+c['no'])
     data=json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
-    page=(ROOT/'src/page.html').read_text('utf8').replace('/*DATA*/',data)
+    page=(ROOT/'src/page.html').read_text('utf8')
+    for asset in ('views.css', 'views.html', 'views.js'):
+        page=page.replace('/*'+asset+'*/',(ROOT/'src'/asset).read_text('utf8'))
+    page=page.replace('/*DATA*/',data)
     target=ROOT/'site/index.html'
     target.with_suffix('.tmp').write_text(page,'utf8')
     DB.with_suffix('.tmp').write_text(json.dumps(db,ensure_ascii=False,indent=1)+'\n','utf8')

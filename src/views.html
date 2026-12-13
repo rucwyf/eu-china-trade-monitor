@@ -1,0 +1,70 @@
+<section id="analysis" hidden aria-label="统计分析">
+  <div class="panel filters">
+    <div class="filterline">
+      <strong>公告日期</strong>
+      <div id="periods" class="seg">
+        <button data-p="3">近 3 个月</button><button data-p="12">近 12 个月</button><button data-p="year">今年</button><button data-p="all">全部</button>
+      </div>
+      <div class="dates"><input aria-label="起始日期" id="from" type="date"><span>至</span><input aria-label="结束日期" id="to" type="date"></div>
+      <button class="clear right" id="resetStats">重置筛选</button>
+    </div>
+    <div class="filterline" id="facets"></div>
+    <div id="picks"></div>
+    <small>按公告发布日期筛选，含首尾两天。近 3 个月和近 12 个月均含检查日所在月。各项可多选，同一项内取并集。</small>
+  </div>
+  <div id="statsEmpty" hidden class="panel empty" role="status"></div>
+  <div id="statsContent">
+    <div id="totals" class="panel" aria-live="polite"></div>
+    <div class="panel graph">
+      <div class="graphhead">
+        <h3>时间分布</h3>
+        <div class="legend"><span>反倾销</span><span>反补贴</span></div>
+        <div id="basis" class="seg right"><button data-mode="cases" aria-pressed="true">案件数</button><button data-mode="events" aria-pressed="false">事件数</button></div>
+        <select id="interval" aria-label="时间粒度"><option value="auto">自动分期</option><option value="1">按月</option><option value="3">按季</option><option value="12">按年</option></select>
+      </div>
+      <div id="series" class="hscroll"></div>
+      <small id="modeHint"></small>
+    </div>
+    <div class="pair">
+      <section class="panel graph"><div class="graphhead"><h3>行业分布</h3><small class="right" id="industryHint"></small></div><div id="industries"></div></section>
+      <section class="panel graph"><div class="graphhead"><h3>进度分布</h3><small class="right" id="stageHint"></small></div><div id="stages"></div></section>
+    </div>
+    <section class="panel graph">
+      <div class="graphhead"><h3>匹配公告</h3><small id="matchCount"></small><button class="clear right" id="downloadEvents">导出事件明细 ↓</button></div>
+      <div id="matches"></div><button id="more">显示更多</button>
+    </section>
+  </div>
+</section>
+<section id="guide" hidden aria-label="双反流程">
+  <article class="panel guideBox">
+    <h2>从投诉到终裁，通常要多久？</h2>
+    <p class="sub">原始调查以立案日为起点。欧委会尽可能在一年内结束调查，反倾销最迟 14 个月，反补贴最迟 13 个月。</p>
+    <div class="lanes" id="lanes"></div>
+    <small>色带表示法律允许开始征收临时税的时间窗口，菱形标记调查结束的最迟时间。是否征税取决于调查结果。</small>
+    <div class="definitions">
+      <div><b class="tag">反倾销</b>调查出口价格是否低于正常价值，以及倾销是否给欧盟产业造成损害。</div>
+      <div><b class="tag as">反补贴</b>调查企业是否获得可抵消的特定补贴，以及受补贴进口是否给欧盟产业造成损害。</div>
+    </div>
+    <h3>原始调查的六个节点</h3>
+    <ol class="steps">
+      <li><b>受理投诉</b><strong>收到有效投诉后 45 天内</strong><p>欧委会审查证据。符合条件的，发布立案公告。这个阶段不计入立案后的调查期限。</p></li>
+      <li><b>立案与问卷</b><strong>收到调查问卷后至少有 30 天答复</strong><p>公告列明商品范围、原产地及参与方式。参与抽样和登记为利害关系方的期限可能更短，企业需逐项查看公告。</p></li>
+      <li><b>核查与进口登记</b><strong>调查期间可并行，进口登记最长 9 个月</strong><p>欧委会核查企业数据、损害和因果关系。海关登记为可能的追溯征税留存记录，登记本身不产生税款。</p></li>
+      <li><b>预披露</b><strong>拟征临时税前 4 周</strong><p>依规提出请求的利害关系方可获知拟议税率。预披露后仍可纠正计算错误，税率可能调整。</p></li>
+      <li><b>初裁与临时税</b><strong>最早在立案后 60 天</strong><p>反倾销通常在 7 个月内、最迟 8 个月，反补贴最迟 9 个月。欧委会可不征临时税而继续调查。</p></li>
+      <li><b>终裁或终止</b><strong>反倾销最迟 14 个月，反补贴最迟 13 个月</strong><p>欧委会综合考虑调查结果和欧盟利益，可征收最终税、接受价格承诺或终止调查。生效日及企业适用税率以法规为准。</p></li>
+    </ol>
+    <div class="after"><h3>结案之后还会征税吗？</h3><p>可能会。最终措施通常有效 5 年。到期前若启动日落复审，原措施通常在复审期间继续适用。日落复审一般在 12 个月内完成，最长 15 个月。期中复审可因情况变化而调整措施。</p></div>
+    <div class="sources">官方依据　
+    <a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2016/1036">反倾销基本条例</a>
+    <a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2016/1037">反补贴基本条例</a>
+    <a target="_blank" rel="noopener" href="https://policy.trade.ec.europa.eu/enforcement-and-protection/trade-defence/anti-dumping-measures/anti-dumping-reviews_en">反倾销复审</a>
+    <a target="_blank" rel="noopener" href="https://policy.trade.ec.europa.eu/enforcement-and-protection/trade-defence/anti-subsidy-measures/anti-subsidy-reviews_en">反补贴复审</a></div>
+  </article>
+  <article class="panel guideBox">
+    <h2>本站案件实际用了多久？</h2>
+    <p class="sub">下表按公告日期计算从立案至对应节点的中位天数，随案件数据更新。每个案号在每行最多计一次。</p>
+    <div id="duration"></div>
+    <small>前三行只统计原始调查，末行从日落复审立案日算起。只纳入两个节点均有记录的案件，未到该阶段的案件不计入。样本偏少时请谨慎解读，个案以欧委会案卷为准。</small>
+  </article>
+</section>

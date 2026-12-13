@@ -2,6 +2,12 @@
 
 直接打开 [site/index.html](site/index.html) 即可离线使用。页面不加载第三方脚本、字体或统计服务。点击案号所在行查看对应公告、企业税率与官方链接。CSV 导出当前筛选下的全部案件，每案一行。
 
+## 查看流程和统计
+
+页面上方可切换案件进度、[统计分析](https://rucwyf.github.io/eu-china-trade-monitor/#analysis) 和 [双反流程](https://rucwyf.github.io/eu-china-trade-monitor/#guide)。统计页按每条历史公告的日期和阶段筛选，支持多选措施、进度和行业。时间分布、行业和进度图可在案件与事件之间切换。点击柱形或条形可核对匹配公告。统计页 CSV 每条程序事件一行。案件进度页仍按最新公告和当前程序状态筛选，每个案号一行。
+
+流程页中位数按同一案号首次立案至相应首条公告的自然日差计算。日落复审单独统计，未观测到相应节点的案件不参与该行计算。历史耗时不代表个案法定期限。
+
 ## 更新和发布
 
 GitHub Pages 需要在 Settings → Pages → Build and deployment 中选择 GitHub Actions。工作流在推送到 main 后发布已保存的数据，每天北京时间 07:17 计划检查一次。GitHub 排队可能导致延迟。Actions → Update and publish → Run workflow 可手动刷新。公共仓库长期无活动可能暂停定时任务。

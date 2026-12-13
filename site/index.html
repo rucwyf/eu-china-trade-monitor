@@ -12,16 +12,173 @@ button,input,select{font:inherit;color:inherit;background:white;border:1px solid
 @media(max-width:1050px){.industry{display:none}.tools .right{display:none}.group{gap:6px}.summary>div{padding:0 14px}.chart{gap:4px}}
 @media(max-width:760px){.brand small,.desktop{display:none}.nav{height:51px}.title{margin:16px 0}h1{font-size:21px}.primary{padding:8px 10px;font-size:12px}.sub{font-size:12px}.summary{grid-template-columns:repeat(3,1fr);padding:13px 0 24px;margin-bottom:13px}.summary>div{padding:0 10px}.summary>div:nth-child(3){border:none}.metric{font-size:12px}.num{font-size:25px}.summary small{font-size:11px}.trend{grid-column:1/-1;border-top:1px solid var(--line);margin:12px 4px 0;padding-top:10px!important}.tabs{padding:0 11px;gap:16px;overflow:auto}.tabs button{font-size:13px}.tabs span{padding-left:3px;font-size:11px}.tools{padding:12px;gap:6px}.search{flex-basis:100%;max-width:none}.tools select{max-width:calc(33.33% - 4px);flex:1;padding:6px 3px;height:34px;font-size:12px}.tools select:nth-of-type(4){max-width:48%}.tools .right{display:block;font-size:11px}.bottom{padding:10px;gap:6px}.bottom .group{gap:5px}.bottom button,.bottom select{padding:4px 6px}.inside{padding:8px 17px}.firm{grid-template-columns:1fr 55px 70px}
 table,tbody{display:block}thead{display:none}tbody tr{position:relative;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:6px 9px;padding:14px 12px;border-top:1px solid var(--line)}td,td:first-child{padding:0;border:0;font-size:12px}.prod{grid-row:1;grid-column:1/4;max-width:none;min-width:0;font-size:15px}.dt{grid-area:3/1/4/3;color:#667c8c}.progress{grid-area:3/3/4/5;text-align:right}.duty{grid-area:1/4;text-align:right}.arrow{display:none}.rate{font-size:13px}.code{grid-column:1}.tag{font-size:11px}.status{font-size:12px}.muted{font-size:11px}}
+[hidden]{display:none!important}
+body{--ad:#177c83;--as:#8464b6}
+#views{display:flex;gap:28px;border-bottom:1px solid #cfdae0;margin:0 0 18px}
+#views a{font-weight:600;font-size:15px;color:#5a7185;padding:5px 3px 11px;text-decoration:none;border-bottom:3px solid transparent}
+#views [aria-current],#views a:hover{color:var(--teal);border-color:var(--teal)}
+.filters,.graph,.guideBox{padding:20px 24px;margin-bottom:16px}
+.filters{overflow:visible}
+.filterline,.dates,.seg,.graphhead,.legend,#picks,.definitions,.pair,.sources{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.filterline{margin-bottom:13px}.filters small,#modeHint,.guideBox small{display:block;line-height:1.8}
+.seg{gap:2px;padding:3px;background:#eef3f5;border-radius:8px}
+.seg button{padding:5px 12px;background:none;border:none;color:#4c6475;font-size:13px}
+.seg [aria-pressed=true]{background:white;color:var(--teal);font-weight:600;box-shadow:0 1px 4px #244d6026}
+.dates input,.graph select{font-size:13px;height:35px;padding:5px 9px;min-width:0}
+.drill{display:block;text-align:left;width:100%;margin:7px 0;padding:12px}
+.dates{gap:8px;color:#516777}
+.picker{position:relative;flex:1;min-width:132px;max-width:320px}
+.picker summary{list-style:none;padding:9px 13px;border:1px solid var(--line);border-radius:7px;cursor:pointer;font-size:13px;background:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picker summary::-webkit-details-marker{display:none}.picker summary:before{content:'⌄';float:right;margin-left:8px;line-height:16px}
+.picker[open] summary,.picker.selected summary{color:var(--teal);border-color:#56a79f;background:#f5fbfa}
+.menu{position:absolute;z-index:5;top:calc(100% + 6px);width:max(100%,230px);max-width:85vw;background:white;box-shadow:0 8px 30px #10324020;border-radius:9px;border:1px solid var(--line);padding:0 8px 7px;max-height:min(385px,50vh);overflow-y:auto}
+.picker:last-child .menu{right:0}.menu label,.menu .flex{display:flex;align-items:center;padding:7px;gap:8px;font-size:13px;cursor:pointer}
+.menu .flex{border-bottom:1px solid var(--line);position:sticky;top:0;background:white}
+.menu label:hover{background:#f2f8f8}.menu input{accent-color:var(--teal);width:15px;height:15px}
+#picks{gap:6px}#picks button{background:#e6f4f2;color:#006e66;border:0;padding:4px 9px;font-size:12px;margin-bottom:10px}
+#totals{margin-bottom:16px;display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0}
+#totals>div{padding:0 24px;border-right:1px solid var(--line)}#totals>div:last-child{border:0}
+#totals .num{font-size:30px}
+.graphhead{margin-bottom:15px;gap:13px}.graphhead h3{margin-right:6px}
+.legend{font-size:12px;color:#506677}.legend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ad);margin-right:6px}
+.legend span+span:before{background:var(--as)}
+.hscroll{overflow-x:auto;padding:3px 0 10px}
+.plot{display:flex;align-items:stretch;height:174px;background:repeating-linear-gradient(to top,#e4ecef 0 1px,transparent 1px 35px);margin:0 0 24px}
+.plot button{border:0;flex:1;position:relative;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;padding:0;background:none;color:#29495c;font:600 12px Arial;border-radius:0}
+.plot button:hover,.rank:hover,.match:hover{background:#edf7f6}
+.plot button:focus-visible{outline-offset:-2px}
+.plot i{width:min(48%,44px);display:block;flex-shrink:0}
+.plot strong{margin-bottom:4px}.plot em{position:absolute;top:calc(100% + 6px);font:12px Arial;color:#586f83}
+.adBar{background:var(--ad)}.asBar{background:var(--as)}
+.pair{align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rank,.match{display:grid;width:100%;background:none;border:none;padding:8px 3px;gap:10px;align-items:center;text-align:left;font-size:13px}
+.rank{grid-template-columns:minmax(105px,34%) 1fr 33px 54px}
+.rank b,.rank small{text-align:right}.track{display:flex;background:#eff4f6;border-radius:3px;overflow:hidden;height:12px}.track i{display:block}
+#stages .rank{grid-template-columns:minmax(110px,34%) 1fr 33px}
+.expand{margin:10px auto 0;display:block;font-size:12px}
+.match{grid-template-columns:90px 86px 1.3fr .9fr 58px 130px;min-height:48px;border-radius:0;border-top:1px solid var(--line)}
+.match .tag{justify-self:start}.match .code{overflow-wrap:anywhere}
+#more{display:block;margin:12px auto 0;font-size:13px}
+.guideBox{padding:26px 32px}.guideBox h2{font-size:21px}.guideBox h3{margin:20px 0 10px}
+.lanes{padding:22px 20px 12px;margin:20px 0 6px;background:#f5f8fa;border-radius:9px}
+.lane{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:14px;margin:8px 20px 26px 0}
+.lane>strong{color:var(--ad)}.lane+.lane>strong{color:var(--as)}
+.rail{position:relative;height:30px;background:linear-gradient(#cadbe0,#cadbe0) left center/100% 2px no-repeat}
+.window{position:absolute;height:100%;color:white;border-radius:5px;display:grid;place-items:center;font-weight:600;font-size:13px}
+.deadline{position:absolute;transform:translateX(-100%);line-height:30px;white-space:nowrap;font-weight:600;background:#f5f8fa;padding-left:8px}
+.deadline:after{content:'';display:inline-block;width:10px;height:10px;background:currentColor;transform:rotate(45deg);margin-left:8px}
+.rail em{position:absolute;top:105%;font-size:12px;font-style:normal;white-space:nowrap;color:#546c7d;transform:translateX(-50%)}
+.definitions{margin:20px 0 25px;align-items:start}.definitions>div{flex:1;min-width:225px;line-height:1.9;background:#f4f7fa;padding:13px;border-radius:6px}.definitions b{margin-right:8px}
+.steps{padding:0;counter-reset:step;list-style:none;margin:16px 0 0 13px}
+.steps li{position:relative;padding:0 0 21px 28px;border-left:2px solid #c3e4e0}
+.steps li:last-child{border-color:transparent}.steps li:before{counter-increment:step;content:counter(step);background:var(--teal);color:white;position:absolute;left:-14px;top:-1px;width:26px;height:26px;border-radius:50%;font:bold 13px/26px Arial;text-align:center}
+.steps b{font-size:15px;display:inline-block;width:154px}.steps strong{color:var(--teal);font-size:14px}.steps p,.after p{color:#4e6578;margin-top:5px;line-height:1.85}
+.after{padding:15px 18px;background:#eef7f6;border-radius:8px}.after h3{margin:0}
+.sources{font-size:13px;gap:14px;margin-top:17px}
+#duration{margin:14px 0}.durRow{display:grid;grid-template-columns:1.2fr 1fr 1fr;border-bottom:1px solid var(--line);padding:11px 12px;gap:8px}.durRow:first-child{background:#f5f8fa}.durRow span{font-size:12px;color:var(--dim);margin-left:9px}
+@media(max-width:900px){
+.pair{grid-template-columns:1fr;gap:0}.match{grid-template-columns:86px 78px 1fr 58px 110px}.match .sector{display:none}
+#totals>div{padding:0 12px}.filters,.graph,.guideBox{padding:16px}
+}
+@media(max-width:690px){
+#views{gap:23px;margin-bottom:12px}#views a{font-size:14px}.graphhead{gap:8px}.graphhead .legend{margin-left:auto}
+#basis{margin-left:0}.graphhead:has(#basis) h3{min-width:42%}
+.filterline{gap:7px}.filterline>strong{display:none}.dates{order:3;display:grid;width:100%;grid-template-columns:1fr auto 1fr}.dates input{width:100%;font-size:12px}
+.seg button{padding:6px 7px;font-size:12px}#resetStats{font-size:12px}
+.picker{min-width:0}.picker summary{padding:9px 6px;font-size:12px}.picker summary:before{margin-left:2px}
+.picker:nth-child(2) .menu{left:50%;transform:translateX(-50%)}
+#totals{grid-template-columns:1fr 1fr;row-gap:16px}#totals .num{font-size:25px}#totals small,.filters small,.graph small{font-size:12px}
+.rank{gap:5px;grid-template-columns:36% 1fr 24px 43px;font-size:12px}
+.match{grid-template-columns:78px 1fr auto;gap:4px 8px;font-size:12px}.match strong{grid-area:2/1/3/3}.match .tag{grid-area:1/3}.match .phase{text-align:right}
+.guideBox h2{font-size:18px}.steps b,.steps strong{display:block;width:auto}.steps strong{font-size:13px;margin:3px 0}.steps p,.after p{font-size:13px}
+.lanes{padding:9px 10px 10px}.lane{display:block;margin:2px 11px 25px 10px}.window,.deadline,.rail em{font-size:11px}.deadline{padding-left:3px}.deadline:after{width:7px;height:7px;margin-left:5px}.rail{margin-top:5px}
+.durRow{font-size:12px;padding:10px 0}.durRow span{display:block;margin-left:0}
+}
+
 </style></head>
 <body>
 <header><div class="nav"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 10 16 3l14 7-14 7z" fill="#54d1bd"/><path d="m3 16 13 6.5L29 16M3 22l13 6.5L29 22" stroke="#d4fff8" stroke-width="2.6"/></svg>贸易防御观察<small>TRADE DEFENCE MONITOR</small></div><button id="help">ⓘ　数据说明</button></div></header>
 <main><section class="title"><div><h1>欧盟对华双反进度表</h1><div class="sub" id="asof"></div></div>
 <button class="primary" id="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出<span class="desktop"> CSV</span></button></section>
-<div id="alert"></div><section class="panel summary" id="summary"></section>
+<div id="alert"></div>
+<nav id="views" aria-label="页面导航"><a href="#cases">案件进度</a><a href="#analysis">统计分析</a><a href="#guide">双反流程</a></nav>
+<section id="analysis" hidden aria-label="统计分析">
+  <div class="panel filters">
+    <div class="filterline">
+      <strong>公告日期</strong>
+      <div id="periods" class="seg">
+        <button data-p="3">近 3 个月</button><button data-p="12">近 12 个月</button><button data-p="year">今年</button><button data-p="all">全部</button>
+      </div>
+      <div class="dates"><input aria-label="起始日期" id="from" type="date"><span>至</span><input aria-label="结束日期" id="to" type="date"></div>
+      <button class="clear right" id="resetStats">重置筛选</button>
+    </div>
+    <div class="filterline" id="facets"></div>
+    <div id="picks"></div>
+    <small>按公告发布日期筛选，含首尾两天。近 3 个月和近 12 个月均含检查日所在月。各项可多选，同一项内取并集。</small>
+  </div>
+  <div id="statsEmpty" hidden class="panel empty" role="status"></div>
+  <div id="statsContent">
+    <div id="totals" class="panel" aria-live="polite"></div>
+    <div class="panel graph">
+      <div class="graphhead">
+        <h3>时间分布</h3>
+        <div class="legend"><span>反倾销</span><span>反补贴</span></div>
+        <div id="basis" class="seg right"><button data-mode="cases" aria-pressed="true">案件数</button><button data-mode="events" aria-pressed="false">事件数</button></div>
+        <select id="interval" aria-label="时间粒度"><option value="auto">自动分期</option><option value="1">按月</option><option value="3">按季</option><option value="12">按年</option></select>
+      </div>
+      <div id="series" class="hscroll"></div>
+      <small id="modeHint"></small>
+    </div>
+    <div class="pair">
+      <section class="panel graph"><div class="graphhead"><h3>行业分布</h3><small class="right" id="industryHint"></small></div><div id="industries"></div></section>
+      <section class="panel graph"><div class="graphhead"><h3>进度分布</h3><small class="right" id="stageHint"></small></div><div id="stages"></div></section>
+    </div>
+    <section class="panel graph">
+      <div class="graphhead"><h3>匹配公告</h3><small id="matchCount"></small><button class="clear right" id="downloadEvents">导出事件明细 ↓</button></div>
+      <div id="matches"></div><button id="more">显示更多</button>
+    </section>
+  </div>
+</section>
+<section id="guide" hidden aria-label="双反流程">
+  <article class="panel guideBox">
+    <h2>从投诉到终裁，通常要多久？</h2>
+    <p class="sub">原始调查以立案日为起点。欧委会尽可能在一年内结束调查，反倾销最迟 14 个月，反补贴最迟 13 个月。</p>
+    <div class="lanes" id="lanes"></div>
+    <small>色带表示法律允许开始征收临时税的时间窗口，菱形标记调查结束的最迟时间。是否征税取决于调查结果。</small>
+    <div class="definitions">
+      <div><b class="tag">反倾销</b>调查出口价格是否低于正常价值，以及倾销是否给欧盟产业造成损害。</div>
+      <div><b class="tag as">反补贴</b>调查企业是否获得可抵消的特定补贴，以及受补贴进口是否给欧盟产业造成损害。</div>
+    </div>
+    <h3>原始调查的六个节点</h3>
+    <ol class="steps">
+      <li><b>受理投诉</b><strong>收到有效投诉后 45 天内</strong><p>欧委会审查证据。符合条件的，发布立案公告。这个阶段不计入立案后的调查期限。</p></li>
+      <li><b>立案与问卷</b><strong>收到调查问卷后至少有 30 天答复</strong><p>公告列明商品范围、原产地及参与方式。参与抽样和登记为利害关系方的期限可能更短，企业需逐项查看公告。</p></li>
+      <li><b>核查与进口登记</b><strong>调查期间可并行，进口登记最长 9 个月</strong><p>欧委会核查企业数据、损害和因果关系。海关登记为可能的追溯征税留存记录，登记本身不产生税款。</p></li>
+      <li><b>预披露</b><strong>拟征临时税前 4 周</strong><p>依规提出请求的利害关系方可获知拟议税率。预披露后仍可纠正计算错误，税率可能调整。</p></li>
+      <li><b>初裁与临时税</b><strong>最早在立案后 60 天</strong><p>反倾销通常在 7 个月内、最迟 8 个月，反补贴最迟 9 个月。欧委会可不征临时税而继续调查。</p></li>
+      <li><b>终裁或终止</b><strong>反倾销最迟 14 个月，反补贴最迟 13 个月</strong><p>欧委会综合考虑调查结果和欧盟利益，可征收最终税、接受价格承诺或终止调查。生效日及企业适用税率以法规为准。</p></li>
+    </ol>
+    <div class="after"><h3>结案之后还会征税吗？</h3><p>可能会。最终措施通常有效 5 年。到期前若启动日落复审，原措施通常在复审期间继续适用。日落复审一般在 12 个月内完成，最长 15 个月。期中复审可因情况变化而调整措施。</p></div>
+    <div class="sources">官方依据　
+    <a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2016/1036">反倾销基本条例</a>
+    <a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2016/1037">反补贴基本条例</a>
+    <a target="_blank" rel="noopener" href="https://policy.trade.ec.europa.eu/enforcement-and-protection/trade-defence/anti-dumping-measures/anti-dumping-reviews_en">反倾销复审</a>
+    <a target="_blank" rel="noopener" href="https://policy.trade.ec.europa.eu/enforcement-and-protection/trade-defence/anti-subsidy-measures/anti-subsidy-reviews_en">反补贴复审</a></div>
+  </article>
+  <article class="panel guideBox">
+    <h2>本站案件实际用了多久？</h2>
+    <p class="sub">下表按公告日期计算从立案至对应节点的中位天数，随案件数据更新。每个案号在每行最多计一次。</p>
+    <div id="duration"></div>
+    <small>前三行只统计原始调查，末行从日落复审立案日算起。只纳入两个节点均有记录的案件，未到该阶段的案件不计入。样本偏少时请谨慎解读，个案以欧委会案卷为准。</small>
+  </article>
+</section>
+
+<div id="cases"><section class="panel summary" id="summary"></section>
 <section class="panel"><div class="tabs" id="tabs"></div>
 <div class="tools"><label class="search"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6.5"/><path d="m13 13 5 5"/></svg><input type="search" aria-label="搜索" id="q" placeholder="搜索商品、案号、法规号或编码"></label>
 <select id="kind" aria-label="措施类型"></select><select id="industry" aria-label="行业"></select><select id="stage" aria-label="最新阶段"></select><select id="sort" aria-label="排序"><option>最新公告优先</option><option>最早公告优先</option><option>下个节点优先</option></select><button class="clear" id="reset">重置</button><small class="right" id="count"></small></div>
 <div class="scroll"><table><thead><tr><th>最新公告 ↓</th><th>案号</th><th>涉及商品</th><th class="industry">所属行业</th><th>措施类型</th><th>最新进度</th><th>程序状态</th><th>本次公告税率</th><th></th></tr></thead><tbody id="body"></tbody></table></div><div class="bottom"><span id="range"></span><div class="group"><select aria-label="每页案件数" id="size"><option value="15">15 条/页</option><option value="30">30 条/页</option><option value="60">60 条/页</option></select><button id="prev">上一页</button><span id="pages"></span><button id="next">下一页</button></div></div></section>
+</div>
 <footer>来源　<a href="https://tron.trade.ec.europa.eu/investigations/home" target="_blank" rel="noopener">欧委会 TRON</a>　·　<a href="https://eur-lex.europa.eu/" target="_blank" rel="noopener">EUR-Lex 欧盟公报</a>　　点击案件查看历次公告和企业税率。税率按公告列示，实际适用范围以法规及后续修订为准。</footer>
 </main><dialog id="dialog"><div class="close"><strong id="label"></strong><button id="dismiss" aria-label="关闭">×</button></div><div class="inside" id="detail"></div></dialog>
 <script>
@@ -60,7 +217,7 @@ function draw(){
 function reset(){page=1;draw()}
 $('tabs').onclick=e=>{let b=e.target.closest('button');if(b){tab=+b.dataset.i;reset()}};
 for(let id of ['q','kind','industry','stage','sort','size'])$(id).oninput=reset;
-$('reset').onclick=()=>{tab=0;$('q').value='';for(let s of document.querySelectorAll('select'))s.selectedIndex=0;reset()};
+$('reset').onclick=()=>{tab=0;$('q').value='';for(let s of $('cases').querySelectorAll('select'))s.selectedIndex=0;reset()};
 for(let id of ['prev','next'])$(id).onclick=()=>{page+=id==='prev'?-1:1;draw();$('tabs').scrollIntoView()};
 function modal(label,html){$('label').textContent=label;$('detail').innerHTML=html;$('dialog').showModal();$('dialog').scrollTop=0}
 $('dismiss').onclick=()=>$('dialog').close();$('dialog').onclick=e=>{if(e.clientX<$('dialog').getBoundingClientRect().left)$('dialog').close()};
@@ -73,9 +230,216 @@ $('body').onclick=e=>{let r=e.target.closest('[data-n]');if(r)show(results[+r.da
 $('body').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}};
 $('help').onclick=()=>modal('数据说明','<h2>如何阅读进度表</h2><h3>范围与统计</h3><p>自 2022 年起，按欧委会案号汇总涉及中国的反倾销、反补贴及相关复审、反规避程序。未覆盖此前所有存量措施。公告按产品与税种分别计数，发布日期与生效日可能不同。已结案仅指程序结束。</p><h3>税率口径</h3><p>仅展示最新一条公告中识别出的中国企业税率或单位税额区间，点击案件查看历史。横线表示该节点未列示提取结果，不代表零税率。复审立案期间可能仍有原措施。税率取自法规条款，配额、价格承诺、豁免、发票要求及后续修订须单独核对。</p><h3>更新方式</h3><p>历史整理截至 '+db.baseline+'。之后根据 TRON 在查清单、公告及案卷更新，使用欧盟出版局的法规正文解析税率。新产品暂缺中文译名时显示英文。已提取 '+events.filter(e=>e.rate).length+' 条公告税率。自动分类和解析可能存在遗漏。</p><p>TRON 数据时间（北京时间） '+new Date(db.sourceTimestamp+28800000).toISOString().slice(0,16).replace("T"," ")+'<br>本站检查日期 '+db.checked+'</p>'+db.warnings.map(w=>'<div>'+esc(w)+'</div>').join(''));
 $('export').onclick=()=>{
+ if(!$('analysis').hidden)return exportMatches();
  const rows=[['案号','商品','英文名称','行业','税种','程序','状态','CN编码','最新公告','进度','法规号','本次公告税率或税额','下个节点','节点日期','案卷','法规'],...results.map(c=>{let e=latest(c),n=nextDate(c);return [c.no,nameOf(c),c.en,c.industry,c.kind,c.proc,c.status,c.codes?.map(x=>x).join('、'),e.date,e.stage,e.doc,rate(e),n?labels[n[0]]:'',n?.[1],c.url,e.url]})];
+ saveCsv(rows)
+};
+function saveCsv(rows){
  const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='欧盟双反_'+db.checked+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=($('analysis').hidden?'欧盟双反_':'双反事件_'+$('from').value+'_')+($('analysis').hidden?db.checked:$('to').value)+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 };
 draw();
+// A row is one notice for one case. Filter rows before counting distinct cases.
+const historyRows=cases.flatMap(c=>c.events.map(e=>({c,e,kind:c.kind,industry:c.industry,stage:e.stage})))
+  .sort((a,b)=>b.e.date.localeCompare(a.e.date));
+const filters=[
+  {id:'kind',title:'措施类型'},
+  {id:'stage',title:'进度类型'},
+  {id:'industry',title:'所属行业'}
+];
+const firstDay=historyRows.at(-1).e.date.slice(0,4)+'-01-01';
+const distinct=(rows,key)=>new Set(rows.map(key)).size;
+const countCases=rows=>distinct(rows,r=>r.c.no);
+let matches=[],measure='cases',limit=10;
+const expanded=new Set();
+const countRows=rows=>measure==='cases'?countCases(rows):rows.length;
+const split=rows=>['反倾销','反补贴'].map(k=>countRows(rows.filter(r=>r.kind===k)));
+
+function buildFilters(){
+  for(const f of filters){
+    const box=document.createElement('details');
+    box.id='pick-'+f.id;
+    box.className='picker';
+    box.innerHTML='<summary></summary><div class="menu"><div class="flex"><button class="clear">不限</button><button class="clear right">完成</button></div></div>';
+    const menu=box.lastElementChild;
+    for(const val of new Set(historyRows.map(r=>r[f.id]))){
+      const label=document.createElement('label'),input=document.createElement('input');
+      input.type='checkbox'; input.value=val;
+      label.append(input,document.createTextNode(val)); menu.append(label);
+    }
+    f.box=box;
+    f.checks=[...box.querySelectorAll('input')];
+    menu.querySelector('button').onclick=()=>{f.checks.forEach(i=>i.checked=false);refreshStats()};
+    menu.querySelector('.right').onclick=()=>{box.open=false;box.firstElementChild.focus()};
+    box.ontoggle=()=>{if(box.open)for(const other of filters)if(other!==f)other.box.open=false};
+    box.onchange=()=>refreshStats();
+    $('facets').append(box);
+  }
+  for(const input of [$('from'),$('to')]){
+    input.min=firstDay;input.max=db.checked;
+    input.onchange=()=>{preset('custom');refreshStats()};
+  }
+  document.addEventListener('click',ev=>filters.forEach(f=>{if(!f.box.contains(ev.target))f.box.open=false}));
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape')filters.forEach(f=>f.box.open=false)});
+}
+function preset(period){
+  for(const b of $('periods').children)b.setAttribute('aria-pressed',b.dataset.p===period);
+  if(period==='custom')return;
+  const year=end.getUTCFullYear();
+  let from=period==='all'?firstDay:period==='year'?year+'-01-01':
+    new Date(Date.UTC(year,end.getUTCMonth()+1-Number(period),1)).toISOString().slice(0,10);
+  $('from').value=from<firstDay?firstDay:from;
+  $('to').value=db.checked;
+}
+function resetStats(){
+  for(const f of filters)for(const i of f.checks)i.checked=false;
+  preset('12');expanded.clear();measure='cases';$('interval').value='auto';refreshStats();
+}
+function refreshStats(){
+  $('picks').replaceChildren();
+  for(const f of filters){
+    const checked=f.checks.filter(i=>i.checked);
+    f.values=new Set(checked.map(i=>i.value));
+    f.box.classList.toggle('selected',!!checked.length);
+    f.box.firstElementChild.textContent=f.title+(checked.length?' · '+checked.length:'');
+    for(const i of checked){
+      const b=document.createElement('button'); b.textContent=i.value+' ×';
+      b.onclick=()=>{i.checked=false;refreshStats()};$('picks').append(b);
+    }
+  }
+  const from=$('from').value,to=$('to').value;
+  const invalid=!from||!to||from>to||from<firstDay||to>db.checked;
+  matches=invalid?[]:historyRows.filter(r=>r.e.date>=from&&r.e.date<=to&&filters.every(f=>!f.values.size||f.values.has(r[f.id])));
+  $('statsEmpty').hidden=!!matches.length;$('statsContent').hidden=!matches.length;
+  $('statsEmpty').textContent=invalid?'请选择 '+firstDay+' 至 '+db.checked+' 之间的日期，起始日期不能晚于结束日期。':'没有匹配的公告，请扩大时间范围或重置筛选。';
+  if(!$('analysis').hidden)$('export').disabled=!matches.length;
+  if(!matches.length)return;
+  const n=countCases(matches),ad=countCases(matches.filter(r=>r.kind==='反倾销'));
+  $('totals').innerHTML=metric('涉及案件',n,'按案号去重','green')+
+    metric('程序事件',matches.length,'含同案不同进度')+
+    metric('反倾销 / 反补贴',ad+' / '+(n-ad),'按案号统计')+
+    metric('涉及行业',distinct(matches,r=>r.industry),'按行业分类统计');
+  limit=10;paintCharts();renderRows();
+}
+function showRows(rows,heading){
+  modal(heading,'<h2>'+countCases(rows)+' 个案件 · '+rows.length+' 条事件</h2><p class="sub">选择一条公告，查看该案完整进度。</p><div id="subset"></div>');
+  for(const r of rows){
+    const b=document.createElement('button');
+    b.className='drill';b.innerHTML='<small>'+esc(r.e.date)+'　'+esc(r.c.no)+'　'+esc(r.stage)+'</small><br><b>'+esc(nameOf(r.c))+'</b>';
+    b.onclick=()=>show(r.c);$('subset').append(b);
+  }
+}
+function renderRows(){
+  $('matches').replaceChildren();
+  for(const r of matches.slice(0,limit)){
+    const b=document.createElement('button');b.className='match';
+    b.innerHTML='<span>'+esc(r.e.date)+'</span><span class="code">'+esc(r.c.no)+'</span><strong>'+esc(nameOf(r.c))+'</strong><span class="sector">'+esc(r.industry)+'</span>'+tag(r.c)+'<span class="phase">'+esc(r.stage)+'　›</span>';
+    b.onclick=()=>show(r.c);$('matches').append(b);
+  }
+  $('more').hidden=matches.length<=limit;
+  $('matchCount').textContent=matches.length+' 条';
+}
+function exportMatches(){
+  saveCsv([['公告日期','案号','商品','行业','措施类型','本次进度','程序类型','本次公告税率或税额','法规号','公告链接','案卷'],
+    ...matches.map(({c,e})=>[e.date,c.no,nameOf(c),c.industry,c.kind,e.stage,c.proc,rate(e),e.doc,e.url,c.url])]);
+}
+function monthKey(date){return +date.slice(0,4)*12+Number(date.slice(5,7))-1}
+function series(){
+  const start=monthKey($('from').value),stop=monthKey($('to').value);
+  const step=Number($('interval').value)||(stop-start<15?1:stop-start<48?3:12);
+  const plot=document.createElement('div');plot.className='plot';
+  const buckets=[];
+  for(let m=start-start%step;m<=stop;m+=step){
+    const rows=matches.filter(r=>{const v=monthKey(r.e.date);return v>=m&&v<m+step});
+    const year=Math.floor(m/12),month=m%12+1;
+    const title=year+(step===1?'-'+String(month).padStart(2,'0'):step===3?' Q'+Math.ceil(month/3):' 年');
+    buckets.push({title,rows,parts:split(rows)});
+  }
+  plot.style.minWidth=buckets.length*58+'px';
+  const peak=Math.max(1,...buckets.map(b=>countRows(b.rows)));
+  for(const {title,rows,parts:[a,s]} of buckets){
+    const b=document.createElement('button');
+    b.title=title+' · 反倾销 '+a+' · 反补贴 '+s;
+    b.setAttribute('aria-label',b.title);b.disabled=!rows.length;
+    b.innerHTML='<strong>'+(a+s)+'</strong><i class="asBar" style="height:'+s*142/peak+'px"></i><i class="adBar" style="height:'+a*142/peak+'px"></i><em>'+title+'</em>';
+    b.onclick=()=>showRows(rows,title+' · 匹配公告');plot.append(b);
+  }
+  $('series').replaceChildren(plot);
+  $('modeHint').textContent=(step===1?'按月':step===3?'按季度':'按年')+'显示，首尾仅计所选日期。'+
+    (measure==='cases'?'每个时段、每种进度内分别按案号去重。同一案件可能跨期或经历多个阶段，分组数不能直接相加。':'同一案件的每次公告分别计数，同一法规涉及多个案号时分案统计。')+' 点击图中条形查看公告。';
+}
+function rankings(id,key){
+  const box=$(id);box.replaceChildren();
+  const bins=new Map();
+  for(const row of matches){
+    if(!bins.has(row[key]))bins.set(row[key],[]);
+    bins.get(row[key]).push(row);
+  }
+  const sorted=[...bins].sort((a,b)=>countRows(b[1])-countRows(a[1]));
+  const total=countRows(matches),peak=countRows(sorted[0][1]);
+  for(const [name,rows] of sorted.slice(0,expanded.has(id)?undefined:7)){
+    const [a,s]=split(rows),n=a+s,b=document.createElement('button');b.className='rank';
+    b.title=name+' · 反倾销 '+a+' · 反补贴 '+s;
+    b.innerHTML='<span>'+esc(name)+'</span><span class="track"><i class="adBar" style="width:'+100*a/peak+'%"></i><i class="asBar" style="width:'+100*s/peak+'%"></i></span><b>'+n+'</b>'+
+      (key==='industry'?'<small>'+(100*n/total).toFixed(1)+'%</small>':'');
+    b.onclick=()=>showRows(rows,name+' · 匹配公告');box.append(b);
+  }
+  if(sorted.length>7){
+    const b=document.createElement('button');b.className='clear expand';b.textContent=expanded.has(id)?'收起 ↑':'展开全部 '+sorted.length+' 项 ↓';
+    b.onclick=()=>{if(expanded.has(id))expanded.delete(id);else expanded.add(id);rankings(id,key)};
+    box.append(b);
+  }
+}
+function paintCharts(){
+  if(!matches.length)return;
+  for(const b of $('basis').children)b.setAttribute('aria-pressed',b.dataset.mode===measure);
+  const unit=measure==='cases'?'案件数':'事件数';
+  $('industryHint').textContent=unit+' / 占比';$('stageHint').textContent=unit;
+  series();rankings('industries','industry');rankings('stages','stage');
+}
+function drawGuide(){
+  $('lanes').innerHTML=[['反倾销',8,14,'adBar'],['反补贴',9,13,'asBar']].map(([kind,max,deadline,color])=>
+    '<div class="lane"><strong>'+kind+'</strong><div class="rail"><em style="left:0">立案</em><div class="window '+color+'" style="left:14.286%;width:'+(max-2)*100/14+'%">临时税窗口</div><em style="left:14.286%">60 天</em><em style="left:'+max*100/14+'%">'+max+' 个月</em><b class="deadline" style="left:'+deadline*100/14+'%">'+deadline+' 个月</b></div></div>'
+  ).join('');
+  const output=$('duration');
+  output.innerHTML='<div class="durRow"><b>立案至对应节点</b><b>反倾销</b><b>反补贴</b></div>';
+  for(const stage of ['进口登记','初裁征税','终裁征税','复审裁定']){
+    const review=stage==='复审裁定',proc=review?'日落复审':'原始调查';
+    let row='<b>'+(review?'日落复审裁定':stage)+'</b>';
+    for(const kind of ['反倾销','反补贴']){
+      const days=[];
+      for(const c of cases){
+        if(c.kind!==kind||c.proc!==proc)continue;
+        const hist=[...c.events].reverse(),first=hist.find(e=>e.stage===(review?'复审或重启立案':'立案调查'));
+        if(!first)continue;
+        const last=hist.find(e=>e.stage===stage&&e.date>=first.date);
+        if(last)days.push((Date.parse(last.date)-Date.parse(first.date))/86400000);
+      }
+      days.sort((a,b)=>a-b);
+      const n=days.length,median=(days[Math.floor((n-1)/2)]+days[Math.floor(n/2)])/2;
+      row+='<div>'+(n?'<b>'+median+' 天</b><span>'+n+' 案</span>':'暂无样本')+'</div>';
+    }
+    output.innerHTML+='<div class="durRow">'+row+'</div>';
+  }
+}
+function switchView(){
+  const pageId=['analysis','guide'].includes(location.hash.slice(1))?location.hash.slice(1):'cases';
+  for(const b of $('views').children){
+    const id=b.hash.slice(1);$(id).hidden=id!==pageId;
+    if(id===pageId)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  }
+  $('export').hidden=pageId==='guide';
+  $('export').disabled=pageId==='analysis'?!matches.length:!results.length;
+  if(pageId==='analysis')paintCharts();
+  window.scrollTo(0,0);
+}
+$('periods').onclick=ev=>{if(ev.target.dataset.p){preset(ev.target.dataset.p);refreshStats()}};
+$('basis').onclick=ev=>{if(ev.target.dataset.mode){measure=ev.target.dataset.mode;paintCharts()}};
+$('interval').onchange=paintCharts;
+$('more').onclick=()=>{limit+=20;renderRows()};
+$('downloadEvents').onclick=exportMatches;
+$('resetStats').onclick=resetStats;
+window.addEventListener('hashchange',switchView);
+buildFilters();resetStats();drawGuide();switchView();
+
 </script></body></html>
