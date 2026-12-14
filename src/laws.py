@@ -10,6 +10,7 @@ import json
 import re
 import time
 import sys
+import votes
 from defusedxml import ElementTree as ET
 from lxml import html
 
@@ -48,7 +49,7 @@ def val(x, key):
     return clean(x.findtext(key))
 
 
-def bill_record(xml):
+def bill_record(xml,index=None):
     b = ET.fromstring(xml).find("bill")
     k = val(b, "type").lower()
     number = val(b, "number")
@@ -84,22 +85,25 @@ def bill_record(xml):
     for s in b.findall("sponsors/item"):
         name = clean(" ".join(val(s,part) for part in ("firstName","middleName","lastName")))
         people.append([name or val(s,"fullName"),val(s,"party"),val(s,"state")])
+    if index is not None:
+        votes.collect(b,KINDS[k]+" "+number,index)
     return [KINDS[k]+" "+number, val(b,"title"), k, stage, val(b,"latestAction/actionDate"),
             val(b,"introducedDate"),people,latest,val(b,"policyArea/name")]
 
 
 def bills(old):
+    index = {}
     def read_kind(k):
         z = fetch(f"{GPO}{CONGRESS}/{k}/BILLSTATUS-{CONGRESS}-{k}.zip")
         with ZipFile(BytesIO(z)) as archive:
-            rows = [r for f in archive.namelist() if f.endswith(".xml") and (r:=bill_record(archive.read(f)))]
+            rows = [r for f in archive.namelist() if f.endswith(".xml") and (r:=bill_record(archive.read(f),index))]
         print(k, len(rows), flush=True)
         if not rows and TODAY.month != 1:
             raise ValueError(k+" no bills")
         return rows
     with ThreadPoolExecutor(2) as pool:
         rows = sum(pool.map(read_kind, KINDS), [])
-    return {"congress":CONGRESS, "rows":rows}
+    return {"congress":CONGRESS, "rows":rows, "_index":index}
 
 
 def agenda(old):
@@ -259,6 +263,20 @@ def main():
                 traceback.print_exc()
                 errors.append(key)
                 data.setdefault(key,{"rows":[]})["failed"]=True
+    if "bills" not in errors:
+        try:
+            data["usVotes"]=votes.american(data["bills"],data.get("usVotes",{}),fetch,TODAY)
+        except Exception as exc:
+            print("US votes error",repr(exc),flush=True)
+            data["bills"].pop("_index",None)
+            errors.append("usVotes")
+            data.setdefault("usVotes",{})["failed"]=True
+    try:
+        data["epVotes"]=dict(items=votes.european(fetch(votes.EP_URL),data["eu"]["rows"]),checked=TODAY.isoformat())
+    except Exception as exc:
+        print("EP votes error",repr(exc),flush=True)
+        errors.append("epVotes")
+        data.setdefault("epVotes",{})["failed"]=True
     TARGET.parent.mkdir(exist_ok=True)
     raw = json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
     TARGET.write_text(PREFIX+raw+";\n",encoding="utf-8",newline="\n")
