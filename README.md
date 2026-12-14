@@ -2,7 +2,7 @@
 
 [美国商品查询](https://rucwyf.github.io/eu-china-trade-monitor/#us) 覆盖 USITC 第 01–97 章十位税号。普通税率取 General 栏，技术转让 301 按中国清单匹配，强迫劳动 301 和部分行业附加税按第 99 章注释初筛。税号无法确定最终报关税负，条件排除、配额、企业和用途仍需核实。第 98 章及其他特殊情形未全量覆盖。税则变动页比较各版普通商品编码、一般税率和 9902、9903 条文，修订范围包括其他国家。重点措施卡片为人工选编。
 
-双反征税令底表来自 [DutyTrade](https://www.dutytrade.com/tools/us-adcvd) 的美国商务部数据索引，历史底表通过 `python src/usa.py --refresh-baseline` 单独刷新。云端每日从 [Federal Register](https://www.federalregister.gov/) 收录带 A-570、C-570 案号的公告，并按标题补入新令及标记疑似撤销。无法根据标题自动判定部分撤销的范围。企业保证金率及征税令有效性请查阅原文。美国月度序列取自 [ETRX — US Effective Tariff Rate Index (ETRX-CN)](https://etrxindex.com/series/etrx-cn.html)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 换算成百分比并绘图。美欧年度值使用 [WITS](https://wits.worldbank.org/Bilateral-Tariff-Technical-Note.html) AHS-WGHTD-AVRG，无法全面反映额外关税。
+双反征税令底表来自 [DutyTrade](https://www.dutytrade.com/tools/us-adcvd) 的美国商务部数据索引，历史底表通过 `python src/usa.py --refresh-baseline` 单独刷新。云端每日从 [Federal Register](https://www.federalregister.gov/) 收录带 A-570、C-570 案号的公告，并按标题补入新令及标记疑似撤销。无法根据标题自动判定部分撤销的范围。企业保证金率及征税令有效性请查阅原文。美国月度序列取自 [ETRX — US Effective Tariff Rate Index (ETRX-CN)](https://etrxindex.com/series/etrx-cn.html)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 换算成百分比并绘图。月度自算税率见[综合税率](https://rucwyf.github.io/eu-china-trade-monitor/#rates)和[分商品](https://rucwyf.github.io/eu-china-trade-monitor/#goods)。按原产地中国大陆、HS 六位商品计算。美国采用 Census 消费进口额及计算税额，欧盟采用 Eurostat DS-045409 月度进口额及欧委会 TARIC 快照。欧盟常规情景将可匹配的自主暂停纳入，另列条件减免和双反高档压力测试。前五个月缺同期存档，按 2026 年 6 月快照及生效日期回推，可能遗漏已失效的条款。无法折算为从价税的记录从计税样本排除。跨市场估算采用 ECB EXR.M.USD.EUR.SP00.A 月平均汇率。
 
 直接打开 [site/index.html](site/index.html) 即可离线使用。页面不加载第三方脚本、字体或统计服务。点击案号所在行查看对应公告、企业税率与官方链接。CSV 导出当前筛选下的全部案件，每案一行。
 
@@ -24,6 +24,7 @@ GitHub Pages 需要在 Settings → Pages → Build and deployment 中选择 Git
 python -m pip install -r requirements.txt
 python -m unittest discover -s src
 python src/usa.py
+python src/flows.py
 python src/update.py
 ```
 

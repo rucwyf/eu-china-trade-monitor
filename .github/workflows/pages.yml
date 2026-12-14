@@ -14,7 +14,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     outputs:
       uploaded: ${{ steps.upload.outcome }}
     permissions:
@@ -41,13 +41,19 @@ jobs:
         continue-on-error: true
         timeout-minutes: 15
         run: python src/usa.py
+      - name: Update monthly imports and tariffs
+        id: flows
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: python src/flows.py
       - name: Generate HTML
         run: python src/update.py --build-only
       - name: Keep data history
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add cases.json us.json site/index.html
+          git add cases.json us.json flows.json site/index.html
           if ! git diff --cached --quiet; then
             git commit -m "Update trade defence data"
             git push origin HEAD:main
@@ -57,7 +63,7 @@ jobs:
         with:
           path: site
       - name: Flag failed refreshes
-        if: steps.eu.outcome == 'failure' || steps.us.outcome == 'failure'
+        if: steps.eu.outcome == 'failure' || steps.us.outcome == 'failure' || steps.flows.outcome == 'failure'
         run: exit 1
   deploy:
     if: always() && !cancelled() && needs.build.outputs.uploaded == 'success'

@@ -1,7 +1,7 @@
 """Monthly HS6 panels. Keep separate weights and denominators for the two markets."""
 from collections import defaultdict
 from pathlib import Path
-import datetime as dt, json, sys
+import csv, datetime as dt, json, sys
 import monthly, eutariff
 
 ROOT=monthly.ROOT
@@ -14,7 +14,8 @@ def aggregate_us(lines):
         for i,x in enumerate(vals):goods[code[:6]][i]+=x
     sums=list(map(sum,zip(*goods.values())))
     if sums[0]<10**9 or not 0<=sums[1]<=sums[0] or sums[2]<0:raise ValueError(sums)
-    return dict(total=sums[0],rows=dict(goods))
+    products={k:v for k,v in goods.items() if '01'<=k[:2]<='97'}
+    return dict(total=sums[0],allDuty=sums[2],rows=products)
 
 def import_us(month):
     return aggregate_us(monthly.census(month))
@@ -46,6 +47,11 @@ def previous(month,offset):
     n=int(month[:4])*12+int(month[5:7])-1-offset
     return f'{n//12}-{n%12+1:02}'
 
+def fx_rates():
+    raw=monthly.fetch('https://data-api.ecb.europa.eu/service/data/EXR/M.USD.EUR.SP00.A?startPeriod=2026-01&format=csvdata').decode('utf-8-sig')
+    return {r['TIME_PERIOD']:float(r['OBS_VALUE']) for r in csv.DictReader(raw.splitlines())
+            if r['KEY']=='EXR.M.USD.EUR.SP00.A' and 0.3<float(r['OBS_VALUE'])<3}
+
 def refresh():
     data=json.loads(OUT.read_text('utf8'))
     now=dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
@@ -63,6 +69,9 @@ def refresh():
             data[market][m]=row
             data.setdefault('checked',{})[market]=today
         except Exception as err:print('::warning::',market,m,'unavailable; keeping previous data',str(err)[:200])
+    if any(k not in data['fx'] for k in data['eu'] if k in data['us']):
+        try:data['fx'].update(fx_rates())
+        except Exception as err:print('::warning::ECB',str(err)[:180])
     temp=OUT.with_suffix('.tmp')
     monthly.save(temp,data)
     temp.replace(OUT)

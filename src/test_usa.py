@@ -27,7 +27,7 @@ class Tariffs(unittest.TestCase):
             self.assertIn('PV', d['lines']['8541420010'][3])
 
     def test_periods(self):
-        for key in ['USA', 'EUN', 'ETRX']:
+        for key in ['ETRX']:
             periods = [x[0] for x in self.d[key]]
             self.assertEqual(periods, sorted(set(periods)))
             self.assertTrue(all(0 <= x[1] <= 200 for x in self.d[key]))

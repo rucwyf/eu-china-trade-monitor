@@ -183,7 +183,7 @@ function drawGuide(){
 }
 function switchView(){
   const links=[...document.querySelectorAll('#views a,#usnav a')];
-  const pageId=links.find(b=>b.hash===location.hash)?.hash.slice(1)||'cases';
+  const pageId=links.find(b=>b.hash===location.hash)?.hash.slice(1)||'us';
   for(const b of links){
     const id=b.hash.slice(1);$(id).hidden=id!==pageId;
     if(id===pageId)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');

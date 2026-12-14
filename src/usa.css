@@ -76,3 +76,39 @@
 .dateLine{display:inline-block;white-space:nowrap}
 .dateLine:before{content:"·";margin:0 12px}
 @media(max-width:760px){.dateLine{display:block}.dateLine:before{display:none}#views{gap:0;justify-content:space-between}}
+.flowStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin:15px 0;padding:16px 0}
+.flowStats>div{padding:0 20px;border-left:1px solid var(--line)}
+.flowStats>div:first-child{border:0}
+.flowStats b{display:block;font-size:27px;color:var(--teal)}
+.flowStats>div:nth-child(2) b{color:#7751b6}
+.flowStats>div:nth-child(3) b{color:#a95c12}
+.methods{padding:12px;border-radius:7px;background:#f2f7f9}
+.methods summary{color:#166b69;font-weight:600;cursor:pointer}
+.methods p{margin:12px 0;line-height:1.8}
+#flowMonths th:nth-child(2){width:17%}
+#flowMonths th:first-child{width:15%}
+#glist th:nth-child(2){width:28%}
+#glist th:first-child{width:124px}
+#gq{flex:1;min-width:210px}
+.flowHistory{display:grid;grid-template-columns:repeat(5,1fr);font-size:13px;text-align:right;overflow:auto}
+.flowHistory>*{padding:10px 3px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.flowHistory b{background:#edf5f5}
+.flowHistory>*:nth-child(5n+1){text-align:left}
+#rateNote{padding:4px 0 13px}
+@media(max-width:760px){
+#usnav a,#views a{font-size:13px;padding-inline:0;white-space:nowrap}
+.flowStats>div{padding:0 6px}
+.flowStats b{font-size:16px;overflow-wrap:anywhere}
+.flowStats small{font-size:11px}
+#flowMonths td:nth-child(2):before{content:attr(data-label);display:block;color:var(--dim);font-size:11px}
+.flowHistory{font-size:11px}
+#goods .tools input{min-width:100%}
+#goods .tools #gs{width:100%}
+#rates .uHead select{max-width:100%}
+#flowGraph .uHead b{font-size:16px}
+}
+.historyExport{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 18px}
+.historyExport button{color:var(--teal);border-color:#a0d5cf;font-size:13px}
+#flowGraph .uHead{justify-content:flex-end}
+#flowGraph output{font-weight:500;line-height:1.8}
+@media(max-width:760px){.historyExport{gap:5px;padding:0 12px}.historyExport small{font-size:11px}}

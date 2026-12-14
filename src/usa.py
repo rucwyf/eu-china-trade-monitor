@@ -1,14 +1,13 @@
 """Public US tariff lines, chapter 99 references and independent time series."""
 import argparse, datetime as dt, hashlib, io, json, re, subprocess, sys
 from pathlib import Path
-from lxml import html, etree
+from lxml import html
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'us.json'
 NOW=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()
 ARCH='https://www.usitc.gov/harmonized_tariff_information/hts/archive/list'
 PDF='https://hts.usitc.gov/reststop/file?release=currentRelease&filename='
-WITS='https://wits.worldbank.org/API/V1/SDMX/V21/rest/data/DF_WITS_TradeStats_Tariff/A.{}.CHN.Total.AHS-WGHTD-AVRG/?format=JSON'
 ETRX='https://etrxindex.com/series/etrx-cn.json'
 SNAP='https://www.dutytrade.com'
 FR='https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=China&conditions%5Bagencies%5D%5B%5D=international-trade-administration&per_page=1000&order=newest'
@@ -160,14 +159,6 @@ def series():
     if len(monthly)<190 or monthly[-1][0]!=data['data_month']:raise ValueError('ETRX series')
     return monthly
 
-def annual(country):
-    root=etree.fromstring(fetch('wits2' if country=='EUN' else 'witsUS',WITS.format(country)),etree.XMLParser(resolve_entities=False,no_network=True))
-    ids={x.get('id'):x.get('value') for x in root.findall('.//{*}SeriesKey/{*}Value')}
-    if ids.get('REPORTER')!=country or ids.get('PARTNER')!='CHN' or ids.get('INDICATOR')!='AHS-WGHTD-AVRG':raise ValueError('Wrong series')
-    a=sorted([[x.find('{*}ObsDimension').get('value'),round(float(x.find('{*}ObsValue').get('value')),4)] for x in root.findall('.//{*}Obs')])
-    if len(a)<15:raise ValueError('Annual data')
-    return a
-
 def get_orders(db):
     page=fetch('dutytrade.html',SNAP+'/tools/us-adcvd').decode()
     path=re.search(r'/data/us-adcvd/[a-z0-9]+/manifest.json',page)[0]
@@ -259,7 +250,7 @@ def main():
     jobs=[('HTS',lambda:schedule(db,args.backfill))]
     if args.refresh_baseline or not db.get('orders'):
         jobs.append(('AD/CVD',lambda:get_orders(db)))
-    jobs.extend([('FR',lambda:notices(db)),('ETRX',series),('EUN',lambda:annual('EUN')),('USA',lambda:annual('USA'))])
+    jobs.extend([('FR',lambda:notices(db)),('ETRX',series)])
     for label,job in jobs:
         try:
             value=job()
@@ -275,6 +266,6 @@ def main():
     tmp=OUT.with_suffix('.tmp')
     tmp.write_text(json.dumps(db,ensure_ascii=False,separators=(',',':'))+'\n','utf8')
     tmp.replace(OUT)
-    print(db['version'],len(db['lines']),len(db['orders']),len(db['notices']),db['ETRX'][-1],db['EUN'][-1])
+    print(db['version'],len(db['lines']),len(db['orders']),len(db['notices']),db['ETRX'][-1])
 
 if __name__=='__main__':main()

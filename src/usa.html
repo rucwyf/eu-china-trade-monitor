@@ -1,4 +1,4 @@
-<nav id="usnav" aria-label="美国对华栏目" hidden><a href="#us">商品关税</a><a href="#changes">税则变动</a><a href="#usorders">双反追踪</a><a href="#rates">有效税率</a></nav>
+<nav id="usnav" aria-label="美国对华栏目" hidden><a href="#us">商品关税</a><a href="#changes">税则变动</a><a href="#usorders">双反追踪</a><a href="#rates">有效税率</a><a href="#goods">分商品</a></nav>
 <div id="usWarning" hidden></div>
 <section id="us" hidden>
  <div class="panel usStats" id="usStats"></div>
@@ -37,14 +37,25 @@
 </section>
 <section id="rates" hidden>
  <div class="panel uPad">
- <div class="uHead"><h3>美国自中国进口 · 月度有效税率</h3><select id="spanUS" aria-label="月度时间窗口"><option value="12">近 12 个月</option><option value="36">近 3 年</option><option value="60" selected>近 5 年</option><option value="999">全部月份</option></select></div>
+ <div class="uHead"><h3>自中国进口 · 月度综合税率</h3><select id="scenario" aria-label="欧盟计税情景"><option value="2">欧盟 · 常规税率及适用暂免</option><option value="3">欧盟 · 假设符合条件减免</option><option value="4">欧盟 · 加计双反高档压力测试</option></select></div>
+ <div id="rateStats" class="flowStats"></div>
+ <div id="flowGraph"></div>
+ <div id="rateNote" class="uInfo"></div>
+ <details class="methods"><summary>综合税率怎么算？哪些豁免已经考虑？</summary><div id="flowMethods"></div></details>
+ </div>
+ <div class="panel"><div class="uHead uPad"><div><h3>月度进口额与税率</h3><small>主行取第 01–97 章。全口径另含特殊进口或未分配项目。点击月份查看商品。</small></div><a href="#goods">查看分商品明细 →</a></div><div id="flowMonths"></div></div>
+ <div class="panel uPad" style="margin-top:18px">
+ <div class="uHead"><h3>美国长期月度有效税率 · ETRX</h3><select id="spanUS" aria-label="月度时间窗口"><option value="12">近 12 个月</option><option value="36">近 3 年</option><option value="60" selected>近 5 年</option><option value="999">全部月份</option></select></div>
  <div id="monthly"></div>
- <p class="sub">美国人口普查局消费进口计算关税额 ÷ 消费进口海关价值，含免税进口。采用首次发布值，与财政净实收和单个商品税率有别。数据由 <a href="https://etrxindex.com/series/etrx-cn.html" target="_blank" rel="noopener">ETRX — US Effective Tariff Rate Index (ETRX-CN)</a> 提供，按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 转为百分数并绘图。</p>
+ <p class="sub">美国消费进口计算关税额 ÷ 消费进口海关价值，含免税进口。历史首次发布值供交叉核对。来源为 <a href="https://etrxindex.com/series/etrx-cn.html" target="_blank" rel="noopener">ETRX — US Effective Tariff Rate Index (ETRX-CN)</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 转为百分数并绘图。</p>
  </div>
- <div class="panel uPad">
- <div class="uHead"><h3>欧盟与美国自中国进口 · 年度贸易加权适用税率</h3><select id="spanW" aria-label="年度时间窗口"><option value="999">全部共同年份</option><option value="10">近 10 年</option><option value="5">近 5 年</option></select></div>
- <div id="annual"></div>
- <p class="sub">世界银行 WITS，伙伴国为中国，全部商品。按进口金额加权，使用最惠国或优惠税率，不完整反映 301、232、双反等额外税负。欧盟年度值仅供历史比较，请勿与上图拼接或用来代表当前实缴税率。<a href="https://wits.worldbank.org/Bilateral-Tariff-Technical-Note.html" target="_blank" rel="noopener">指标说明 ↗</a></p>
- </div>
+</section>
+<section id="goods" hidden>
+ <div class="panel"><div class="tools"><select id="gm" aria-label="进口月份"></select><input id="gq" type="search" aria-label="商品查询" placeholder="六位 HS 编码、常见中文品名或英文"><select id="gh" aria-label="商品章节"><option value="">全部章节</option></select><select id="gs" aria-label="欧盟计税情景"></select><select id="go" aria-label="排序"><option value="0">美国进口额 ↓</option><option value="1">欧盟进口额 ↓</option><option value="2">美国税率 ↓</option><option value="3">欧盟税率 ↓</option></select><button class="clear" id="gclear">重置</button></div>
+ <div class="uQuick" id="gQuick">快速查找</div>
+ <div class="historyExport"><button id="allGoods">导出全部月份 CSV</button><small>沿用当前商品、章节和欧盟情景</small></div>
+ <div class="flowStats" id="goodsStats"></div>
+ <p class="uInfo">按 HS 六位汇总，金额单位为百万美元或百万欧元。点击商品查看各月进口额、税率和减免条件。“—”表示缺数据或无法测算。<a href="#rates">计算方法与总表 ↗</a></p>
+ <div id="glist"></div></div>
 </section>
 <footer id="usFoot" hidden><a href="https://hts.usitc.gov/" target="_blank" rel="noopener">USITC 税则</a>　·　<a href="https://www.usitc.gov/harmonized_tariff_information/hts/archive/list" target="_blank" rel="noopener">历次修订</a>　·　<a href="https://access.trade.gov/adcvd" target="_blank" rel="noopener">美国商务部双反查询</a>　·　<a href="https://github.com/rucwyf/eu-china-trade-monitor/actions" target="_blank" rel="noopener">更新日志</a>　　仅供研究，报关须核对生效条文、原产地和企业适用条件。</footer>

@@ -111,16 +111,16 @@ const usa=(()=>{
   table('olist',[m?'公告日':'征税令日期',m?'联邦公报标题':'商品','案号','措施','公告分类'],rows,r=>[r.date,esc(r.title),'<strong>'+r.ids.map(esc).join('<br>')+'</strong>',kind(r.ids),r.stage],
   r=>modal('双反 · '+r.ids.join(' / '),'<div class="uDetail"><h3>'+esc(r.title)+'</h3><p>'+r.date+'　'+(r.doc?link(reg(r.doc),m?'阅读公告':'范围文件'):'')+'</p><p class="uNote">企业现金保证金率可能因生产商、出口商及复审结果而异。税号仅辅助识别，请查阅公告的产品范围及企业税率表。</p>'+r.ids.filter(i=>orders[i]).map(i=>'<h3>'+esc(i)+'</h3>'+orderLink(i)+'<details><summary>涉及税号 · '+orders[i][2].length+'</summary>'+orders[i][2].map(dotted).join('、')+'</details>').join('')+'<h3>同案公告</h3>'+news.filter(n=>n.ids.some(i=>r.ids.includes(i))).map(n=>'<p>'+n.date+' · '+n.stage+'<br>'+link(reg(n.doc),n.title)+'</p>').join('')+'</div>'));
  }
- const usaAnnual=new Map(d.USA),annual=d.EUN.filter(([y])=>usaAnnual.has(y)).map(([y,n])=>[y,n,usaAnnual.get(y)]);
+ /*flows.js*/
  function chart(id,rows,names){
-  const el=$(id),w=Math.max(285,el.clientWidth),h=220,n=rows.length,colors=['#00796e','#7751b6'],max=Math.ceil(Math.max(...rows.flatMap(r=>r.slice(1)))/4)*4;
-  const x=i=>39+i*(w-66)/(n-1),y=v=>h-28-v*(h-46)/max,last=rows[n-1];
+  const el=$(id),w=Math.max(285,el.clientWidth),h=220,n=rows.length,colors=['#00796e','#7751b6','#c17322'],max=Math.ceil(Math.max(...rows.flatMap(r=>r.slice(1)))/4)*4||4;
+  const x=i=>39+i*(w-66)/Math.max(1,n-1),y=v=>h-28-v*(h-46)/max,last=rows[n-1];
   let svg='';
   for(let i=0;i<=4;i++){
    let v=max*i/4;
    svg+='<path d="M39 '+y(v)+'H'+(w-24)+'" stroke="#e1e9eb"/><text x="32" y="'+(y(v)+4)+'" text-anchor="end">'+v+'%</text>';
   }
-  const nt=Math.min(n-1,Math.floor((w-66)/85));
+  const nt=Math.max(1,Math.min(n-1,Math.floor((w-66)/85)));
   for(let j=0;j<=nt;j++){const i=Math.round((n-1)*j/nt);svg+='<text x="'+x(i)+'" y="'+(h-5)+'" text-anchor="middle">'+rows[i][0]+'</text>'}
   names.forEach((name,j)=>{
    let path=rows.map((r,i)=>(i?'L':'M')+x(i)+' '+y(r[j+1])).join(' ');
@@ -128,6 +128,7 @@ const usa=(()=>{
    svg+='<path stroke="'+colors[j]+'" stroke-linejoin="round" stroke-width="2.5" fill="none" d="'+path+'"/>';
   });
   el.innerHTML='<div class="uPlot"><div class="uHead"><span>'+last[0]+'　'+names.map((name,i)=>name+' <b style="color:'+colors[i]+'">'+pct(last[i+1])+'</b>').join('　')+'</span><small>在图上移动或使用方向键查看历史</small></div><svg role="img" tabindex="0" aria-label="'+names.join('与')+'有效税率走势图" viewBox="0 0 '+w+' '+h+'">'+svg+'<g></g></svg><output></output></div>';
+  if(id==='flowGraph')el.querySelector('.uHead span').remove();
   const graph=el.querySelector('svg');let index=n-1;
   function point(i){
    index=Math.min(n-1,Math.max(0,i));const r=rows[index];
@@ -140,39 +141,39 @@ const usa=(()=>{
  }
  function plots(){
   chart('monthly',d.ETRX.slice(-Number($('spanUS').value)),['美国']);
-  chart('annual',annual.slice(-Number($('spanW').value)),['欧盟','美国']);
+  panelRates();
  }
  function download(id){
   const data={
    us:()=>[['美国 HTS','章节','英文品名','一般基础税','技术转让税号','技术转让301','强迫劳动301','其他措施候选','双反关联','常规小计（不含双反及特别措施）'],...listings.ulist.map(k=>{const [,b,l,t]=d.lines[k];return [k,ch(k),name(k),b,l,tech(l,t),labor(t),add(t),mapped(k).join(' '),subtotal(k)]})],
    changes:()=>[['修订日','版本','税号','变更','原税率','新税率','描述','税则'],...listings.clist.map(r=>[r.x.date,r.x.version,r.k,r.kind,r.b,r.a,r.desc,r.x.url])],
    usorders:()=>[['日期','案号','标题','措施','分类','文件','关联税号'],...listings.olist.map(r=>[r.date,r.ids.join(' '),r.title,kind(r.ids),r.stage,r.doc?reg(r.doc):'',r.ids.flatMap(i=>orders[i]?.[2]||[]).join(' ')])],
-   rates:()=>[['期间','来源','美国对华 (%)','欧盟对华 (%)','链接'],...d.ETRX.slice(-Number($('spanUS').value)).map(([p,z])=>[p,'ETRX-CN · CC BY 4.0',z,'','https://etrxindex.com/series/etrx-cn.html']),...annual.slice(-Number($('spanW').value)).map(([p,z,a])=>[p,'WITS AHS-WGHTD-AVRG',a,z,'https://wits.worldbank.org/Bilateral-Tariff-Technical-Note.html'])]
+   rates:ratesCsv,goods:goodsCsv
   };
   saveCsv(data[id](),$('usnav').querySelector('[aria-current]').textContent+'_'+today+'.csv');
  }
 
 
  const eu={asof:$('asof').innerHTML,help:$('help').onclick,export:$('export').onclick,title:document.querySelector('h1').textContent};
- const sources={'HTS':'美国税则','AD/CVD':'历史底表（不定期）','FR':'联邦公报','ETRX':'美国月度','EUN':'欧盟年度','USA':'美国年度'};
+ const sources={'HTS':'美国税则','AD/CVD':'历史底表（不定期）','FR':'联邦公报','ETRX':'美国月度'};
  function help(){
-  modal('美国数据说明','<div class="uDetail"><h2>中国原产商品进口美国</h2><h3>关税口径</h3><p>收录 '+esc(d.version)+' 第 01–97 章的十位税号，含免税、从量和复合税。第 98 章特殊进口、具体配额余额、贸易方式、企业税率及个别排除须另行核定。中文为章节简称及常用关键词，完整商品描述使用税则原文。</p><p>技术转让 301 按 '+esc(d.chinaDate)+' 的 '+link(pdf+'China%20Tariffs','中国清单')+' 匹配。强迫劳动 301 依据 9903.05.31 与注 52。行业措施仅按税号初筛，税率拆分未覆盖第 99 章全部特殊情形。'+link(pdf+'Chapter%2099','查阅第 99 章')+'</p><h3>双反与有效税率</h3><p>征税令索引取自 '+link('https://www.dutytrade.com/tools/us-adcvd','DutyTrade 整理的美国商务部数据')+'，底表截至 '+d.orderDate+'，每天从官方公报补入识别到的新令并提示撤销线索。公告通过美国联邦公报的案号筛选，标题自动分类，可能遗漏或误分。'+link('https://www.trade.gov/data-visualization/adcvd-orders-and-suspension-agreements','官方征税令清单')+'</p><p>美国月度是进口额口径，欧盟年度为 WITS 贸易加权适用税率。两图独立展示，导出当前选定区间。</p><h3>各来源最近成功检查 · 北京时间</h3>'+Object.entries(d.checks).map(([k,v])=>'<p>'+esc(sources[k]||k)+'　'+esc(v)+'</p>').join('')+'</div>');
+  modal('美国数据说明','<div class="uDetail"><h2>中国原产商品进口美国</h2><h3>关税口径</h3><p>收录 '+esc(d.version)+' 第 01–97 章的十位税号，含免税、从量和复合税。第 98 章特殊进口、具体配额余额、贸易方式、企业税率及个别排除须另行核定。中文为章节简称及常用关键词，完整商品描述使用税则原文。</p><p>技术转让 301 按 '+esc(d.chinaDate)+' 的 '+link(pdf+'China%20Tariffs','中国清单')+' 匹配。强迫劳动 301 依据 9903.05.31 与注 52。行业措施仅按税号初筛，税率拆分未覆盖第 99 章全部特殊情形。'+link(pdf+'Chapter%2099','查阅第 99 章')+'</p><h3>双反与有效税率</h3><p>征税令索引取自 '+link('https://www.dutytrade.com/tools/us-adcvd','DutyTrade 整理的美国商务部数据')+'，底表截至 '+d.orderDate+'，每天从官方公报补入识别到的新令并提示撤销线索。公告通过美国联邦公报的案号筛选，标题自动分类，可能遗漏或误分。'+link('https://www.trade.gov/data-visualization/adcvd-orders-and-suspension-agreements','官方征税令清单')+'</p><p>月度进口与税率按中国大陆原产统计。在“有效税率”栏目查看计税情景、减免条件与可计税覆盖率。</p><h3>各来源最近成功检查 · 北京时间</h3>'+Object.entries(d.checks).map(([k,v])=>'<p>'+esc(sources[k]||k)+'　'+esc(v)+'</p>').join('')+'</div>');
  }
- const panels={us:products,changes,usorders:investigate,rates:plots};
+ const panels={us:products,changes,usorders:investigate,rates:plots,goods:goodsPanel};
  function render(id){
   const us=Object.hasOwn(panels,id);
   $('views').hidden=$('euFoot').hidden=$('alert').hidden=us;
   $('usnav').hidden=$('usFoot').hidden=!us;
-  [...$('markets').children].forEach((a,i)=>{if(i===Number(us))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  const title=us?(id==='rates'?'对华有效税率':'美国对华关税追踪'):eu.title;
+  [...$('markets').children].forEach((a,i)=>{if(i===Number(!us))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const title=us?(id==='rates'?'美欧对华有效税率':id==='goods'?'美欧分商品对照':'美国对华关税追踪'):eu.title;
   document.querySelector('h1').textContent=title;document.title=title+' · 贸易防御观察';
   $('help').onclick=us?help:eu.help;$('export').onclick=us?()=>download(id):eu.export;
-  const check=id==='rates'?'ETRX':id==='usorders'?'FR':'HTS';
-  const stamp=us?d.checks[check]:db.checkedAt||db.checked;
-  const label=id==='rates'?'美国月度 '+d.ETRX.at(-1)[0]+'　·　欧盟年度 '+d.EUN.at(-1)[0]:id==='usorders'?'最新公告 '+d.notices[0][0]:'税则 '+d.date+'　'+d.version;
+  const check=['rates','goods'].includes(id)?'ETRX':id==='usorders'?'FR':'HTS';
+  const stamp=['goods','rates'].includes(id)?Object.values(flows.checked).sort()[0]:us?d.checks[check]:db.checkedAt||db.checked;
+  const label=['rates','goods'].includes(id)?'美国进口 '+usMonths.at(-1)+'　·　欧盟进口 '+euMonths.at(-1):id==='usorders'?'最新公告 '+d.notices[0][0]:'税则 '+d.date+'　'+d.version;
   $('asof').innerHTML=us?'<span class="dot"></span>检查时间（北京） '+esc(stamp)+'<span class="dateLine">'+esc(label)+'</span>':eu.asof;
   const warnings=us?d.warnings.map(k=>sources[k]+' 刷新失败，沿用上次数据。'):[];
-  if(stamp.slice(0,10)<today&&new Date(Date.now()+28800000).getUTCHours()>=10)warnings.push('今日尚未完成检查。');
+  if(!['goods','rates'].includes(id)&&stamp.slice(0,10)<today&&new Date(Date.now()+28800000).getUTCHours()>=10)warnings.push('今日尚未完成检查。');
   $('usWarning').hidden=!warnings.length;$('usWarning').textContent=warnings.join(' ');
   if(us){$('export').disabled=false;panels[id]()}
  }
@@ -190,7 +191,8 @@ const usa=(()=>{
  $('uKey').onclick=e=>{const b=e.target.closest('[data-tag]');if(b)search('',b.dataset.tag)};
  $('ureset').onclick=()=>search();
  $('oreset').onclick=()=>{for(const i of ['oq','ok','os','od'])$(i).value='';investigate()};
- for(const [f,ids] of [[products,['uq','uch','ume']],[changes,['cq','cv','ct','cs']],[investigate,['oq','om','ok','os','od']],[plots,['spanUS','spanW']]])for(const i of ids)$(i).oninput=f;
+ for(const [f,ids] of [[products,['uq','uch','ume']],[changes,['cq','cv','ct','cs']],[investigate,['oq','om','ok','os','od']],[plots,['spanUS']]])for(const i of ids)$(i).oninput=f;
+ setupFlows();
  window.addEventListener('resize',()=>{if(!$('rates').hidden)plots()});
  return {render};
 })();

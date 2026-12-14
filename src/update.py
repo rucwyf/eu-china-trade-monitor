@@ -184,11 +184,14 @@ def render(db):
             raise ValueError('Unexpected link '+c['no'])
     data=json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     page=(ROOT/'src/page.html').read_text('utf8')
-    for asset in ('views.css', 'views.html', 'views.js', 'usa.css', 'usa.html', 'usa.js'):
+    for asset in ('views.css', 'views.html', 'views.js', 'usa.css', 'usa.html', 'usa.js', 'flows.js'):
         page=page.replace('/*'+asset+'*/',(ROOT/'src'/asset).read_text('utf8'))
     us=json.loads((ROOT/'us.json').read_text('utf8'))
     if len(us['lines'])<18000:raise ValueError('Incomplete US schedule')
     page=page.replace('/*DATA*/',data).replace('/*USA*/',json.dumps(us,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
+    flows=json.loads((ROOT/'flows.json').read_text('utf8'))
+    if not flows['us'] or not flows['eu']:raise ValueError('Empty monthly data')
+    page=page.replace('/*FLOWS*/',json.dumps(flows,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
     target=ROOT/'site/index.html'
     target.with_suffix('.tmp').write_text(page,'utf8')
     DB.with_suffix('.tmp').write_text(json.dumps(db,ensure_ascii=False,indent=1)+'\n','utf8')
