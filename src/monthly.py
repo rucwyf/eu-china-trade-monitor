@@ -39,7 +39,7 @@ def comext(month):
     lines={k:v for k,v in amounts.items() if len(k)==8 and k.isdigit() and v}
     if len(lines)<4000:raise ValueError(len(lines))
     print('Comext',month,len(lines),sum(lines.values()),amounts.get('TOTAL'),flush=True)
-    return [j['updated'],amounts.get('TOTAL'),lines]
+    return [j['updated'],amounts.get('TOTAL'),{k:v for k,v in amounts.items() if len(k) in (6,8) and k.isdigit() and v}]
 
 def save(path,data):
     path.parent.mkdir(exist_ok=True,parents=True)
