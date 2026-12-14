@@ -210,7 +210,7 @@ body{--ad:#177c83;--as:#8464b6}
  <div id="uKey">
  <button data-tag="PV"><small>2026-12-07　232</small>多晶硅、硅片及光伏产品 <b>查看税号 →</b></button>
  <button data-tag="except"><small>2026-11-10　301</small>特定商品排除延期 <b>查看候选 →</b></button>
- <button data-tag="UAS"><small>2026-09-02　301</small>无人机及相关产品 <b>查看税号 →</b></button>
+ <button data-tag="UAS"><small>2026-09-02　232</small>无人机及相关产品 <b>查看税号 →</b></button>
  <button data-tag="labor"><small>2026-07-29　301</small>强迫劳动措施加征 12.5% <b>查看税号 →</b></button>
  </div>
  <p class="sub">强迫劳动措施自 7 月 24 日起适用，存在排除项。特定 301 排除延期至 2027 年 1 月 9 日，须核对产品描述。<a href="https://www.federalregister.gov/d/2026-22925" target="_blank" rel="noopener">排除公告 ↗</a></p></div>
@@ -435,7 +435,7 @@ const usa=(()=>{
  CAR:['乘用车及轻卡 +25%','94.01'],PART:['汽车零件 +25%','94.05'],TRUCK:['中重型车 +25%','74.01'],BUS:['客车 +10%','74.02'],TPART:['中重型车零件 +25%','74.08'],
  WOOD:['软木材 +10%','76.01'],FURN:['木制家具 +25%','76.02 76.03'],CHIP:['特定先进芯片 +25%','79.01'],RX:['专利药品 100% 等','04.60 04.61 04.62 04.63 04.64 04.65 04.66 04.67 04.68 04.69 04.70'],PV:['多晶硅与光伏 · 分档','45.40 45.41 45.42 45.43 45.44 45.45 45.46 45.47 45.48 45.49 45.50 45.51 45.52 45.53']
  };
- const other={UAS:['无人机等 +100%','08.21'],UAS25:['特定无人机 +25%','08.22'],QUARTZ:['石英配额 25% / 50%','45.30 45.31'],FIBER:['涤纶短纤 · 暂准进口配额','55.01']};
+ const other={UAS:['无人机等 +100%','08.20 08.21 08.23 08.24 08.25 08.26'],UAS25:['特定无人机 +25%','08.22'],QUARTZ:['石英配额 25% / 50%','45.30 45.31'],FIBER:['涤纶短纤 · 暂准进口配额','55.01']};
  const exceptions={B:['税号排除','05.86'],C:['特定品目排除','05.87'],D:['民用航空用途排除','05.88'],E:['药品用途排除','05.89'],EX69:['特定商品排除','88.69'],EX70:['特定商品排除','88.70']};
  const tags={...sectors,...other,...exceptions},fmt=n=>n.toLocaleString('zh-CN'),pct=n=>n.toFixed(2)+'%',option=(el,v,t)=>$(el).add(new Option(t,v));
  const pdf='https://hts.usitc.gov/reststop/file?release=currentRelease&filename=',reg=n=>'https://www.federalregister.gov/d/'+encodeURIComponent(n),hts=k=>'https://hts.usitc.gov/search?query='+encodeURIComponent(k);
@@ -444,7 +444,7 @@ const usa=(()=>{
  const lengths=[...new Set([...byCode.keys()].map(x=>x.length))].filter(x=>x>=4&&x<=10);
  const codes=Object.keys(d.lines).sort(),name=k=>d.lines[k][0].map(i=>d.names[i]).join(' › '),ch=k=>chapters[+k.slice(0,2)],dotted=k=>k.replace(/^(\d{4})(\d\d)(\d{4})$/,'$1.$2.$3');
  const mapped=k=>[...new Set(lengths.flatMap(n=>byCode.get(k.slice(0,n))||[]))];
- const has232=t=>t.some(x=>x in sectors),condition=t=>t.some(x=>'CDE'.includes(x))||has232(t),exclude=t=>t.some(x=>x.startsWith('EX'));
+ const note52=t=>t.some(x=>x in sectors),condition=t=>t.some(x=>'CDE'.includes(x))||note52(t),exclude=t=>t.some(x=>x.startsWith('EX'));
  const labor=t=>t.includes('B')?'排除':condition(t)?'0 或 12.5%':'12.5%';
  const tech=(l,t)=>!l?'—':d.rates[l]+'%'+(exclude(t)?' · 核排除':t.includes('CRANE')?' · 核规格':'');
  const add=t=>t.filter(x=>sectors[x]||other[x]).map(x=>tags[x][0]).join('、');
@@ -479,14 +479,16 @@ const usa=(()=>{
  }
  function detail(k){
   const [,b,l,t]=d.lines[k],ids=mapped(k),sum=subtotal(k);
-  const keys=[l,'9903.05.31',...t.flatMap(x=>tags[x]?tags[x][1].split(' ').map(s=>'9903.'+s):[]),...(has232(t)?['9903.05.90']:[])];
+  const keys=[l,'9903.05.31',...t.flatMap(x=>tags[x]?tags[x][1].split(' ').map(s=>'9903.'+s):[]),...(note52(t)?['9903.05.90']:[])];
   let html='<div class="uDetail"><h2>'+esc(ch(k))+' · '+dotted(k)+'</h2><p>'+esc(name(k))+'</p>'+link(hts(k),'USITC 商品原文')+'　'+link(pdf+'Chapter%2099','第 99 章')+'<h3>税率拆分</h3><p>一般基础税　<b>'+esc(base(b))+'</b></p><p>301 技术转让　<b>'+(l?tech(l,t)+'　'+l:'清单未匹配')+'</b></p>';
   if(exclude(t))html+='<p class="uNote">排除清单仅按编码匹配。核对排除期限和商品规格后才能扣减。</p>';
   if(t.includes('CRANE'))html+='<p>岸桥条款仅针对符合描述的岸边集装箱起重机。</p>';
   html+='<p>301 强迫劳动　<b>'+labor(t)+'</b>　9903.05.31</p><p>'+t.filter(x=>exceptions[x]&&!x.startsWith('EX')).map(x=>exceptions[x][0]).join('、')+'</p>';
-  if(has232(t))html+='<p>如实际适用注 52(f) 所列 232 措施，核对 9903.05.90 排除条款，避免重复计税。</p>';
+  if(note52(t))html+='<p>如实际适用注 52(f) 所列 232 措施，核对 9903.05.90 排除条款，避免重复计税。</p>';
   html+='<p>行业与其他措施候选　<b>'+(add(t)||'未匹配')+'</b></p>';
-  if(add(t))html+='<p class="uNote">须核对用途、成分、规格、企业、配额及生效日期。多个税号可能互斥。'+(t.includes('PV')?'硅料、硅锭和光伏电池、组件涉及每公斤或每瓦计税，见下方条款。':'')+(t.some(x=>x.startsWith('M'))?'金属类还需核对重量占比和第 99 章注 16。':'')+'</p>';
+  if(add(t))html+='<p class="uNote">须核对用途、成分、规格、企业、配额及生效日期。多个税号可能互斥。'+(t.includes('PV')?'光伏等产品应分别核对从价税和最低进口价差额税。':'')+(t.some(x=>x.startsWith('M'))?'金属类还需核对重量占比和第 99 章注 16。':'')+'</p>';
+  if(t.includes('PV'))html+='<h3>光伏与多晶硅 · 232</h3><p>2026 年 12 月 4 日起，适用 9903.45.43–46 时，最低进口价差额税为最低单价乘数量，减去申报货值，最低为零。例如光伏电池 1,000 瓦、申报 200 美元，按每瓦 0.22 美元计算，差额税为 20 美元。另查从价税、认证条件及排除。'+link('https://content.govdelivery.com/accounts/USDHSCBP/bulletins/434f9d4','美国海关计税指引')+'</p>';
+  if(t.includes('UAS'))html+='<h3>无人机 · 232</h3><p>2026 年 9 月 3 日起适用。须核对注 43 对最大起飞重量、热成像、用途及关键零部件来源的规定。部分税号同时列出 100% 和 25% 两档，按实际规格择一核对。'+link('https://content.govdelivery.com/accounts/USDHSCBP/bulletins/4281ea7','美国海关指引')+'</p>';
   if(sum)html+='<p>基础税与上述两类 301 常规小计　<b>'+sum+'</b>（未计双反及其他特别条款）</p>';
   if(t.length===1&&t[0]==='CAR'&&l&&numeric(b)!==null)html+='<p>若适用 25% 汽车附加税及对应排除，基础税、技术转让 301 和汽车税合计 <b>'+ +(numeric(b)+d.rates[l]+25).toFixed(4)+'%</b>，未计双反及其他措施。</p>';
   html+='<h3>双反征税令线索 · '+ids.length+'</h3>'+(ids.map(orderLink).join('')||'<p>无税号匹配。部分征税令没有完整的税号索引，仍须核对商品范围。</p>')+'<h3>第 99 章关联条款</h3>'+refs(keys)+'<p class="sub">以进口日有效条文为准。特殊进口、捐赠、信息材料等另有规定。</p></div>';
@@ -501,7 +503,7 @@ const usa=(()=>{
    if(!k.startsWith(prefix))return false;
    if(q&&!(aliases[q]?k.startsWith(aliases[q]):searchIndex.get(k).includes(q)))return false;
    const [,b,l,t]=d.lines[k],ad=lengths.some(n=>byCode.has(k.slice(0,n)));
-   if(m&&!({tech:!!l,except:exclude(t),labor:labor(t)==='12.5%',sector:has232(t),ad,complex:numeric(b)===null,UAS:t.includes('UAS')||t.includes('UAS25')}[m]??t.includes(m)))return false;
+   if(m&&!({tech:!!l,except:exclude(t),labor:labor(t)==='12.5%',sector:note52(t)||t.includes('UAS')||t.includes('UAS25'),ad,complex:numeric(b)===null,UAS:t.includes('UAS')||t.includes('UAS25')}[m]??t.includes(m)))return false;
    counts[ch(k)]=(counts[ch(k)]||0)+1;if(l)techCount++;if(ad)adCount++;return true;
   });
   const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,3);
