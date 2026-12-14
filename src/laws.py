@@ -1,6 +1,6 @@
 """Build a separate, lazily loaded legislation snapshot from public US and EP registers."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from io import BytesIO
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -11,6 +11,7 @@ import re
 import time
 import sys
 import votes
+import committee
 from defusedxml import ElementTree as ET
 from lxml import html
 
@@ -271,6 +272,13 @@ def main():
             data["bills"].pop("_index",None)
             errors.append("usVotes")
             data.setdefault("usVotes",{})["failed"]=True
+    if "bills" not in errors:
+        try:
+            data["committee"]=committee.refresh(data["bills"],data.get("committee",{}),fetch)
+        except Exception as exc:
+            print("Committee refresh",repr(exc),flush=True)
+            data.setdefault("committee",{})["issues"]=1
+    data["checkedBJ"]=datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
     try:
         data["epVotes"]=dict(items=votes.european(fetch(votes.EP_URL),data["eu"]["rows"]),checked=TODAY.isoformat())
     except Exception as exc:
