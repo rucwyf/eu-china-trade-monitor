@@ -1,0 +1,25 @@
+name: Collect monthly imports
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v5
+      - name: US Census consumption and duties
+        run: |
+          if python src/monthly.py us 2026-10; then
+            for i in {01..09}; do python src/monthly.py us 2026-$i || echo "::warning::Census $i"; done
+          fi
+      - name: EU Comext
+        run: |
+          for i in {01..10}; do python src/monthly.py eu 2026-$i || echo "::warning::Comext $i"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imports
+          path: imports
+          retention-days: 3
+
