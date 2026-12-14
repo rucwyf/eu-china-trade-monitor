@@ -2,6 +2,7 @@ name: Update and publish
 on:
   schedule:
     - cron: '17 23 * * *'
+    - cron: '43 1 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -14,6 +15,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    outputs:
+      uploaded: ${{ steps.upload.outcome }}
     permissions:
       contents: write
     steps:
@@ -27,23 +30,37 @@ jobs:
       - name: Verify parser
         run: python -m unittest discover -s src
       - name: Refresh TRON and CELLAR
+        id: eu
         if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 15
         run: python src/update.py
+      - name: Refresh US tariffs and effective rates
+        id: us
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python src/usa.py
       - name: Generate HTML
         run: python src/update.py --build-only
       - name: Keep data history
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add cases.json site/index.html
+          git add cases.json us.json site/index.html
           if ! git diff --cached --quiet; then
             git commit -m "Update trade defence data"
             git push origin HEAD:main
           fi
       - uses: actions/upload-pages-artifact@v4
+        id: upload
         with:
           path: site
+      - name: Flag failed refreshes
+        if: steps.eu.outcome == 'failure' || steps.us.outcome == 'failure'
+        run: exit 1
   deploy:
+    if: always() && !cancelled() && needs.build.outputs.uploaded == 'success'
     needs: build
     permissions:
       pages: write

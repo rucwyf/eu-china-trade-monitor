@@ -13,13 +13,15 @@ button,input,select{font:inherit;color:inherit;background:white;border:1px solid
 @media(max-width:760px){.brand small,.desktop{display:none}.nav{height:51px}.title{margin:16px 0}h1{font-size:21px}.primary{padding:8px 10px;font-size:12px}.sub{font-size:12px}.summary{grid-template-columns:repeat(3,1fr);padding:13px 0 24px;margin-bottom:13px}.summary>div{padding:0 10px}.summary>div:nth-child(3){border:none}.metric{font-size:12px}.num{font-size:25px}.summary small{font-size:11px}.trend{grid-column:1/-1;border-top:1px solid var(--line);margin:12px 4px 0;padding-top:10px!important}.tabs{padding:0 11px;gap:16px;overflow:auto}.tabs button{font-size:13px}.tabs span{padding-left:3px;font-size:11px}.tools{padding:12px;gap:6px}.search{flex-basis:100%;max-width:none}.tools select{max-width:calc(33.33% - 4px);flex:1;padding:6px 3px;height:34px;font-size:12px}.tools select:nth-of-type(4){max-width:48%}.tools .right{display:block;font-size:11px}.bottom{padding:10px;gap:6px}.bottom .group{gap:5px}.bottom button,.bottom select{padding:4px 6px}.inside{padding:8px 17px}.firm{grid-template-columns:1fr 55px 70px}
 table,tbody{display:block}thead{display:none}tbody tr{position:relative;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:6px 9px;padding:14px 12px;border-top:1px solid var(--line)}td,td:first-child{padding:0;border:0;font-size:12px}.prod{grid-row:1;grid-column:1/4;max-width:none;min-width:0;font-size:15px}.dt{grid-area:3/1/4/3;color:#667c8c}.progress{grid-area:3/3/4/5;text-align:right}.duty{grid-area:1/4;text-align:right}.arrow{display:none}.rate{font-size:13px}.code{grid-column:1}.tag{font-size:11px}.status{font-size:12px}.muted{font-size:11px}}
 /*views.css*/
+/*usa.css*/
 </style></head>
 <body>
-<header><div class="nav"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 10 16 3l14 7-14 7z" fill="#54d1bd"/><path d="m3 16 13 6.5L29 16M3 22l13 6.5L29 22" stroke="#d4fff8" stroke-width="2.6"/></svg>贸易防御观察<small>TRADE DEFENCE MONITOR</small></div><button id="help">ⓘ　数据说明</button></div></header>
+<header><div class="nav"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 10 16 3l14 7-14 7z" fill="#54d1bd"/><path d="m3 16 13 6.5L29 16M3 22l13 6.5L29 22" stroke="#d4fff8" stroke-width="2.6"/></svg>贸易防御观察<small>TRADE DEFENCE MONITOR</small></div><nav id="markets" aria-label="进口市场"><a href="#cases">欧盟对华</a><a href="#us">美国对华</a></nav><button id="help">ⓘ　数据说明</button></div></header>
 <main><section class="title"><div><h1>欧盟对华双反进度表</h1><div class="sub" id="asof"></div></div>
 <button class="primary" id="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出<span class="desktop"> CSV</span></button></section>
 <div id="alert"></div>
-<nav id="views" aria-label="页面导航"><a href="#cases">案件进度</a><a href="#analysis">统计分析</a><a href="#guide">双反流程</a></nav>
+<nav id="views" aria-label="页面导航"><a href="#cases">案件进度</a><a href="#analysis">统计分析</a><a href="#guide">双反流程</a><a href="#rates">有效税率</a></nav>
+/*usa.html*/
 /*views.html*/
 <div id="cases"><section class="panel summary" id="summary"></section>
 <section class="panel"><div class="tabs" id="tabs"></div>
@@ -27,7 +29,7 @@ table,tbody{display:block}thead{display:none}tbody tr{position:relative;display:
 <select id="kind" aria-label="措施类型"></select><select id="industry" aria-label="行业"></select><select id="stage" aria-label="最新阶段"></select><select id="sort" aria-label="排序"><option>最新公告优先</option><option>最早公告优先</option><option>下个节点优先</option></select><button class="clear" id="reset">重置</button><small class="right" id="count"></small></div>
 <div class="scroll"><table><thead><tr><th>最新公告 ↓</th><th>案号</th><th>涉及商品</th><th class="industry">所属行业</th><th>措施类型</th><th>最新进度</th><th>程序状态</th><th>本次公告税率</th><th></th></tr></thead><tbody id="body"></tbody></table></div><div class="bottom"><span id="range"></span><div class="group"><select aria-label="每页案件数" id="size"><option value="15">15 条/页</option><option value="30">30 条/页</option><option value="60">60 条/页</option></select><button id="prev">上一页</button><span id="pages"></span><button id="next">下一页</button></div></div></section>
 </div>
-<footer>来源　<a href="https://tron.trade.ec.europa.eu/investigations/home" target="_blank" rel="noopener">欧委会 TRON</a>　·　<a href="https://eur-lex.europa.eu/" target="_blank" rel="noopener">EUR-Lex 欧盟公报</a>　　点击案件查看历次公告和企业税率。税率按公告列示，实际适用范围以法规及后续修订为准。</footer>
+<footer id="euFoot">来源　<a href="https://tron.trade.ec.europa.eu/investigations/home" target="_blank" rel="noopener">欧委会 TRON</a>　·　<a href="https://eur-lex.europa.eu/" target="_blank" rel="noopener">EUR-Lex 欧盟公报</a>　　点击案件查看历次公告和企业税率。税率按公告列示，实际适用范围以法规及后续修订为准。</footer>
 </main><dialog id="dialog" aria-labelledby="label"><div class="close"><button id="panelBack" type="button">← 返回</button><strong id="label"></strong><button id="dismiss" type="button" aria-label="关闭全部" title="关闭全部">×</button></div><div class="inside" id="detail"></div></dialog>
 <script>
 const db=/*DATA*/;
@@ -41,7 +43,7 @@ const tag=c=>'<span class="tag '+(c.kind==='反补贴'?'as':'')+'">'+esc(c.kind)
 const link=(u,t)=>'<a rel="noopener" target="_blank" href="'+esc(u)+'">'+esc(t)+' ↗</a>';
 const metric=(label,n,s,green='')=>'<div><div class="metric">'+label+'</div><div class="num '+green+'">'+n+'</div><small>'+s+'</small></div>';
 const end=new Date(db.checked+'T00:00:00Z'),months=Array.from({length:12},(_,i)=>new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()-11+i,1)).toISOString().slice(0,7)),values=months.map(m=>events.filter(e=>e.date.startsWith(m)).length);
-$('asof').innerHTML='<span class="dot"></span>检查日期 '+esc(db.checked)+'<span class="desktop">　 · 　最新公告 '+latest(cases[0]).date+'</span>';
+$('asof').innerHTML='<span class="dot"></span>检查时间（北京） '+esc(db.checkedAt||db.checked)+'<span class="dateLine">最新公告 '+latest(cases[0]).date+'</span>';
 $('summary').innerHTML=metric('跟踪案件',cases.length,events.length+' 条程序事件')+metric('正在调查',groups[1].length,'已结案 '+groups[2].length+' 件','green')+metric('今年新立案',events.filter(e=>e.date.startsWith(db.checked.slice(0,4))&&e.stage==='立案调查').length,'仅统计原始调查')+'<div class="trend"><div class="charthead">近 12 个月程序事件<small>当月截至检查日</small></div><div class="chart">'+values.map((n,i)=>'<div class="column" title="'+months[i]+' · '+n+' 条"><span>'+n+'</span><i style="height:'+n/Math.max(1,...values)*44+'px"></i><em>'+Number(months[i].slice(5))+'月</em></div>').join('')+'</div></div>';
 if(db.warnings.length||Date.parse(today)-Date.parse(db.checked)>3*86400000)$('alert').innerHTML='<div class="warn">'+(db.warnings.length?'有 '+db.warnings.length+' 条更新提示，请查看数据说明。':'距上次检查已超过 3 天，请核对更新任务。')+'</div>';
 for(const [id,label,read] of [['kind','全部税种',c=>c.kind],['industry','全部行业',c=>c.industry],['stage','全部进度',c=>latest(c).stage]]){
@@ -97,7 +99,7 @@ function displayPanel(next){
 function modal(label,html){
   const content=document.createElement('div');
   content.innerHTML=html;
-  const back=depth?'返回公告':!$('analysis').hidden?'返回统计':!$('cases').hidden?'返回列表':'返回';
+  const back=!$('usnav').hidden?'返回':depth?'返回公告':!$('analysis').hidden?'返回统计':!$('cases').hidden?'返回列表':'返回';
   const key=Date.now()+'-'+Math.random();
   panelStack.length=depth;
   panelStack.push({label,content,back,key,top:0,x:window.scrollX,y:window.scrollY});
@@ -131,10 +133,11 @@ $('export').onclick=()=>{
  const rows=[['案号','商品','英文名称','行业','税种','程序','状态','CN编码','最新公告','进度','法规号','本次公告税率或税额','下个节点','节点日期','案卷','法规'],...results.map(c=>{let e=latest(c),n=nextDate(c);return [c.no,nameOf(c),c.en,c.industry,c.kind,c.proc,c.status,c.codes?.map(x=>x).join('、'),e.date,e.stage,e.doc,rate(e),n?labels[n[0]]:'',n?.[1],c.url,e.url]})];
  saveCsv(rows)
 };
-function saveCsv(rows){
+function saveCsv(rows,filename){
  const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=($('analysis').hidden?'欧盟双反_':'双反事件_'+$('from').value+'_')+($('analysis').hidden?db.checked:$('to').value)+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=filename||($('analysis').hidden?'欧盟双反_':'双反事件_'+$('from').value+'_')+($('analysis').hidden?db.checked:$('to').value)+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 };
 draw();
+/*usa.js*/
 /*views.js*/
 </script></body></html>

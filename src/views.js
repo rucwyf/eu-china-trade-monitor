@@ -182,14 +182,16 @@ function drawGuide(){
   }
 }
 function switchView(){
-  const pageId=['analysis','guide'].includes(location.hash.slice(1))?location.hash.slice(1):'cases';
-  for(const b of $('views').children){
+  const links=[...document.querySelectorAll('#views a,#usnav a')];
+  const pageId=links.find(b=>b.hash===location.hash)?.hash.slice(1)||'cases';
+  for(const b of links){
     const id=b.hash.slice(1);$(id).hidden=id!==pageId;
     if(id===pageId)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   }
   $('export').hidden=pageId==='guide';
   $('export').disabled=pageId==='analysis'?!matches.length:!results.length;
   if(pageId==='analysis')paintCharts();
+  usa.render(pageId);
   window.scrollTo(0,0);
 }
 $('periods').onclick=ev=>{if(ev.target.dataset.p){preset(ev.target.dataset.p);refreshStats()}};

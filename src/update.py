@@ -171,6 +171,7 @@ def update(db,src,backfill=False):
                 if e['date']>db['baseline']: warnings.append(no+' 法规下载失败')
     db.update(cases=sorted(byno.values(),key=lambda c:c['events'][0]['date'],reverse=True),
               checked=TODAY,sourceTimestamp=last,warnings=sorted(set(warnings)))
+    if not src.cache:db['checkedAt']=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
     return db
 
 CATALOG=json.loads((ROOT/'products.json').read_text('utf8'))
@@ -183,9 +184,11 @@ def render(db):
             raise ValueError('Unexpected link '+c['no'])
     data=json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     page=(ROOT/'src/page.html').read_text('utf8')
-    for asset in ('views.css', 'views.html', 'views.js'):
+    for asset in ('views.css', 'views.html', 'views.js', 'usa.css', 'usa.html', 'usa.js'):
         page=page.replace('/*'+asset+'*/',(ROOT/'src'/asset).read_text('utf8'))
-    page=page.replace('/*DATA*/',data)
+    us=json.loads((ROOT/'us.json').read_text('utf8'))
+    if len(us['lines'])<18000:raise ValueError('Incomplete US schedule')
+    page=page.replace('/*DATA*/',data).replace('/*USA*/',json.dumps(us,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
     target=ROOT/'site/index.html'
     target.with_suffix('.tmp').write_text(page,'utf8')
     DB.with_suffix('.tmp').write_text(json.dumps(db,ensure_ascii=False,indent=1)+'\n','utf8')

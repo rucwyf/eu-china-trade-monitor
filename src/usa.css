@@ -1,0 +1,78 @@
+#markets{display:flex;align-items:center;gap:3px;padding:3px;background:#ffffff14;border-radius:9px;margin-right:auto;margin-left:26px}
+#markets a{font-weight:600;text-decoration:none;color:#dbe9f2;border-radius:6px;padding:5px 15px;white-space:nowrap}
+#markets a[aria-current]{background:#d5f7ef;color:#00594e}
+#usnav{display:flex;gap:28px;border-bottom:1px solid #cfdae0;margin:0 0 18px}
+#usnav a{font-weight:600;font-size:15px;color:#5a7185;padding:5px 3px 11px;text-decoration:none;border-bottom:3px solid transparent}
+#usnav [aria-current],#usnav a:hover{color:var(--teal);border-color:var(--teal)}
+.usStats{display:grid;grid-template-columns:repeat(3,1fr) 1.65fr;padding:21px 0;margin-bottom:18px}
+.usStats>div{border-left:1px solid var(--line);padding:0 24px}
+.usStats>div:first-child{border:0}
+.usStats b{display:block;font:600 31px/1.4 Arial;color:#15334b}
+.usStats>div:first-child b,.uHead b,.uTable strong,#uKey b{color:var(--teal)}
+.usStats a{font-size:12px;text-decoration:none}
+.uBar{display:grid;grid-template-columns:104px 1fr 46px;align-items:center;gap:6px;color:#506679;font-size:12px;margin-top:3px;text-align:right}
+.uBar span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.uBar i{background:#28a493;height:7px;border-radius:2px}
+.uPad{padding:20px 24px;margin-bottom:18px}
+.uQuick,.uInfo{font-size:13px;color:#556e80;padding:0 20px 13px}
+.uQuick button{border:0;padding:3px 11px;background:#edf6f6;color:#096b67;margin:0 0 4px 9px}
+.uInfo{line-height:1.8}
+#usWarning,.uNote{background:#fff4e2;color:#874b17;padding:11px 16px;border-radius:8px;margin:0 0 12px}
+.uHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.uHead b{font-size:23px}
+.uPlot{margin:12px 0;position:relative}
+.uPlot svg{width:100%;display:block;touch-action:pan-y}
+.uPlot output{display:block;margin-top:8px;color:#506679}
+.uPlot text{font:12px Arial;fill:#607589}
+.uTable{white-space:normal;table-layout:fixed}
+.uTable td{overflow-wrap:anywhere;font-size:13px;line-height:1.6;vertical-align:top}
+.uTable small{display:block;font-size:12px}
+.uTable tr:focus{outline-offset:-2px}
+.uTable .uClamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.uTable th:first-child{width:139px}
+.uTable th:last-child{width:38px}
+.uTable th:nth-child(2){width:32%}
+#clist th:nth-child(2){width:15%}
+#olist th:nth-child(2){width:49%}
+.uEmpty{padding:32px;text-align:center;color:var(--dim)}
+.uDetail{overflow-wrap:anywhere}
+.uDetail details{margin:10px 0;padding:11px;background:#f3f7f9;border-radius:6px}
+.uDetail summary{cursor:pointer;font-weight:600}
+.uDetail p{line-height:1.75;margin:8px 0}
+.uDetail h3{margin-top:20px;color:#006f65}
+#uq,#cq,#oq{flex:1;min-width:260px;cursor:text}
+#uKey{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+#uKey button{text-align:left;font-weight:600;padding:14px}
+#uKey small,#uKey b{display:block;font-weight:400;font-size:12px}
+#uKey small{margin-bottom:6px}
+#uKey b{margin-top:8px}
+@media(max-width:1030px){.brand small{display:none}.usStats>div{padding:0 13px}#uKey{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+.nav{height:auto;min-height:54px;gap:6px;flex-wrap:wrap;padding:9px 0}
+#markets{order:3;flex-basis:100%;margin:0}
+#markets a{flex:1;text-align:center}
+#usnav{gap:0;justify-content:space-between}
+#usnav a{font-size:14px}
+.usStats{grid-template-columns:repeat(3,1fr);padding:14px 0}
+.usStats>div{padding:0 9px;font-size:12px}
+.usStats>div:last-child{grid-column:1/-1;border:0;padding-top:12px}
+.usStats b{font-size:23px}.usStats small{font-size:11px}
+.uTable tr{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px}
+.uTable td{font-size:12px}
+.uTable td:nth-child(1),.uTable td:nth-child(2){grid-column:1/-1}
+.uTable td:first-child{display:flex;gap:8px;justify-content:space-between}
+.uTable td:last-child{display:none}
+.uTable td:nth-child(n+3):before{content:attr(data-label);display:block;color:var(--dim);font-size:11px}
+.uHead{gap:8px}.uHead h3{font-size:15px}.uPad{padding:14px}
+.uHead select{padding:5px;font-size:12px}
+#uKey{gap:6px}#uKey button{padding:9px;font-size:13px}
+#usnav~section .tools select{max-width:100%;flex:auto;min-width:115px}
+.uQuick,.uInfo{padding:0 12px 10px;font-size:12px}
+#uq,#oq,#cq{flex-basis:100%;min-width:0}
+#export{flex-shrink:0}
+#asof{line-height:1.65}
+}
+
+.dateLine{display:inline-block;white-space:nowrap}
+.dateLine:before{content:"·";margin:0 12px}
+@media(max-width:760px){.dateLine{display:block}.dateLine:before{display:none}#views{gap:0;justify-content:space-between}}

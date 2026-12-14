@@ -1,0 +1,50 @@
+<nav id="usnav" aria-label="美国对华栏目" hidden><a href="#us">商品关税</a><a href="#changes">税则变动</a><a href="#usorders">双反追踪</a><a href="#rates">有效税率</a></nav>
+<div id="usWarning" hidden></div>
+<section id="us" hidden>
+ <div class="panel usStats" id="usStats"></div>
+ <div class="panel">
+ <div class="tools">
+  <input id="uq" type="search" aria-label="查找美国商品" placeholder="输入 HTS 编码、英文品名或中文行业">
+  <select id="uch" aria-label="商品章节"><option value="">全部行业章节</option></select>
+  <select id="ume" aria-label="关税措施"><option value="">全部措施</option><option value="tech">301 · 技术转让</option><option value="except">301 · 排除候选</option><option value="labor">301 · 强迫劳动（未标排除）</option><option value="sector">232 · 行业措施候选</option><option value="ad">双反税号关联</option><option value="complex">非单一从价基础税</option></select>
+  <button class="clear" id="ureset">重置</button>
+ </div>
+ <div class="uQuick" id="uQuick">快速查找</div>
+ <p class="uInfo">按中国原产、一般进口列示。301 两列分别对应技术转让和强迫劳动措施。灰线表示未匹配，条件排除和行业税需点开核对，不能直接相加。</p>
+ <div id="ulist"></div>
+ </div>
+</section>
+<section id="changes" hidden>
+ <div class="panel uPad"><h3>对华重点措施 <small>　按税则修订日选编</small></h3>
+ <div id="uKey">
+ <button data-tag="PV"><small>2026-12-07　232</small>多晶硅、硅片及光伏产品 <b>查看税号 →</b></button>
+ <button data-tag="except"><small>2026-11-10　301</small>特定商品排除延期 <b>查看候选 →</b></button>
+ <button data-tag="UAS"><small>2026-09-02　301</small>无人机及相关产品 <b>查看税号 →</b></button>
+ <button data-tag="labor"><small>2026-07-29　301</small>强迫劳动措施加征 12.5% <b>查看税号 →</b></button>
+ </div>
+ <p class="sub">强迫劳动措施自 7 月 24 日起适用，存在排除项。特定 301 排除延期至 2027 年 1 月 9 日，须核对产品描述。<a href="https://www.federalregister.gov/d/2026-22925" target="_blank" rel="noopener">排除公告 ↗</a></p></div>
+ <div class="panel"><div class="tools"><input id="cq" type="search" placeholder="税号或英文条款" aria-label="搜索税则变化"><select id="cv" aria-label="修订日期"><option value="">全部修订</option></select><select id="ct" aria-label="变动类型"><option value="">全部变动</option><option>新增税号</option><option>税率变更</option><option>条文调整</option><option>删除税号</option></select><select id="cs" aria-label="税号范围"><option value="">全部范围</option><option>普通商品</option><option>第 99 章</option></select></div>
+ <p class="uInfo">美国税则全市场修订记录，含其他国家条款。新增编码也可能源于拆分、重编或豁免。修订日期与生效日期可能不同，点击查看原文。普通商品比较税号、基础税率，第 99 章另比较条文。</p><div id="clist"></div></div>
+</section>
+<section id="usorders" hidden>
+ <div class="panel">
+ <div class="tools"><select id="om" aria-label="选择公告或征税令"><option value="news">联邦公报</option><option value="orders">征税令索引</option></select>
+ <input id="oq" type="search" placeholder="案号、英文商品、税号或公告号" aria-label="搜索美国双反">
+ <select id="ok" aria-label="双反类型"><option value="">全部措施</option><option value="A">反倾销</option><option value="C">反补贴</option></select>
+ <select id="os" aria-label="公告进度"><option value="">全部进度</option></select>
+ <input type="date" id="od" aria-label="起始日期"><button class="clear" id="oreset">重置</button></div>
+ <p class="uInfo" id="oInfo"></p><div id="olist"></div></div>
+</section>
+<section id="rates" hidden>
+ <div class="panel uPad">
+ <div class="uHead"><h3>美国自中国进口 · 月度有效税率</h3><select id="spanUS" aria-label="月度时间窗口"><option value="12">近 12 个月</option><option value="36">近 3 年</option><option value="60" selected>近 5 年</option><option value="999">全部月份</option></select></div>
+ <div id="monthly"></div>
+ <p class="sub">美国人口普查局消费进口计算关税额 ÷ 消费进口海关价值，含免税进口。采用首次发布值，与财政净实收和单个商品税率有别。数据由 <a href="https://etrxindex.com/series/etrx-cn.html" target="_blank" rel="noopener">ETRX — US Effective Tariff Rate Index (ETRX-CN)</a> 提供，按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 转为百分数并绘图。</p>
+ </div>
+ <div class="panel uPad">
+ <div class="uHead"><h3>欧盟与美国自中国进口 · 年度贸易加权适用税率</h3><select id="spanW" aria-label="年度时间窗口"><option value="999">全部共同年份</option><option value="10">近 10 年</option><option value="5">近 5 年</option></select></div>
+ <div id="annual"></div>
+ <p class="sub">世界银行 WITS，伙伴国为中国，全部商品。按进口金额加权，使用最惠国或优惠税率，不完整反映 301、232、双反等额外税负。欧盟年度值仅供历史比较，请勿与上图拼接或用来代表当前实缴税率。<a href="https://wits.worldbank.org/Bilateral-Tariff-Technical-Note.html" target="_blank" rel="noopener">指标说明 ↗</a></p>
+ </div>
+</section>
+<footer id="usFoot" hidden><a href="https://hts.usitc.gov/" target="_blank" rel="noopener">USITC 税则</a>　·　<a href="https://www.usitc.gov/harmonized_tariff_information/hts/archive/list" target="_blank" rel="noopener">历次修订</a>　·　<a href="https://access.trade.gov/adcvd" target="_blank" rel="noopener">美国商务部双反查询</a>　·　<a href="https://github.com/rucwyf/eu-china-trade-monitor/actions" target="_blank" rel="noopener">更新日志</a>　　仅供研究，报关须核对生效条文、原产地和企业适用条件。</footer>
