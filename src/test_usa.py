@@ -45,3 +45,21 @@ class Tariffs(unittest.TestCase):
             self.assertTrue(ids and title)
             self.assertTrue(all(re.fullmatch('[AC]-570-[0-9]{3}', k) for k in ids))
             self.assertRegex(doc, '^[A-Za-z0-9-]+$')
+
+
+    def test_order_and_partial_revocation(self):
+        docs = [
+            dict(publication_date='2026-11-01', document_number='2026-10000',
+                 title='Widgets From China: Antidumping Duty Order and Countervailing Duty Order',
+                 docket_ids=['A-570-999, C-570-999']),
+            dict(publication_date='2026-12-01', document_number='2026-10001',
+                 title='Widgets From China: Partial Revocation of the Order',
+                 docket_ids=['C-570-999'])
+        ]
+        db = dict(orderDate='2026-10-18')
+        with patch.object(usa, 'fetch', return_value=json.dumps({'results':docs})), patch.object(usa, 'NOW','2026-12-14'):
+            usa.notices(db)
+            usa.notices(db)
+        self.assertEqual(len(db['notices']), 2)
+        self.assertEqual(set(db['supplement']), {'A-570-999','C-570-999'})
+        self.assertEqual(set(db['scopeAlerts']), {'C-570-999'})

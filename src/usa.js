@@ -43,7 +43,12 @@ const usa=(()=>{
  function refs(keys){
   return [...new Set(keys)].filter(k=>d.legal[k]).map(k=>'<details><summary>'+esc(k)+'　'+esc(d.legal[k][0])+'</summary><p>'+esc(d.legal[k][1])+'</p>'+link(hts(k),'查阅税则')+'</details>').join('');
  }
- function orderLink(id){const [title,date,,doc]=orders[id];return '<p>'+esc(id+' · '+date+'　'+title)+'　'+(doc?link(reg(doc),'公告'):'')+'</p>'}
+ function orderLink(id){
+  const [title,date,,doc]=orders[id],alert=d.scopeAlerts?.[id],recent=news.find(n=>n.ids.includes(id));
+  return '<p>'+esc(id+' · '+date+'　'+title)+'　'+(doc?link(reg(doc),'范围公告'):'')+'</p>'+
+   (alert?'<p class="uNote">有撤销相关公告，须核对是否仅部分撤销。'+link(reg(alert[1]),alert[0])+'</p>':'')+
+   (recent?'<p>最近公告　'+link(reg(recent.doc),recent.date+' · '+recent.stage)+'</p>':'');
+ }
  function detail(k){
   const [,b,l,t]=d.lines[k],ids=mapped(k),sum=subtotal(k);
   const keys=[l,'9903.05.31',...t.flatMap(x=>tags[x]?tags[x][1].split(' ').map(s=>'9903.'+s):[]),...(has232(t)?['9903.05.90']:[])];
@@ -94,12 +99,12 @@ const usa=(()=>{
   return '其他公告';
  }
  const news=d.notices.map(([date,doc,title,ids])=>({date,doc,title,ids,stage:stage(title)}));
- const roll=orderIds.map(id=>{const [title,date,,doc]=orders[id];return {title,date,doc,ids:[id],stage:'征税令'}});
+ const roll=orderIds.map(id=>{const [title,date,,doc]=orders[id],recent=news.find(n=>n.ids.includes(id));return {title,date,doc,ids:[id],stage:d.scopeAlerts?.[id]?'核对撤销范围':recent?.stage||'征税令'}});
  const kind=ids=>[...new Set(ids.map(s=>s.startsWith('A')?'反倾销':'反补贴'))].join('、');
  function investigate(){
   const q=normalized($('oq').value),m=$('om').value==='news',k=$('ok').value,s=$('os').value;
   $('os').hidden=!m;
-  $('oInfo').textContent=m?'2026 年起可识别 A-570 / C-570 案号的公告，按标题归类，一份公告可涉及多案。点击查看原文和同案记录。':'征税令底表截至 '+d.orderDate+'，另补充此后的新征税令。撤销、复审、范围及企业实际税率以官方文件为准。';
+  $('oInfo').textContent=m?'2026 年起可识别 A-570 / C-570 案号的公告，按标题归类，一份公告可涉及多案。点击查看原文和同案记录。':'底表截至 '+d.orderDate+'（'+fmt(Object.keys(d.orders).length)+' 项），按官方公报补入 '+fmt(Object.keys(d.supplement).length)+' 项新令。公告分类反映最近进展，撤销范围及企业税率须查原文。';
   const rows=(m?news:roll).filter(r=>r.date>=$('od').value&&(!m||!s||s===r.stage)&&r.ids.some(x=>x.startsWith(k))&&normalized([r.title,r.doc,...r.ids,...r.ids.flatMap(i=>orders[i]?.[2]||[])].join(' ')).includes(q));
   table('olist',[m?'公告日':'征税令日期',m?'联邦公报标题':'商品','案号','措施','公告分类'],rows,r=>[r.date,esc(r.title),'<strong>'+r.ids.map(esc).join('<br>')+'</strong>',kind(r.ids),r.stage],
   r=>modal('双反 · '+r.ids.join(' / '),'<div class="uDetail"><h3>'+esc(r.title)+'</h3><p>'+r.date+'　'+(r.doc?link(reg(r.doc),m?'阅读公告':'范围文件'):'')+'</p><p class="uNote">企业现金保证金率可能因生产商、出口商及复审结果而异。税号仅辅助识别，请查阅公告的产品范围及企业税率表。</p>'+r.ids.filter(i=>orders[i]).map(i=>'<h3>'+esc(i)+'</h3>'+orderLink(i)+'<details><summary>涉及税号 · '+orders[i][2].length+'</summary>'+orders[i][2].map(dotted).join('、')+'</details>').join('')+'<h3>同案公告</h3>'+news.filter(n=>n.ids.some(i=>r.ids.includes(i))).map(n=>'<p>'+n.date+' · '+n.stage+'<br>'+link(reg(n.doc),n.title)+'</p>').join('')+'</div>'));
@@ -147,9 +152,9 @@ const usa=(()=>{
 
 
  const eu={asof:$('asof').innerHTML,help:$('help').onclick,export:$('export').onclick,title:document.querySelector('h1').textContent};
- const sources={'HTS':'美国税则','AD/CVD':'征税令底表','FR':'联邦公报','ETRX':'美国月度','EUN':'欧盟年度','USA':'美国年度'};
+ const sources={'HTS':'美国税则','AD/CVD':'历史底表（不定期）','FR':'联邦公报','ETRX':'美国月度','EUN':'欧盟年度','USA':'美国年度'};
  function help(){
-  modal('美国数据说明','<div class="uDetail"><h2>中国原产商品进口美国</h2><h3>关税口径</h3><p>收录 '+esc(d.version)+' 第 01–97 章的十位税号，含免税、从量和复合税。第 98 章特殊进口、具体配额余额、贸易方式、企业税率及个别排除须另行核定。中文为章节简称及常用关键词，完整商品描述使用税则原文。</p><p>技术转让 301 按 '+esc(d.chinaDate)+' 的 '+link(pdf+'China%20Tariffs','中国清单')+' 匹配。强迫劳动 301 依据 9903.05.31 与注 52。行业措施仅按税号初筛，税率拆分未覆盖第 99 章全部特殊情形。'+link(pdf+'Chapter%2099','查阅第 99 章')+'</p><h3>双反与有效税率</h3><p>征税令索引取自 '+link('https://www.dutytrade.com/tools/us-adcvd','DutyTrade 整理的美国商务部数据')+'，补入部分新令。公告通过美国联邦公报的案号筛选，标题自动分类，可能遗漏或误分。'+link('https://www.trade.gov/data-visualization/adcvd-orders-and-suspension-agreements','官方征税令清单')+'</p><p>美国月度是进口额口径，欧盟年度为 WITS 贸易加权适用税率。两图独立展示，导出当前选定区间。</p><h3>各来源最近成功检查 · 北京时间</h3>'+Object.entries(d.checks).map(([k,v])=>'<p>'+esc(sources[k]||k)+'　'+esc(v)+'</p>').join('')+'</div>');
+  modal('美国数据说明','<div class="uDetail"><h2>中国原产商品进口美国</h2><h3>关税口径</h3><p>收录 '+esc(d.version)+' 第 01–97 章的十位税号，含免税、从量和复合税。第 98 章特殊进口、具体配额余额、贸易方式、企业税率及个别排除须另行核定。中文为章节简称及常用关键词，完整商品描述使用税则原文。</p><p>技术转让 301 按 '+esc(d.chinaDate)+' 的 '+link(pdf+'China%20Tariffs','中国清单')+' 匹配。强迫劳动 301 依据 9903.05.31 与注 52。行业措施仅按税号初筛，税率拆分未覆盖第 99 章全部特殊情形。'+link(pdf+'Chapter%2099','查阅第 99 章')+'</p><h3>双反与有效税率</h3><p>征税令索引取自 '+link('https://www.dutytrade.com/tools/us-adcvd','DutyTrade 整理的美国商务部数据')+'，底表截至 '+d.orderDate+'，每天从官方公报补入识别到的新令并提示撤销线索。公告通过美国联邦公报的案号筛选，标题自动分类，可能遗漏或误分。'+link('https://www.trade.gov/data-visualization/adcvd-orders-and-suspension-agreements','官方征税令清单')+'</p><p>美国月度是进口额口径，欧盟年度为 WITS 贸易加权适用税率。两图独立展示，导出当前选定区间。</p><h3>各来源最近成功检查 · 北京时间</h3>'+Object.entries(d.checks).map(([k,v])=>'<p>'+esc(sources[k]||k)+'　'+esc(v)+'</p>').join('')+'</div>');
  }
  const panels={us:products,changes,usorders:investigate,rates:plots};
  function render(id){
@@ -162,7 +167,7 @@ const usa=(()=>{
   $('help').onclick=us?help:eu.help;$('export').onclick=us?()=>download(id):eu.export;
   const check=id==='rates'?'ETRX':id==='usorders'?'FR':'HTS';
   const stamp=us?d.checks[check]:db.checkedAt||db.checked;
-  const label=id==='rates'?'美国月度 '+d.ETRX.at(-1)[0]+'　·　欧盟年度 '+d.EUN.at(-1)[0]:id==='usorders'?'最新公告 '+d.notices[0][0]:d.date+'　'+d.version;
+  const label=id==='rates'?'美国月度 '+d.ETRX.at(-1)[0]+'　·　欧盟年度 '+d.EUN.at(-1)[0]:id==='usorders'?'最新公告 '+d.notices[0][0]:'税则 '+d.date+'　'+d.version;
   $('asof').innerHTML=us?'<span class="dot"></span>检查时间（北京） '+esc(stamp)+'<span class="dateLine">'+esc(label)+'</span>':eu.asof;
   const warnings=us?d.warnings.map(k=>sources[k]+' 刷新失败，沿用上次数据。'):[];
   if(stamp.slice(0,10)<today&&new Date(Date.now()+28800000).getUTCHours()>=10)warnings.push('今日尚未完成检查。');

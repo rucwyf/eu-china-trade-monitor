@@ -177,18 +177,23 @@ def get_orders(db):
     if hashlib.sha256(raw).hexdigest()!=meta['assets']['orders.json']['sha256']:raise ValueError('Order digest')
     orders={x['caseNumber']:[x['product'],x['orderDate'],x['hts'],x['scope']['document_number'],(x.get('review') or {}).get('document_number','')] for x in json.loads(raw)['orders'] if x['country']=='China'}
     if len(orders)<220:raise ValueError('Orders missing')
-    db.update(orderDate=meta['checkedOn'],orders=orders)
+    db.update(orderDate=meta['checkedOn'],orders=orders,
+              supplement={k:v for k,v in db.get('supplement',{}).items() if v[1]>meta['checkedOn']})
 
 def notices(db):
     fields=['title','document_number','publication_date','docket_ids','html_url','full_text_xml_url']
     docs=json.loads(fetch('fr-fields.json',FR+''.join('&fields%5B%5D='+x for x in fields)))['results']
     merged={x[1]:x for x in db.get('notices',[])}
     supplement=dict(db.get('supplement',{}))
+    flagged=dict(db.get('scopeAlerts',{}))
     for doc in docs:
         date=doc['publication_date'];no=doc['document_number'];title=clean(doc['title'])
         ids=re.findall(r'[AC]-570-\d{3}',' '.join(doc.get('docket_ids') or []))
         if not ids or date>NOW or date<'2026-01-01':continue
         merged[no]=[date,no,title,ids]
+        if date>db.get('orderDate','') and re.search(r'\b(revocation|revoke|rescinding the order)\b',title,re.I):
+            for k in ids:
+                if k not in flagged or flagged[k][0]<date:flagged[k]=[date,no,title]
         if date>db.get('orderDate','') and re.search(r': (?:Amended .*? and )?(?:Antidumping|Countervailing) Duty (?:Order and Countervailing Duty |and Countervailing Duty )?Orders?$',title,re.I):
             if all(k in supplement for k in ids):continue
             link=doc.get('full_text_xml_url') or ''
@@ -200,7 +205,8 @@ def notices(db):
                 except (OSError,subprocess.SubprocessError):pass
             for k in ids:supplement[k]=[re.split(' from ',title,flags=re.I)[0],date,[s.replace('.','') for s in codes],no,'']
     if not docs or not merged:raise ValueError('No Federal Register data')
-    db.update(notices=sorted(merged.values(),reverse=True)[:600],supplement=supplement)
+    db.update(notices=sorted(merged.values(),reverse=True)[:1000],supplement=supplement,
+              scopeAlerts={k:v for k,v in flagged.items() if v[0]>db.get('orderDate','')})
 
 def schedule(db,backfill=False):
     entries=archive(fetch('archive.html',ARCH))
@@ -246,10 +252,15 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--cache',type=Path)
     parser.add_argument('--backfill',action='store_true')
+    parser.add_argument('--refresh-baseline',action='store_true',help='Optionally replace the historical order index before replaying official updates')
     args=parser.parse_args();CACHE=args.cache
     db=json.loads(OUT.read_text('utf8')) if OUT.exists() else {}
     checks=db.setdefault('checks',{});warnings=[]
-    for label,job in [('HTS',lambda:schedule(db,args.backfill)),('AD/CVD',lambda:get_orders(db)),('FR',lambda:notices(db)),('ETRX',series),('EUN',lambda:annual('EUN')),('USA',lambda:annual('USA'))]:
+    jobs=[('HTS',lambda:schedule(db,args.backfill))]
+    if args.refresh_baseline or not db.get('orders'):
+        jobs.append(('AD/CVD',lambda:get_orders(db)))
+    jobs.extend([('FR',lambda:notices(db)),('ETRX',series),('EUN',lambda:annual('EUN')),('USA',lambda:annual('USA'))])
+    for label,job in jobs:
         try:
             value=job()
             if value:
