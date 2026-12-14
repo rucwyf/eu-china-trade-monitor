@@ -1,0 +1,255 @@
+"""Build a separate, lazily loaded legislation snapshot from public US and EP registers."""
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from io import BytesIO
+from pathlib import Path
+from urllib.request import Request, urlopen
+from zipfile import ZipFile
+import gzip
+import json
+import re
+import time
+import sys
+from defusedxml import ElementTree as ET
+from lxml import html
+
+TARGET = Path(__file__).resolve().parents[1] / "site/laws.js"
+PREFIX = "window.LAWBOOK="
+EP = "https://oeil.europarl.europa.eu/oeil/en/"
+GPO = "https://www.govinfo.gov/bulkdata/BILLSTATUS/"
+KINDS = {"hr":"H.R.", "s":"S.", "hjres":"H.J.Res.", "sjres":"S.J.Res."}
+TODAY = datetime.now(timezone.utc).date()
+CONGRESS = (TODAY.year - 1789 - int((TODAY.month, TODAY.day)<(1,3))) // 2 + 1
+
+
+def fetch(url, attempts=3):
+    for n in range(attempts):
+        try:
+            req = Request(url, headers={"User-Agent":"TradeMonitor/1.0 (+https://github.com/rucwyf/eu-china-trade-monitor)",
+                                        "Accept-Encoding":"gzip"})
+            with urlopen(req, timeout=65) as r:
+                data = r.read()
+                if r.headers.get("Content-Encoding") == "gzip":
+                    data = gzip.decompress(data)
+                if not data:
+                    raise ValueError("empty response")
+                return data
+        except Exception:
+            if n + 1 == attempts:
+                raise
+            time.sleep(2 ** n)
+
+
+def clean(s):
+    return " ".join((s or "").split())
+
+
+def val(x, key):
+    return clean(x.findtext(key))
+
+
+def bill_record(xml):
+    b = ET.fromstring(xml).find("bill")
+    k = val(b, "type").lower()
+    number = val(b, "number")
+    latest = val(b, "latestAction/text")
+    if b.find("laws/item") is not None or re.search(r"^(Became (Public|Private) Law|Signed by President|Pocket Vetoed)", latest, re.I):
+        return
+    if re.search(r"^(Failed of passage|Failed to pass (House|Senate)|On passage Failed|Veto sustained|On (the )?motion to override .*Failed)", latest, re.I):
+        return
+    codes = {val(i,"actionCode") for i in b.findall("actions/item")}
+    acts = "\n".join(val(i,"text") for i in b.findall("actions/item"))
+    versions = {val(i,"type").lower() for i in b.findall("textVersions/item")}
+    house = "engrossed in house" in versions or re.search(r"^(Passed (?:the )?House|On passage Passed|Passed/agreed to in House|On agreeing to the resolution Agreed to)", acts, re.M|re.I)
+    senate = "engrossed in senate" in versions or re.search(r"^(Passed (?:the )?Senate|Passed/agreed to in Senate|Resolution agreed to in Senate)", acts, re.M|re.I)
+    if "E30000" in codes or re.search(r"^(Became (?:Public|Private) Law|Signed by President|Pocket Vetoed|Veto sustained)", acts, re.M|re.I):
+        return
+    if re.search("^Vetoed by President", acts, re.M|re.I):
+        stage = "否决后审议"
+    elif "E20000" in codes or latest.startswith("Presented to President"):
+        stage = "送交总统"
+    elif (house and senate) or "enrolled bill" in versions:
+        stage = "两院已表决"
+    elif house or senate:
+        stage = "一院通过"
+    elif codes & {"H12100","H12200"} or re.search("^Placed on .*Calendar|^Reported", acts, re.M):
+        stage = "提交全院"
+    elif b.find("committees/item") is not None or "referred" in latest.lower():
+        stage = "委员会审议"
+    else:
+        stage = "已提出"
+    people = []
+    for s in b.findall("sponsors/item"):
+        name = clean(" ".join(val(s,part) for part in ("firstName","middleName","lastName")))
+        people.append([name or val(s,"fullName"),val(s,"party"),val(s,"state")])
+    return [KINDS[k]+" "+number, val(b,"title"), k, stage, val(b,"latestAction/actionDate"),
+            val(b,"introducedDate"),people,latest,val(b,"policyArea/name")]
+
+
+def bills(old):
+    def read_kind(k):
+        z = fetch(f"{GPO}{CONGRESS}/{k}/BILLSTATUS-{CONGRESS}-{k}.zip")
+        with ZipFile(BytesIO(z)) as archive:
+            rows = [r for f in archive.namelist() if f.endswith(".xml") and (r:=bill_record(archive.read(f)))]
+        print(k, len(rows), flush=True)
+        if not rows and TODAY.month != 1:
+            raise ValueError(k+" no bills")
+        return rows
+    with ThreadPoolExecutor(2) as pool:
+        rows = sum(pool.map(read_kind, KINDS), [])
+    return {"congress":CONGRESS, "rows":rows}
+
+
+def agenda(old):
+    base = "https://www.reginfo.gov/public/do/"
+    try:
+        index = fetch(base+"eAgendaXmlReport", 1)
+    except Exception:
+        base = base.replace("www.", "mobile.")
+        index = fetch(base+"eAgendaXmlReport")
+    edition = max(re.findall(r"REGINFO_RIN_DATA_(\d{6})\.xml", index.decode(errors="replace")))
+    if old.get("edition") == edition and old.get("rows"):
+        return old
+    root = ET.fromstring(fetch(base+"XMLViewFileAction?f=REGINFO_RIN_DATA_"+edition+".xml"))
+    stamp = root.get("RUN_DATE","")[:10]
+    stages = {"Prerule Stage":"预备规则","Proposed Rule Stage":"拟议规则","Final Rule Stage":"最终规则制定","Long-Term Actions":"长期计划"}
+    rows = []
+    for r in root.findall("RIN_INFO"):
+        stage = val(r,"RULE_STAGE")
+        if stage not in stages:
+            continue
+        agency = val(r,"AGENCY/NAME")
+        parent = val(r,"PARENT_AGENCY/NAME")
+        dates = [val(t,"TTBL_DATE")+" "+val(t,"TTBL_ACTION") for t in r.findall("TIMETABLE_LIST/TIMETABLE")]
+        rows.append([val(r,"RIN"),val(r,"RULE_TITLE"),"rin",stages[stage],stamp,"",
+                     [[agency,"",parent if parent != agency else ""]]," · ".join(dates),val(r,"PRIORITY_CATEGORY")])
+    return {"edition":edition,"published":stamp,"rows":rows}
+
+
+
+EP_STAGES = {"452":"议会准备","472":"待委员会决定","13160":"重新征询意见","475":"待议会表决",
+             "594000":"待议会一读","595000":"待全会辩论或表决","478":"待理事会一读","479":"待议会二读",
+             "497":"待签署","496":"待最终决定"}
+REG_TYPES = set("COD CNS APP BUD BUI NLE INL DEA RPS ACI REG AVC SYN".split())
+
+
+def ep_list(query):
+    items = ET.fromstring(fetch(EP+"search/export/XML?"+query)).find("items")
+    total = int(items.get("count"))
+    if total != len(items) and total <= 500:
+        raise ValueError(f"Incomplete EP response {query}: {len(items)}/{total}")
+    return total, list(items)
+
+
+def ep_detail(ref):
+    time.sleep(.45)
+    tree = html.fromstring(fetch(EP+"procedure-file?reference="+ref, 1), parser=html.HTMLParser(encoding="utf-8"))
+    instrument, actor, doc, date, event = "", "", "", "", ""
+    for tr in tree.xpath("//tr"):
+        cells = [clean(t.text_content()) for t in tr.xpath("./td|./th")]
+        if len(cells)<2:
+            continue
+        if cells[0]=="Legislative instrument":
+            instrument = cells[1]
+        if re.fullmatch(r"\d\d/\d\d/\d{4}", cells[0]):
+            dt = "-".join(cells[0].split("/")[::-1])
+            if dt <= TODAY.isoformat() and dt >= date:
+                date, event = dt, cells[1]
+        if cells[0] in ("Legislative proposal","Non-legislative basic document","Legislative initiative",
+                        "Draft delegated act","Delegated act","Draft implementing act","Draft budget","Draft legislative act"):
+            section = tr.xpath("ancestor::div[starts-with(@id,'es_accordion-item-doc-gateway-')][1]/@id")
+            if section:
+                who = section[0].split("-")[-1]
+                org = {"EC":"欧盟委员会","CSL":"欧盟理事会","EP":"欧洲议会","ECB":"欧洲央行"}.get(who)
+                if org and not actor:
+                    actor, doc = org, cells[1]
+    if not tree.xpath("//main"):
+        raise ValueError("EP procedure missing")
+    return [actor,doc,instrument,date,event]
+
+
+def parliament(old):
+    facets = json.loads(fetch(EP+"search/facets"))["fields"]
+    fields = {x["name"]:x["availableValues"] for x in facets if "availableValues" in x}
+    ongoing = next(g for g in fields["procedureStage"] if g["value"]=="PROC_V")
+    types = [t for g in fields["procedureType"] for t in g.get("children",[]) if t["label"].split()[0] in REG_TYPES]
+    rows = {}
+    for status in ongoing["children"]:
+        code = status["value"]
+        stage = EP_STAGES.get(code, status["label"].rsplit(" (",1)[0])
+        query = "procedureStage="+code
+        total, items = ep_list(query)
+        if total>500:
+            items = []
+            for t in types:
+                n, part = ep_list(query+"&procedureType="+t["value"])
+                if n != len(part):
+                    raise ValueError("EP type export overflow")
+                items.extend(part)
+        for i in items:
+            ref = val(i,"reference")
+            kind = ref.split("(")[-1].rstrip(")")
+            if kind not in REG_TYPES:
+                continue
+            date = val(i,"lastpubdate")
+            date = datetime.strptime(date,"%a %b %d %Y").date().isoformat() if date else ""
+            people = []
+            for p in i.findall("rapporteur/rapporteur"):
+                person = clean(p.text)
+                match = re.fullmatch(r"(.*) \(([^()]+)\)",person)
+                people.append(list(match.groups()) if match else [person,""])
+            rows[ref]=[ref,val(i,"title"),kind,stage,date,"",people,"",val(i,"committee/committee")]
+    print("OEIL",len(rows),flush=True)
+    cache = {r[0]:r for r in old.get("rows",[]) if len(r)>9 and r[9]}
+    def enrich(row):
+        prev = cache.get(row[0])
+        if prev and prev[3:5]==row[3:5]:
+            row.append(prev[9])
+        elif row[2] in {"INL","REG","BUI"}:
+            row.append(["欧洲议会","","","",""])
+        else:
+            try:
+                row.append(ep_detail(row[0]))
+            except Exception as e:
+                print("EP detail", row[0], str(e)[:90], flush=True)
+                row.append(None)
+        return row
+    with ThreadPoolExecutor(3) as pool:
+        records = list(pool.map(enrich, rows.values()))
+    print("EP actor",sum(bool(r[9] and r[9][0]) for r in records),flush=True)
+    return {"rows":records}
+
+
+def main():
+    data = json.loads(TARGET.read_text(encoding="utf8")[len(PREFIX):].strip().rstrip(";")) if TARGET.exists() else {}
+    jobs = {"bills":bills,"agenda":agenda,"eu":parliament}
+    errors = []
+    with ThreadPoolExecutor(3) as pool:
+        pending = {key:pool.submit(fn, data.get(key,{})) for key,fn in jobs.items()}
+        for key,task in pending.items():
+            try:
+                snapshot = task.result()
+                rows = snapshot["rows"]
+                ids = {r[0] for r in rows}
+                if not rows or len(ids)!=len(rows) or any(not r[0] or not r[1] for r in rows):
+                    raise ValueError("missing or duplicate records")
+                if len(rows)<len(data.get(key,{}).get("rows",[]))*.65 and key!="bills":
+                    raise ValueError("unusual decline in coverage")
+                snapshot.update(checked=TODAY.isoformat(),failed=False)
+                rows.sort(key=lambda r:(r[4],r[0]),reverse=True)
+                data[key]=snapshot
+                print(key,len(rows),rows[0][4],flush=True)
+            except Exception as e:
+                import traceback
+                traceback.print_exc()
+                errors.append(key)
+                data.setdefault(key,{"rows":[]})["failed"]=True
+    TARGET.parent.mkdir(exist_ok=True)
+    raw = json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
+    TARGET.write_text(PREFIX+raw+";\n",encoding="utf-8",newline="\n")
+    if errors:
+        sys.exit("Failed sources: "+",".join(errors))
+
+
+if __name__=="__main__":
+    main()
