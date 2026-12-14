@@ -38,3 +38,17 @@ class Flows(unittest.TestCase):
             for v,matched,base,low,high,flags in x['rows'].values():
                 self.assertTrue(0<=matched<=v)
                 self.assertTrue(0<=low<=base<=high)
+
+    def test_chinese_labels(self):
+        import json, flows
+        zh=json.loads((flows.ROOT/'hs-zh.json').read_text('utf8'))
+        goods=json.loads(flows.OUT.read_text('utf8'))
+        hts=json.loads((flows.ROOT/'us.json').read_text('utf8'))['lines']
+        expected={code[:6] for code in hts}
+        for market in ('us','eu'):
+            for period in goods[market].values():
+                expected.update(period['rows'])
+        for code in expected:
+            with self.subTest(code=code):
+                self.assertRegex(zh[code],r'[一-龥]')
+        self.assertIn('锂离子',zh['850760'])

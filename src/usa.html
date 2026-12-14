@@ -1,16 +1,16 @@
-<nav id="usnav" aria-label="美国对华栏目" hidden><a href="#us">商品关税</a><a href="#changes">税则变动</a><a href="#usorders">双反追踪</a><a href="#rates">有效税率</a><a href="#goods">分商品</a></nav>
+<nav id="usnav" aria-label="美国对华栏目" hidden><a href="#us">商品关税</a><a href="#changes">税则变动</a><a href="#usorders">双反追踪</a></nav>
 <div id="usWarning" hidden></div>
 <section id="us" hidden>
  <div class="panel usStats" id="usStats"></div>
  <div class="panel">
  <div class="tools">
-  <input id="uq" type="search" aria-label="查找美国商品" placeholder="输入 HTS 编码、英文品名或中文行业">
+  <input id="uq" type="search" aria-label="查找美国商品" placeholder="输入 HTS 编码、中文或英文品名">
   <select id="uch" aria-label="商品章节"><option value="">全部行业章节</option></select>
   <select id="ume" aria-label="关税措施"><option value="">全部措施</option><option value="tech">301 · 技术转让</option><option value="except">301 · 排除候选</option><option value="labor">301 · 强迫劳动（未标排除）</option><option value="sector">232 · 行业措施候选</option><option value="ad">双反税号关联</option><option value="complex">非单一从价基础税</option></select>
   <button class="clear" id="ureset">重置</button>
  </div>
  <div class="uQuick" id="uQuick">快速查找</div>
- <p class="uInfo">按中国原产、一般进口列示。301 两列分别对应技术转让和强迫劳动措施。灰线表示未匹配，条件排除和行业税需点开核对，不能直接相加。</p>
+ <p class="uInfo">中文列为 HS 六位类别，十位商品规格见英文原文。按中国原产、一般进口列示。301 两列分别对应技术转让和强迫劳动措施。灰线表示未匹配，条件排除和行业税需点开核对，不能直接相加。</p>
  <div id="ulist"></div>
  </div>
 </section>
@@ -37,8 +37,9 @@
 </section>
 <section id="rates" hidden>
  <div class="panel uPad">
- <div class="uHead"><h3>自中国进口 · 月度综合税率</h3><select id="scenario" aria-label="欧盟计税情景"><option value="2">欧盟 · 常规税率及适用暂免</option><option value="3">欧盟 · 假设符合条件减免</option><option value="4">欧盟 · 加计双反高档压力测试</option></select></div>
+ <div class="uHead"><h3>美欧对华月度税率 · 按进口额计算</h3><select id="scenario" aria-label="欧盟计税情景"><option value="2">欧盟 · 常规税率及适用暂免</option><option value="3">欧盟 · 假设符合条件减免</option><option value="4">欧盟 · 加计双反高档压力测试</option></select></div>
  <div id="rateStats" class="flowStats"></div>
+ <div id="trendTools"><div class="keyRates"><span>美国</span><span>欧盟估算</span><span>合并估算</span></div><div id="plotModes" role="group" aria-label="税率图显示方式"><button aria-pressed="true" data-plot="compare">同轴对比</button><button aria-pressed="false" data-plot="separate">分图查看</button></div></div>
  <div id="flowGraph"></div>
  <div id="rateNote" class="uInfo"></div>
  <details class="methods"><summary>综合税率怎么算？哪些豁免已经考虑？</summary><div id="flowMethods"></div></details>
@@ -51,11 +52,12 @@
  </div>
 </section>
 <section id="goods" hidden>
- <div class="panel"><div class="tools"><select id="gm" aria-label="进口月份"></select><input id="gq" type="search" aria-label="商品查询" placeholder="六位 HS 编码、常见中文品名或英文"><select id="gh" aria-label="商品章节"><option value="">全部章节</option></select><select id="gs" aria-label="欧盟计税情景"></select><select id="go" aria-label="排序"><option value="0">美国进口额 ↓</option><option value="1">欧盟进口额 ↓</option><option value="2">美国税率 ↓</option><option value="3">欧盟税率 ↓</option></select><button class="clear" id="gclear">重置</button></div>
+ <div class="panel"><div class="tools"><select id="gm" aria-label="进口月份"></select><input id="gq" type="search" aria-label="商品查询" placeholder="六位 HS 编码、中文或英文品名"><select id="gh" aria-label="商品章节"><option value="">全部章节</option></select><select id="gs" aria-label="欧盟计税情景"></select><select id="go" aria-label="排序"><option value="0">美国进口额 ↓</option><option value="1">欧盟进口额 ↓</option><option value="2">美国税率 ↓</option><option value="3">欧盟税率 ↓</option></select><button class="clear" id="gclear">重置</button></div>
  <div class="uQuick" id="gQuick">快速查找</div>
  <div class="historyExport"><button id="allGoods">导出全部月份 CSV</button><small>沿用当前商品、章节和欧盟情景</small></div>
  <div class="flowStats" id="goodsStats"></div>
  <p class="uInfo">按 HS 六位汇总，金额单位为百万美元或百万欧元。点击商品查看各月进口额、税率和减免条件。“—”表示缺数据或无法测算。<a href="#rates">计算方法与总表 ↗</a></p>
  <div id="glist"></div></div>
 </section>
-<footer id="usFoot" hidden><a href="https://hts.usitc.gov/" target="_blank" rel="noopener">USITC 税则</a>　·　<a href="https://www.usitc.gov/harmonized_tariff_information/hts/archive/list" target="_blank" rel="noopener">历次修订</a>　·　<a href="https://access.trade.gov/adcvd" target="_blank" rel="noopener">美国商务部双反查询</a>　·　<a href="https://github.com/rucwyf/eu-china-trade-monitor/actions" target="_blank" rel="noopener">更新日志</a>　　仅供研究，报关须核对生效条文、原产地和企业适用条件。</footer>
+<footer id="flowFoot" hidden><a href="https://www.census.gov/foreign-trade/data/dataproducts.html" target="_blank" rel="noopener">美国人口普查局</a>　·　<a href="https://ec.europa.eu/eurostat/databrowser/view/ds-045409/default/table?lang=en" target="_blank" rel="noopener">欧盟统计局</a>　·　<a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener">欧洲央行</a>　·　<a href="https://data.gov.hk/tc-data/dataset/hk-censtatd-tablechart-b2xx0023" target="_blank" rel="noopener">中文品名来源</a>　　中文按 HS 六位归并，供检索参考。</footer>
+<footer id="usFoot" hidden><a href="https://data.gov.hk/tc-data/dataset/hk-censtatd-tablechart-b2xx0023" target="_blank" rel="noopener">中文品名来源</a>　·　<a href="https://hts.usitc.gov/" target="_blank" rel="noopener">USITC 税则</a>　·　<a href="https://www.usitc.gov/harmonized_tariff_information/hts/archive/list" target="_blank" rel="noopener">历次修订</a>　·　<a href="https://access.trade.gov/adcvd" target="_blank" rel="noopener">美国商务部双反查询</a>　·　<a href="https://github.com/rucwyf/eu-china-trade-monitor/actions" target="_blank" rel="noopener">更新日志</a>　　仅供研究，报关须核对生效条文、原产地和企业适用条件。</footer>

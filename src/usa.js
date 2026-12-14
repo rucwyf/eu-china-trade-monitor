@@ -52,7 +52,7 @@ const usa=(()=>{
  function detail(k){
   const [,b,l,t]=d.lines[k],ids=mapped(k),sum=subtotal(k);
   const keys=[l,'9903.05.31',...t.flatMap(x=>tags[x]?tags[x][1].split(' ').map(s=>'9903.'+s):[]),...(note52(t)?['9903.05.90']:[])];
-  let html='<div class="uDetail"><h2>'+esc(ch(k))+' · '+dotted(k)+'</h2><p>'+esc(name(k))+'</p>'+link(hts(k),'USITC 商品原文')+'　'+link(pdf+'Chapter%2099','第 99 章')+'<h3>税率拆分</h3><p>一般基础税　<b>'+esc(base(b))+'</b></p><p>301 技术转让　<b>'+(l?tech(l,t)+'　'+l:'清单未匹配')+'</b></p>';
+  let html='<div class="uDetail"><h2>'+esc(zhName(k))+' · '+dotted(k)+'</h2><p>'+esc(name(k))+'</p>'+link(hts(k),'USITC 商品原文')+'　'+link(pdf+'Chapter%2099','第 99 章')+'<h3>税率拆分</h3><p>一般基础税　<b>'+esc(base(b))+'</b></p><p>301 技术转让　<b>'+(l?tech(l,t)+'　'+l:'清单未匹配')+'</b></p>';
   if(exclude(t))html+='<p class="uNote">排除清单仅按编码匹配。核对排除期限和商品规格后才能扣减。</p>';
   if(t.includes('CRANE'))html+='<p>岸桥条款仅针对符合描述的岸边集装箱起重机。</p>';
   html+='<p>301 强迫劳动　<b>'+labor(t)+'</b>　9903.05.31</p><p>'+t.filter(x=>exceptions[x]&&!x.startsWith('EX')).map(x=>exceptions[x][0]).join('、')+'</p>';
@@ -70,7 +70,7 @@ const usa=(()=>{
  let searchIndex;
  function products(){
   const q=normalized($('uq').value),prefix=$('uch').value,m=$('ume').value,counts={};let techCount=0,adCount=0;
-  if(q&&!searchIndex)searchIndex=new Map(codes.map(k=>[k,normalized(k+' '+ch(k)+' '+name(k)+' '+d.lines[k][2]+' '+add(d.lines[k][3]))]));
+  if(q&&!searchIndex)searchIndex=new Map(codes.map(k=>[k,normalized(k+' '+ch(k)+' '+zhName(k)+' '+name(k)+' '+d.lines[k][2]+' '+add(d.lines[k][3]))]));
   const rows=codes.filter(k=>{
    if(!k.startsWith(prefix))return false;
    if(q&&!(aliases[q]?k.startsWith(aliases[q]):searchIndex.get(k).includes(q)))return false;
@@ -80,9 +80,9 @@ const usa=(()=>{
   });
   const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,3);
   $('usStats').innerHTML=[['匹配税号',rows.length,'十位 HTS'],['技术转让 301',techCount,'排除前'],['关联双反',adCount,'按税号初筛']].map(([s,n,f])=>'<div>'+s+'<b>'+fmt(n)+'</b><small>'+f+'</small></div>').join('')+'<div>商品章节分布 <small> · 前三</small>'+top.map(([s,n])=>'<div class="uBar"><span>'+s+'</span><i style="width:'+100*n/top[0][1]+'%"></i>'+fmt(n)+'</div>').join('')+'</div>';
-  table('ulist',['美国 HTS','商品描述','基础税','301 技术','301 劳工','行业及双反线索'],rows,k=>{
+  table('ulist',['美国 HTS','中文品名（HS6）','英文商品描述','基础税','301 技术','301 劳工','行业及双反线索'],rows,k=>{
    const [idx,b,l,t]=d.lines[k],ids=mapped(k);
-   return ['<strong>'+dotted(k)+'</strong><small>'+ch(k)+'</small>','<div class="uClamp">'+esc(idx.slice(-3).map(i=>d.names[i]).join(' › '))+'</div>',esc(base(b)),tech(l,t)+'<small>'+l+'</small>',labor(t),[add(t),ids.length?'双反 '+ids.length+' 项':''].filter(Boolean).join(' · ')||'—'];
+   return ['<strong>'+dotted(k)+'</strong><small>'+ch(k)+'</small>',zhCell(k),'<div class="uClamp">'+esc(idx.slice(-3).map(i=>d.names[i]).join(' › '))+'</div>',esc(base(b)),tech(l,t)+'<small>'+l+'</small>',labor(t),[add(t),ids.length?'双反 '+ids.length+' 项':''].filter(Boolean).join(' · ')||'—'];
   },detail);
  }
 
@@ -128,7 +128,6 @@ const usa=(()=>{
    svg+='<path stroke="'+colors[j]+'" stroke-linejoin="round" stroke-width="2.5" fill="none" d="'+path+'"/>';
   });
   el.innerHTML='<div class="uPlot"><div class="uHead"><span>'+last[0]+'　'+names.map((name,i)=>name+' <b style="color:'+colors[i]+'">'+pct(last[i+1])+'</b>').join('　')+'</span><small>在图上移动或使用方向键查看历史</small></div><svg role="img" tabindex="0" aria-label="'+names.join('与')+'有效税率走势图" viewBox="0 0 '+w+' '+h+'">'+svg+'<g></g></svg><output></output></div>';
-  if(id==='flowGraph')el.querySelector('.uHead span').remove();
   const graph=el.querySelector('svg');let index=n-1;
   function point(i){
    index=Math.min(n-1,Math.max(0,i));const r=rows[index];
@@ -145,12 +144,12 @@ const usa=(()=>{
  }
  function download(id){
   const data={
-   us:()=>[['美国 HTS','章节','英文品名','一般基础税','技术转让税号','技术转让301','强迫劳动301','其他措施候选','双反关联','常规小计（不含双反及特别措施）'],...listings.ulist.map(k=>{const [,b,l,t]=d.lines[k];return [k,ch(k),name(k),b,l,tech(l,t),labor(t),add(t),mapped(k).join(' '),subtotal(k)]})],
+   us:()=>[['美国 HTS','章节','中文品名（HS6）','英文品名','一般基础税','技术转让税号','技术转让301','强迫劳动301','其他措施候选','双反关联','常规小计（不含双反及特别措施）'],...listings.ulist.map(k=>{const [,b,l,t]=d.lines[k];return [k,ch(k),zhName(k),name(k),b,l,tech(l,t),labor(t),add(t),mapped(k).join(' '),subtotal(k)]})],
    changes:()=>[['修订日','版本','税号','变更','原税率','新税率','描述','税则'],...listings.clist.map(r=>[r.x.date,r.x.version,r.k,r.kind,r.b,r.a,r.desc,r.x.url])],
    usorders:()=>[['日期','案号','标题','措施','分类','文件','关联税号'],...listings.olist.map(r=>[r.date,r.ids.join(' '),r.title,kind(r.ids),r.stage,r.doc?reg(r.doc):'',r.ids.flatMap(i=>orders[i]?.[2]||[]).join(' ')])],
    rates:ratesCsv,goods:goodsCsv
   };
-  saveCsv(data[id](),$('usnav').querySelector('[aria-current]').textContent+'_'+today+'.csv');
+  saveCsv(data[id](),document.querySelector('#usnav a[href="#'+id+'"],#markets a[href="#'+id+'"]').textContent+'_'+today+'.csv');
  }
 
 
@@ -163,16 +162,19 @@ const usa=(()=>{
  function render(id){
   const us=Object.hasOwn(panels,id);
   $('views').hidden=$('euFoot').hidden=$('alert').hidden=us;
-  $('usnav').hidden=$('usFoot').hidden=!us;
-  [...$('markets').children].forEach((a,i)=>{if(i===Number(!us))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const shared=id==='goods'||id==='rates';
+  $('usnav').hidden=$('usFoot').hidden=!us||shared;
+  $('flowFoot').hidden=!shared;
+  const market=shared?id:us?'us':'cases';
+  [...$('markets').children].forEach(a=>{if(a.hash==='#'+market)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const title=us?(id==='rates'?'美欧对华有效税率':id==='goods'?'美欧分商品对照':'美国对华关税追踪'):eu.title;
   document.querySelector('h1').textContent=title;document.title=title+' · 贸易防御观察';
-  $('help').onclick=us?help:eu.help;$('export').onclick=us?()=>download(id):eu.export;
+  $('help').onclick=shared?flowHelp:us?help:eu.help;$('export').onclick=us?()=>download(id):eu.export;
   const check=['rates','goods'].includes(id)?'ETRX':id==='usorders'?'FR':'HTS';
   const stamp=['goods','rates'].includes(id)?Object.values(flows.checked).sort()[0]:us?d.checks[check]:db.checkedAt||db.checked;
   const label=['rates','goods'].includes(id)?'美国进口 '+usMonths.at(-1)+'　·　欧盟进口 '+euMonths.at(-1):id==='usorders'?'最新公告 '+d.notices[0][0]:'税则 '+d.date+'　'+d.version;
   $('asof').innerHTML=us?'<span class="dot"></span>检查时间（北京） '+esc(stamp)+'<span class="dateLine">'+esc(label)+'</span>':eu.asof;
-  const warnings=us?d.warnings.map(k=>sources[k]+' 刷新失败，沿用上次数据。'):[];
+  const warnings=us&&!shared?d.warnings.map(k=>sources[k]+' 刷新失败，沿用上次数据。'):[];
   if(!['goods','rates'].includes(id)&&stamp.slice(0,10)<today&&new Date(Date.now()+28800000).getUTCHours()>=10)warnings.push('今日尚未完成检查。');
   $('usWarning').hidden=!warnings.length;$('usWarning').textContent=warnings.join(' ');
   if(us){$('export').disabled=false;panels[id]()}

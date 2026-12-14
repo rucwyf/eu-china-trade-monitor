@@ -190,6 +190,7 @@ def render(db):
     if len(us['lines'])<18000:raise ValueError('Incomplete US schedule')
     page=page.replace('/*DATA*/',data).replace('/*USA*/',json.dumps(us,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
     flows=json.loads((ROOT/'flows.json').read_text('utf8'))
+    flows['zh']=json.loads((ROOT/'hs-zh.json').read_text('utf8'))
     if not flows['us'] or not flows['eu']:raise ValueError('Empty monthly data')
     page=page.replace('/*FLOWS*/',json.dumps(flows,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
     target=ROOT/'site/index.html'
