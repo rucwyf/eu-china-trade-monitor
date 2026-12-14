@@ -159,14 +159,21 @@ const usa=(()=>{
   modal('美国数据说明','<div class="uDetail"><h2>中国原产商品进口美国</h2><h3>关税口径</h3><p>收录 '+esc(d.version)+' 第 01–97 章的十位税号，含免税、从量和复合税。第 98 章特殊进口、具体配额余额、贸易方式、企业税率及个别排除须另行核定。中文为章节简称及常用关键词，完整商品描述使用税则原文。</p><p>技术转让 301 按 '+esc(d.chinaDate)+' 的 '+link(pdf+'China%20Tariffs','中国清单')+' 匹配。强迫劳动 301 依据 9903.05.31 与注 52。行业措施仅按税号初筛，税率拆分未覆盖第 99 章全部特殊情形。'+link(pdf+'Chapter%2099','查阅第 99 章')+'</p><h3>双反与有效税率</h3><p>征税令索引取自 '+link('https://www.dutytrade.com/tools/us-adcvd','DutyTrade 整理的美国商务部数据')+'，底表截至 '+d.orderDate+'，每天从官方公报补入识别到的新令并提示撤销线索。公告通过美国联邦公报的案号筛选，标题自动分类，可能遗漏或误分。'+link('https://www.trade.gov/data-visualization/adcvd-orders-and-suspension-agreements','官方征税令清单')+'</p><p>月度进口与税率按中国大陆原产统计。在“有效税率”栏目查看计税情景、减免条件与可计税覆盖率。</p><h3>各来源最近成功检查 · 北京时间</h3>'+Object.entries(d.checks).map(([k,v])=>'<p>'+esc(sources[k]||k)+'　'+esc(v)+'</p>').join('')+'</div>');
  }
  const panels={us:products,changes,usorders:investigate,rates:plots,goods:goodsPanel};
+ /*laws.js*/
  function render(id){
+  const laws=id==='laws-us'||id==='laws-eu';
+  $('lawArea').hidden=!laws;
+  if(laws){
+   for(const key of ['views','euFoot','alert','usnav','usFoot','flowFoot','usWarning'])$(key).hidden=true;
+   lawView.show(id);return;
+  }
   const us=Object.hasOwn(panels,id);
   $('views').hidden=$('euFoot').hidden=$('alert').hidden=us;
   const shared=id==='goods'||id==='rates';
   $('usnav').hidden=$('usFoot').hidden=!us||shared;
   $('flowFoot').hidden=!shared;
   const market=shared?id:us?'us':'cases';
-  [...$('markets').children].forEach(a=>{if(a.hash==='#'+market)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  [...$('markets').querySelectorAll('a')].forEach(a=>{if(a.hash==='#'+market)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const title=us?(id==='rates'?'美欧对华有效税率':id==='goods'?'美欧分商品对照':'美国对华关税追踪'):eu.title;
   document.querySelector('h1').textContent=title;document.title=title+' · 贸易防御观察';
   $('help').onclick=shared?flowHelp:us?help:eu.help;$('export').onclick=us?()=>download(id):eu.export;

@@ -31,7 +31,7 @@ jobs:
         run: python -m unittest discover -s src
       - name: Refresh US and EU legislation
         id: laws
-        if: github.event_name != 'push' || hashFiles('site/laws.js') == ''
+        if: github.event_name != 'push' || hashFiles('site/laws.js') == '' || contains(github.event.head_commit.message, '[refresh-laws]')
         continue-on-error: true
         timeout-minutes: 22
         run: python -u src/laws.py

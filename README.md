@@ -1,4 +1,16 @@
-# 欧盟对华双反与美国对华关税观察
+# 贸易防御观察 · 关税与法规
+
+点击左侧目录切换栏目。电脑端可隐藏目录，移动端从左上角打开。离线使用请完整保留 site 目录。
+
+## 法规
+
+[美国法规](https://rucwyf.github.io/eu-china-trade-monitor/#laws-us)汇总 [GovInfo BILLSTATUS](https://www.govinfo.gov/bulkdata/BILLSTATUS) 当前国会两院法案、联合决议，以及 [RegInfo 统一监管议程](https://www.reginfo.gov/public/do/eAgendaXmlReport) 最新公布批次中的预备、拟议、最终规则制定和长期计划。国会进度是按行动文字、代码及文件版本归类的近似阶段。排除识别到的已成法和终止记录，仍可能有搁置提案。议程按批次更新，不能据此确认个别规则今天仍未完成。
+
+[欧盟法规](https://rucwyf.github.io/eu-china-trade-monitor/#laws-eu)取自 [欧洲议会立法观察站](https://oeil.europarl.europa.eu/oeil/en/search?procedureStage=PROC_V)。按在办阶段检索，超过 500 条时按程序类型拆分，取普通、特别立法、授权及相关程序。未纳入单纯政治决议、议员豁免事项等。提出机构取自提案文件或程序类别，另列议会报告员及所属党团。颜色对党派大致分组，不代表具体议案倾向。机构和党派不详者不推测立场。
+
+以上不覆盖州、成员国国内立法和登记册以外的行政措施。标题和行动保留原文。标题涉华筛选仅匹配 China、Chinese 或 PRC。每日独立检查三个来源，单一来源失败时尽量使用旧快照，并在网页提示。法规数据独立存放在 site/laws.js，首次打开法规时加载。
+
+## 关税
 
 [美国商品查询](https://rucwyf.github.io/eu-china-trade-monitor/#us) 覆盖 USITC 第 01–97 章十位税号。普通税率取 General 栏，技术转让 301 按中国清单匹配，强迫劳动 301 和部分行业附加税按第 99 章注释初筛。税号无法确定最终报关税负，条件排除、配额、企业和用途仍需核实。第 98 章及其他特殊情形未全量覆盖。税则变动页比较各版普通商品编码、一般税率和 9902、9903 条文，修订范围包括其他国家。重点措施卡片为人工选编。
 
@@ -27,6 +39,7 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s src
 python src/usa.py
 python src/flows.py
+python src/laws.py
 python src/update.py
 ```
 

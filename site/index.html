@@ -258,13 +258,113 @@ body{--ad:#177c83;--as:#8464b6}
 }
 @media(min-width:761px){#goods .tools #gs{min-width:235px}#goods .tools #go{min-width:155px}}
 @media(max-width:440px){#rateStats>div:last-child small:last-child{font-size:10px}}
+body{--rail:184px;--bar:59px}
+header{position:sticky;top:0;z-index:14}
+.nav{width:100%;padding:0 24px;gap:19px;flex-wrap:nowrap;height:var(--bar)}
+.nav .brand{margin-right:auto}
+#directory{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 10px;border:1px solid #ffffff3b}
+#directory:hover{background:#ffffff0c}
+#markets{position:fixed;left:0;top:var(--bar);bottom:0;overflow:auto;background:#fff;border-right:1px solid var(--line);margin:0;display:block;width:var(--rail);border-radius:0;z-index:13;padding:15px 14px}
+.dirTitle,#markets h2{display:flex;align-items:center}
+.dirTitle{font-size:12px;color:var(--dim);padding:0 4px 0 10px;justify-content:space-between;letter-spacing:1px}
+#fold{border:none;font:23px/1 Arial;padding:0 7px 3px;color:var(--dim)}
+#fold:hover{background:#edf3f6}
+#markets h2{font-size:15px;gap:9px;padding:12px 10px 7px}
+#markets h2:not(:first-of-type){margin-top:17px;border-top:1px solid var(--line);padding-top:20px}
+#markets h2 svg{width:18px;height:18px;stroke:#44687e;fill:none;stroke-width:1.7;stroke-linejoin:round}
+#markets a{display:block;font-size:14px;text-align:left;padding:9px 0 9px 37px;margin:3px 0;color:#526b80;font-weight:500}
+#markets a:hover{background:#f2f6f9;color:#17364d}
+#markets a[aria-current]{background:#e2f5f0;color:#00665c;font-weight:650;box-shadow:inset 3px 0 #088679}
+body:not(.folded){padding-left:var(--rail)}
+body:not(.folded) header{margin-left:calc(-1 * var(--rail))}
+#veil{position:fixed;inset:var(--bar) 0 0;background:#0c283f66;border:none;border-radius:0;z-index:12}
+main{width:min(1410px,95%)}
+html{scroll-padding-top:calc(var(--bar) + 10px)}
+#lawStats{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:17px;padding:18px 0}
+#lawStats button{border:0;border-radius:0;border-left:1px solid var(--line);padding:0 18px;text-align:left;color:#53697d;font-size:13px}
+#lawStats button:first-child{border:none}
+#lawStats button b{display:block;font:600 29px/1.45 Arial;color:#143650}
+#lawStats button[aria-pressed=true] b,#lawStats button:hover b{color:var(--teal)}
+#lawFilters,.lawLegend{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:17px 19px 13px}
+#lawFilters input{flex:1;min-width:220px;cursor:text}
+#lawFilters select{max-width:205px}
+.lawLegend{justify-content:space-between;font-size:12px;color:#586d81;padding-top:0}
+.lawLegend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:4px}
+.lawChip{display:inline-block;color:var(--ink);background:var(--tint);border-radius:5px;font-size:12px;padding:3px 8px;font-weight:600;margin:1px 3px 2px 0}
+.lawChip.left,.lawLegend .left{--ink:#215fbd;--tint:#e7f0ff}
+.lawChip.rightWing,.lawLegend .rightWing{--ink:#b44033;--tint:#fff0eb}
+.lawChip.center,.lawLegend .center{--ink:#7342a5;--tint:#f4ecff}
+.lawChip.none,.lawLegend .none{--ink:#5b6b7b;--tint:#edf1f4}
+#lawTable th:first-child{width:15%}
+#lawTable th:nth-child(2){width:31%}
+#lawTable th:nth-child(3){width:15%}
+#lawTable th:nth-child(5){width:18%}
+#lawTable td small{margin-top:4px}
+#lawTable td:nth-child(3){font-weight:600}
+#lawTable td:nth-child(3) small{font-weight:400}
+#lawTable td:last-child{font-size:19px;color:#7c92a3}
+.lawInfo h2{font-size:19px;line-height:1.5}
+@media(max-width:1099px){
+ body:not(.folded){padding-left:0}
+ body:not(.folded) header{margin-left:0}
+ body{--rail:212px}
+ #markets{box-shadow:4px 0 24px #132b4026}
+ #lawFilters select{max-width:165px}
+}
+@media(max-width:760px){
+ body{--bar:54px}
+ .nav{padding:0 12px;gap:10px}
+ .nav .brand{font-size:15px;gap:6px}
+ .nav .brand svg{width:24px}
+ #directory{padding:5px}
+ #directory span{display:none}
+ #lawStats{grid-template-columns:1fr 1fr;row-gap:12px;padding:13px 0;margin-bottom:12px}
+ #lawStats button{padding:0 13px;font-size:12px}
+ #lawStats button:nth-child(3){border:none}
+ #lawStats button b{font-size:23px}
+ #lawFilters,.lawLegend{padding:12px;gap:7px}
+ .lawLegend{font-size:11px;padding-top:0}
+ #lawFilters input{flex-basis:100%;min-width:0}
+ #lawFilters select{width:42%;max-width:none;flex-grow:1;font-size:12px;padding:7px 3px}
+ #lawFilters button{padding:5px 10px}
+ #lawTable td:nth-child(5){grid-column:1/-1}
+ #lawTable td:nth-child(2){font-size:14px;font-weight:600}
+ #lawTable .uClamp{-webkit-line-clamp:4}
+}
+
 </style></head>
 <body>
-<header><div class="nav"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 10 16 3l14 7-14 7z" fill="#54d1bd"/><path d="m3 16 13 6.5L29 16M3 22l13 6.5L29 22" stroke="#d4fff8" stroke-width="2.6"/></svg>贸易防御观察<small>TRADE DEFENCE MONITOR</small></div><nav id="markets" aria-label="主栏目"><a href="#us">美国对华</a><a href="#cases">欧盟对华</a><a href="#goods">分商品</a><a href="#rates">税率</a></nav><button id="help">ⓘ　数据说明</button></div></header>
+<header><div class="nav"><button id="directory" aria-controls="markets" aria-expanded="true" aria-label="隐藏目录"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16M5 9h1M5 12h1"/></svg><span>目录</span></button><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 10 16 3l14 7-14 7z" fill="#54d1bd"/><path d="m3 16 13 6.5L29 16M3 22l13 6.5L29 22" stroke="#d4fff8" stroke-width="2.6"/></svg>贸易防御观察<small>TRADE DEFENCE MONITOR</small></div><button id="help">ⓘ　数据说明</button></div></header>
+<button id="veil" aria-label="关闭目录" hidden></button>
+<nav id="markets" aria-label="类别目录">
+<div class="dirTitle"><span>类别目录</span><button id="fold" title="隐藏目录" aria-label="隐藏目录">‹</button></div>
+<h2><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5m-9 5v9M7.5 5.5l9 5"/></svg>关税</h2><a href="#us">美国对华</a><a href="#cases">欧盟对华</a><a href="#goods">分商品</a><a href="#rates">税率</a>
+<h2><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM9 9h6m-6 4h6m-6 4h4"/></svg>法规</h2><a href="#laws-us">美国法规</a><a href="#laws-eu">欧盟法规</a>
+</nav>
 <main><section class="title"><div><h1>欧盟对华双反进度表</h1><div class="sub" id="asof"></div></div>
 <button class="primary" id="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出<span class="desktop"> CSV</span></button></section>
 <div id="alert"></div>
 <nav id="views" aria-label="页面导航"><a href="#cases">案件进度</a><a href="#analysis">统计分析</a><a href="#guide">双反流程</a></nav>
+<section id="lawArea" hidden>
+ <div id="laws-us" hidden></div><div id="laws-eu" hidden></div>
+ <div class="uNote" id="lawWarn" hidden></div>
+ <div id="lawBody" hidden>
+  <div class="panel" id="lawStats"></div>
+  <div class="panel">
+   <div id="lawFilters">
+    <input type="search" id="lawQ" placeholder="编号、英文标题、提出人或机构" aria-label="检索法规">
+    <select id="lawKind" aria-label="法规类型"></select>
+    <select id="lawStage" aria-label="法规进展"></select>
+    <select id="lawParty" aria-label="党派或党团"></select>
+    <button id="lawReset">重置</button>
+   </div>
+   <div class="lawLegend"><span id="lawLegend"></span><span><i class="left"></i>左翼／中左　<i class="center"></i>中间　<i class="rightWing"></i>右翼／中右　<i class="none"></i>机构或未分类</span></div>
+   <div id="lawTable"></div>
+  </div>
+  <footer id="lawFoot"></footer>
+ </div>
+</section>
+
 <nav id="usnav" aria-label="美国对华栏目" hidden><a href="#us">商品关税</a><a href="#changes">税则变动</a><a href="#usorders">双反追踪</a></nav>
 <div id="usWarning" hidden></div>
 <section id="us" hidden>
@@ -431,7 +531,7 @@ function draw(){
  const q=$('q').value.trim().toLowerCase(),size=+$('size').value,sort=$('sort').selectedIndex;
  results=groups[tab].filter(c=>(!$('kind').value||c.kind===$('kind').value)&&(!$('stage').value||latest(c).stage===$('stage').value)&&(!$('industry').value||c.industry===$('industry').value)&&[c.cn,c.en,c.no,...c.events.map(e=>e.doc),...(c.codes||[])].join(' ').toLowerCase().includes(q));
  if(sort===1)results.reverse();if(sort===2)results.sort((a,b)=>(nextDate(a)?.[1]||'9999').localeCompare(nextDate(b)?.[1]||'9999'));
- document.querySelector('th').textContent=['最新公告 ↓','最新公告 ↑','下个节点 ↑'][sort];
+ document.querySelector('#cases th').textContent=['最新公告 ↓','最新公告 ↑','下个节点 ↑'][sort];
  $('count').textContent='共 '+results.length+' 件';
  let start=(page-1)*size,max=Math.max(1,Math.ceil(results.length/size));
  $('range').textContent=results.length?(start+1)+'–'+Math.min(start+size,results.length)+' / '+results.length+' 件':'0 件';
@@ -824,14 +924,137 @@ const usa=(()=>{
   modal('美国数据说明','<div class="uDetail"><h2>中国原产商品进口美国</h2><h3>关税口径</h3><p>收录 '+esc(d.version)+' 第 01–97 章的十位税号，含免税、从量和复合税。第 98 章特殊进口、具体配额余额、贸易方式、企业税率及个别排除须另行核定。中文为章节简称及常用关键词，完整商品描述使用税则原文。</p><p>技术转让 301 按 '+esc(d.chinaDate)+' 的 '+link(pdf+'China%20Tariffs','中国清单')+' 匹配。强迫劳动 301 依据 9903.05.31 与注 52。行业措施仅按税号初筛，税率拆分未覆盖第 99 章全部特殊情形。'+link(pdf+'Chapter%2099','查阅第 99 章')+'</p><h3>双反与有效税率</h3><p>征税令索引取自 '+link('https://www.dutytrade.com/tools/us-adcvd','DutyTrade 整理的美国商务部数据')+'，底表截至 '+d.orderDate+'，每天从官方公报补入识别到的新令并提示撤销线索。公告通过美国联邦公报的案号筛选，标题自动分类，可能遗漏或误分。'+link('https://www.trade.gov/data-visualization/adcvd-orders-and-suspension-agreements','官方征税令清单')+'</p><p>月度进口与税率按中国大陆原产统计。在“有效税率”栏目查看计税情景、减免条件与可计税覆盖率。</p><h3>各来源最近成功检查 · 北京时间</h3>'+Object.entries(d.checks).map(([k,v])=>'<p>'+esc(sources[k]||k)+'　'+esc(v)+'</p>').join('')+'</div>');
  }
  const panels={us:products,changes,usorders:investigate,rates:plots,goods:goodsPanel};
+ const lawView=(()=>{
+ const narrow=matchMedia('(max-width:1099px)');
+ function sidebar(open,save=false){
+  document.body.classList.toggle('folded',!open);
+  $('markets').hidden=!open;$('veil').hidden=!open||!narrow.matches;
+  $('directory').setAttribute('aria-expanded',String(open));
+  $('directory').setAttribute('aria-label',open?'隐藏目录':'显示目录');
+  if(save&&!narrow.matches)try{localStorage.setItem('monitorDir',open?'open':'fold')}catch{}
+ }
+ function restore(){
+  let open=true;try{open=localStorage.getItem('monitorDir')!=='fold'}catch{}
+  sidebar(!narrow.matches&&open);
+ }
+ $('directory').onclick=()=>sidebar($('markets').hidden,true);
+ $('veil').onclick=$('fold').onclick=()=>{sidebar(false,true);$('directory').focus()};
+ $('markets').onclick=e=>{if(narrow.matches&&e.target.closest('a'))sidebar(false)};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('veil').hidden&&!$('dialog').open)$('veil').click()});
+ narrow.addEventListener('change',restore);restore();
+
+ const kinds={hr:'众议院法案',s:'参议院法案',hjres:'众议院联合决议',sjres:'参议院联合决议',rin:'联邦监管议程',COD:'普通立法',CNS:'征询程序',APP:'同意程序',BUD:'预算程序',BUI:'预算倡议',NLE:'非立法性法案',INL:'议会立法倡议',DEA:'授权法案',RPS:'附审查的监管程序',ACI:'机构间协议',REG:'议事规则',AVC:'同意程序',SYN:'合作程序'};
+ const groups={D:'民主党',R:'共和党',I:'独立人士',ID:'ID',NI:'无所属',IND:'独立人士'};
+ const party=p=>groups[p]||p||'未注明';
+ const wing=p=>['D','S&D','PSE','The Left','GUE/NGL','Greens/EFA','Verts/ALE','The Left - GUE/NGL'].includes(p)?'left':['R','EPP','PPE','PPE-DE','ECR','PfE','ESN','ID','ENF'].includes(p)?'rightWing':['Renew','Renew Europe','ALDE','ELDR'].includes(p)?'center':'none';
+ const badge=p=>'<span class="lawChip '+wing(p)+'">'+esc(p==='org'?'机构提案':p==='unknown'?'待核实':party(p))+'</span>';
+ const isOrg=r=>r[2]==='rin';
+ const epUrl='https://oeil.europarl.europa.eu/oeil/en/';
+ const official=r=>isOrg(r)?'https://www.reginfo.gov/public/do/eAgendaViewRule?pubId='+window.LAWBOOK.agenda.edition+'&RIN='+encodeURIComponent(r[0]):
+  kindsUS[r[2]]?'https://www.congress.gov/bill/'+window.LAWBOOK.bills.congress+'th-congress/'+kindsUS[r[2]]+'/'+r[0].split(' ').at(-1):
+  epUrl+'procedure-file?reference='+encodeURIComponent(r[0]);
+ const kindsUS={hr:'house-bill',s:'senate-bill',hjres:'house-joint-resolution',sjres:'senate-joint-resolution'};
+ const people=r=>r[6].map(p=>p[0]+(p[2]?' · '+p[2]:'')).join(' / ');
+ const actor=r=>europe?(r[9]?.[0]||'提出方待核实'):people(r)||'未注明';
+ const affiliations=r=>isOrg(r)?['org']:r[6].length?[...new Set(r[6].map(p=>p[1]||'unknown'))]:['unknown'];
+ const topic=r=>r[9]?.[2]||kinds[r[2]]||r[2];
+ const note=r=>europe?[r[9]?.[3],r[9]?.[4]].filter(Boolean).join(' '):r[7];
+ const pills=r=>affiliations(r).map(badge).join('');
+ const member=r=>r[6].map(([name,g,st])=>'<p>'+esc(name)+(st?' · '+esc(st):'')+'　'+badge(isOrg(r)?'org':g)+'</p>').join('')||'<p>未列明</p>';
+ let europe=false,source=[],filtered=[],mode=0,loading;
+ function helpLaw(){
+  modal('法规追踪 · 数据说明','<div class="uDetail"><h3>美国国会</h3><p>按届收录众参两院法案及联合决议。按官方最新行动和历次议事记录归纳进度，排除识别到的已成法和明确终止事项。未结案可能长期搁置，不能据此判断会否通过。列示主提案人，不含联署人。</p>'+
+   '<h3>美国联邦机构</h3><p>联邦统一监管议程按发布批次披露。日期为该批数据生成日，计划时间可调整，00 表示未指定具体日。规则所处阶段以议程披露时为准。</p>'+
+   '<h3>欧盟</h3><p>筛选欧洲议会立法观察站的在办立法、预算、授权法案及相关程序。日期为档案公布或更新日。按提案文件或法定程序识别提出机构。标注“准备文件”表示只能确认该文件的提交方，正式提案仍需核实。议会报告员负责审议工作，单独列示其党团。没有依据时保留待核实。</p>'+
+   '<h3>颜色说明</h3><p>'+badge('D')+badge('S&D')+badge('Greens/EFA')+badge('The Left')+' 左翼或中左</p><p>'+badge('Renew')+' 中间</p><p>'+badge('R')+badge('EPP')+badge('ECR')+badge('PfE')+badge('ESN')+' 右翼或中右</p><p>颜色为便于浏览的粗略分组，不能据此推定个人或具体议案的立场。机构、独立人士和未知党团用灰色。</p>'+
+   '<p>范围限于上述公开登记册，不含美国各州、欧盟成员国本国议案及未进入对应登记册的行政措施。关键节点请以所附官方记录为准。</p></div>');
+ }
+ function detailLaw(r){
+  const agency=isOrg(r);
+  modal(r[0]+' · '+r[3],'<div class="uDetail lawInfo"><h2>'+esc(r[1])+'</h2><p>'+esc(kinds[r[2]]||r[2])+'　'+esc(r[9]?.[2]||'')+'</p>'+
+   (europe?'<h3>提出机构</h3><p>'+esc(actor(r))+'　'+esc(r[9]?.[1])+'</p><h3>欧洲议会报告员与党团</h3>':'<h3>'+(agency?'主管机构':'主提案人与党派')+'</h3>')+member(r)+
+   (r[8]?'<h3>'+(europe?'议会委员会':agency?'监管优先级':'政策领域')+'</h3><p>'+esc(r[8])+'</p>':'')+
+   '<h3>'+r[3]+'</h3><p>'+(r[5]?'提出 '+esc(r[5])+'　·　':'')+(agency?'议程生成 ':europe?'档案更新 ':'最新行动 ')+esc(r[4])+'</p>'+
+   (note(r)?'<p>'+(agency?'议程时间表（含计划）　':'')+esc(note(r))+'</p>':'')+
+   '<p>'+link(official(r),'查看官方记录与完整进展')+'</p></div>');
+ }
+ function exportLaw(){
+  const h=['编号','名称','类型','进展','提出日','最新行动或档案日期','提出人或机构',...(europe?['议会报告员','报告员党团']:['提案人党派']),'行动或计划','官方链接'];
+  saveCsv([h,...filtered.map(r=>[r[0],r[1],kinds[r[2]],r[3],r[5],r[4],actor(r),...(europe?[people(r)]:[]),affiliations(r).map(p=>p==='org'?'机构':p==='unknown'?'未列明':party(p)).join(' / '),note(r),official(r)])],(europe?'欧盟':'美国')+'法规.csv');
+ }
+ function segments(){
+  return [['全部记录',()=>true],...(europe?[['普通立法',r=>r[2]==='COD'],['授权与审查',r=>['DEA','RPS'].includes(r[2])]]:
+    [['国会提案',r=>!isOrg(r)],['监管议程',isOrg]]),['标题涉及中国',r=>/\b(china|chinese|PRC)\b/i.test(r[1])]];
+ }
+ function filterLaw(){
+  const q=$('lawQ').value.trim().toLowerCase(),kind=$('lawKind').value,stage=$('lawStage').value,group=$('lawParty').value;
+  const found=source.filter(r=>(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
+   (!q||[r[0],r[1],actor(r),people(r),r[8],r[9]?.[1],topic(r),kinds[r[2]]].join(' ').toLowerCase().includes(q)));
+  $('lawStats').innerHTML=segments().map(([label,match],i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+label+'<b>'+fmt(found.filter(match).length)+'</b></button>').join('');
+  filtered=found.filter(segments()[mode][1]);
+  table('lawTable',['编号','法规名称','进展 / 日期',europe?'提出机构':'提出人 / 机构',europe?'议会报告员 / 党团':'提出人党派'],filtered,r=>[
+   '<strong>'+esc(r[0])+'</strong><small>'+esc(kinds[r[2]])+'</small>',
+   '<div class="uClamp">'+esc(r[1])+'</div>',
+   esc(r[3])+'<small>'+esc(r[4])+'</small>',
+   '<div class="uClamp">'+esc(actor(r))+'</div>',
+   europe?r[6].length?r[6].slice(0,2).map(p=>'<div>'+esc(p[0])+' '+badge(p[1])+'</div>').join('')+(r[6].length>2?'等 '+r[6].length+' 人':''):'<small>暂未列明</small>':pills(r)
+  ],detailLaw);
+ }
+ function menu(id,empty,entries,label){
+  $(id).replaceChildren();option(id,'',empty);
+  for(const k of [...new Set(entries)].sort())option(id,k,label(k));
+ }
+ function setup(){
+  const {bills,agenda,eu}=window.LAWBOOK;
+  const sources=europe?[eu]:[bills,agenda];
+  source=sources.flatMap(s=>s.rows).sort((a,b)=>b[4].localeCompare(a[4]));
+  const fails=sources.filter(s=>s.failed||!s.rows.length);
+  $('lawWarn').hidden=!fails.length;
+  $('lawWarn').textContent=fails.map(s=>(s===eu?'欧洲议会':s===bills?'美国国会':'监管议程')+'更新失败，'+(s.rows.length?'沿用上次数据。':'暂未取得数据。')).join(' ');
+  $('lawBody').hidden=!source.length;
+  $('asof').textContent=europe?'欧洲议会在办程序　·　最近核对 '+(eu.checked||'—'):
+    '第 '+(bills.congress||'—')+' 届国会　·　最近核对 '+(bills.checked||'—')+'　·　监管议程快照 '+(agenda.published||'—');
+  $('lawLegend').textContent=europe?'颜色对应议会报告员党团，提出机构单列。':'监管议程含 '+fmt(agenda.rows.filter(r=>r[3]==='长期计划').length)+' 项长期计划。议程日期为快照生成日。';
+  $('lawFoot').innerHTML=europe?'来源　'+link(epUrl+'search?procedureStage=PROC_V','欧洲议会立法观察站')+'　·　未列入议会登记册的行政措施不在此表。':
+   '来源　'+link('https://www.govinfo.gov/bulkdata/BILLSTATUS','美国国会法案状态')+'　·　'+link('https://www.reginfo.gov/public/do/eAgendaXmlReport','统一监管议程')+'　·　国会未结案包含可能搁置的法案。';
+  menu('lawKind','全部类型',source.map(r=>r[2]),k=>kinds[k]||k);
+  menu('lawStage','全部进展',source.map(r=>r[3]),s=>s);
+  menu('lawParty',europe?'全部报告员党团':'全部党派',source.flatMap(affiliations),p=>p==='org'?'机构':p==='unknown'?'未列明':party(p));
+  $('lawQ').value='';mode=0;filterLaw();
+ }
+ function show(id){
+  europe=id==='laws-eu';
+  const title=europe?'欧盟法规进展':'美国法规进展';
+  document.querySelector('h1').textContent=title;document.title=title+' · 贸易防御观察';
+  $('help').onclick=helpLaw;$('export').onclick=exportLaw;$('export').disabled=true;
+  $('lawBody').hidden=true;$('lawWarn').hidden=true;$('asof').textContent='正在读取法规数据…';
+  if(window.LAWBOOK){setup();return}
+  if(loading)return;
+  loading=document.createElement('script');loading.src='laws.js';
+  loading.onload=()=>{loading=null;if(!$('lawArea').hidden)setup()};
+  loading.onerror=()=>{loading=null;if(!$('lawArea').hidden){$('asof').textContent='法规数据读取失败，请刷新重试。离线使用时请保留同目录下的 laws.js。'}};
+  document.head.append(loading);
+ }
+ $('lawStats').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){mode=+b.dataset.mode;filterLaw()}};
+ $('lawReset').onclick=setup;
+ for(const key of ['lawQ','lawKind','lawStage','lawParty'])$(key).oninput=filterLaw;
+ return {show};
+})();
+
  function render(id){
+  const laws=id==='laws-us'||id==='laws-eu';
+  $('lawArea').hidden=!laws;
+  if(laws){
+   for(const key of ['views','euFoot','alert','usnav','usFoot','flowFoot','usWarning'])$(key).hidden=true;
+   lawView.show(id);return;
+  }
   const us=Object.hasOwn(panels,id);
   $('views').hidden=$('euFoot').hidden=$('alert').hidden=us;
   const shared=id==='goods'||id==='rates';
   $('usnav').hidden=$('usFoot').hidden=!us||shared;
   $('flowFoot').hidden=!shared;
   const market=shared?id:us?'us':'cases';
-  [...$('markets').children].forEach(a=>{if(a.hash==='#'+market)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  [...$('markets').querySelectorAll('a')].forEach(a=>{if(a.hash==='#'+market)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   const title=us?(id==='rates'?'美欧对华有效税率':id==='goods'?'美欧分商品对照':'美国对华关税追踪'):eu.title;
   document.querySelector('h1').textContent=title;document.title=title+' · 贸易防御观察';
   $('help').onclick=shared?flowHelp:us?help:eu.help;$('export').onclick=us?()=>download(id):eu.export;

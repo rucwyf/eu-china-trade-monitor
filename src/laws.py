@@ -64,7 +64,9 @@ def bill_record(xml):
     senate = "engrossed in senate" in versions or re.search(r"^(Passed (?:the )?Senate|Passed/agreed to in Senate|Resolution agreed to in Senate)", acts, re.M|re.I)
     if "E30000" in codes or re.search(r"^(Became (?:Public|Private) Law|Signed by President|Pocket Vetoed|Veto sustained)", acts, re.M|re.I):
         return
-    if re.search("^Vetoed by President", acts, re.M|re.I):
+    if re.search(r"^(On motion to suspend .*Failed|Motion to (?:discharge|proceed).*rejected|Rule H\. Res\. .*failed passage)", latest, re.I):
+        stage = "程序受阻"
+    elif re.search("^Vetoed by President", acts, re.M|re.I):
         stage = "否决后审议"
     elif "E20000" in codes or latest.startswith("Presented to President"):
         stage = "送交总统"
@@ -145,6 +147,7 @@ def ep_detail(ref):
     time.sleep(.45)
     tree = html.fromstring(fetch(EP+"procedure-file?reference="+ref, 1), parser=html.HTMLParser(encoding="utf-8"))
     instrument, actor, doc, date, event = "", "", "", "", ""
+    preparatory = ""
     for tr in tree.xpath("//tr"):
         cells = [clean(t.text_content()) for t in tr.xpath("./td|./th")]
         if len(cells)<2:
@@ -155,6 +158,8 @@ def ep_detail(ref):
             dt = "-".join(cells[0].split("/")[::-1])
             if dt <= TODAY.isoformat() and dt >= date:
                 date, event = dt, cells[1]
+        if cells[0] == "Preparatory document" and cells[1].startswith("COM(") and tr.xpath("ancestor::div[@id='es_accordion-item-doc-gateway-EC']"):
+            preparatory = cells[1]
         if cells[0] in ("Legislative proposal","Non-legislative basic document","Legislative initiative",
                         "Draft delegated act","Delegated act","Draft implementing act","Draft budget","Draft legislative act"):
             section = tr.xpath("ancestor::div[starts-with(@id,'es_accordion-item-doc-gateway-')][1]/@id")
@@ -165,6 +170,8 @@ def ep_detail(ref):
                     actor, doc = org, cells[1]
     if not tree.xpath("//main"):
         raise ValueError("EP procedure missing")
+    if not actor and preparatory:
+        actor, doc = "欧盟委员会（准备文件）", preparatory
     return [actor,doc,instrument,date,event]
 
 
@@ -201,18 +208,26 @@ def parliament(old):
             rows[ref]=[ref,val(i,"title"),kind,stage,date,"",people,"",val(i,"committee/committee")]
     print("OEIL",len(rows),flush=True)
     cache = {r[0]:r for r in old.get("rows",[]) if len(r)>9 and r[9]}
+    deadline = time.monotonic()+900
     def enrich(row):
         prev = cache.get(row[0])
-        if prev and prev[3:5]==row[3:5]:
+        if prev and prev[3:5]==row[3:5] and (prev[9][0] or len(prev[9])>5):
             row.append(prev[9])
         elif row[2] in {"INL","REG","BUI"}:
             row.append(["欧洲议会","","","",""])
+        elif time.monotonic()>deadline:
+            row.append(None)
         else:
             try:
-                row.append(ep_detail(row[0]))
+                detail = ep_detail(row[0])
+                if not detail[0]:
+                    detail.append("checked")
+                row.append(detail)
             except Exception as e:
                 print("EP detail", row[0], str(e)[:90], flush=True)
                 row.append(None)
+        if row[2]=="DEA" and (not row[9] or not row[9][0]):
+            row[9]=["欧盟委员会","按授权法案程序识别","","",""]
         return row
     with ThreadPoolExecutor(3) as pool:
         records = list(pool.map(enrich, rows.values()))
@@ -233,7 +248,7 @@ def main():
                 ids = {r[0] for r in rows}
                 if not rows or len(ids)!=len(rows) or any(not r[0] or not r[1] for r in rows):
                     raise ValueError("missing or duplicate records")
-                if len(rows)<len(data.get(key,{}).get("rows",[]))*.65 and key!="bills":
+                if len(rows)<len(data.get(key,{}).get("rows",[]))*.65 and (key!="bills" or data[key].get("congress")==CONGRESS):
                     raise ValueError("unusual decline in coverage")
                 snapshot.update(checked=TODAY.isoformat(),failed=False)
                 rows.sort(key=lambda r:(r[4],r[0]),reverse=True)

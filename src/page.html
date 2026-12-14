@@ -14,13 +14,21 @@ button,input,select{font:inherit;color:inherit;background:white;border:1px solid
 table,tbody{display:block}thead{display:none}tbody tr{position:relative;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:6px 9px;padding:14px 12px;border-top:1px solid var(--line)}td,td:first-child{padding:0;border:0;font-size:12px}.prod{grid-row:1;grid-column:1/4;max-width:none;min-width:0;font-size:15px}.dt{grid-area:3/1/4/3;color:#667c8c}.progress{grid-area:3/3/4/5;text-align:right}.duty{grid-area:1/4;text-align:right}.arrow{display:none}.rate{font-size:13px}.code{grid-column:1}.tag{font-size:11px}.status{font-size:12px}.muted{font-size:11px}}
 /*views.css*/
 /*usa.css*/
+/*laws.css*/
 </style></head>
 <body>
-<header><div class="nav"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 10 16 3l14 7-14 7z" fill="#54d1bd"/><path d="m3 16 13 6.5L29 16M3 22l13 6.5L29 22" stroke="#d4fff8" stroke-width="2.6"/></svg>贸易防御观察<small>TRADE DEFENCE MONITOR</small></div><nav id="markets" aria-label="主栏目"><a href="#us">美国对华</a><a href="#cases">欧盟对华</a><a href="#goods">分商品</a><a href="#rates">税率</a></nav><button id="help">ⓘ　数据说明</button></div></header>
+<header><div class="nav"><button id="directory" aria-controls="markets" aria-expanded="true" aria-label="隐藏目录"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16M5 9h1M5 12h1"/></svg><span>目录</span></button><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 10 16 3l14 7-14 7z" fill="#54d1bd"/><path d="m3 16 13 6.5L29 16M3 22l13 6.5L29 22" stroke="#d4fff8" stroke-width="2.6"/></svg>贸易防御观察<small>TRADE DEFENCE MONITOR</small></div><button id="help">ⓘ　数据说明</button></div></header>
+<button id="veil" aria-label="关闭目录" hidden></button>
+<nav id="markets" aria-label="类别目录">
+<div class="dirTitle"><span>类别目录</span><button id="fold" title="隐藏目录" aria-label="隐藏目录">‹</button></div>
+<h2><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5m-9 5v9M7.5 5.5l9 5"/></svg>关税</h2><a href="#us">美国对华</a><a href="#cases">欧盟对华</a><a href="#goods">分商品</a><a href="#rates">税率</a>
+<h2><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM9 9h6m-6 4h6m-6 4h4"/></svg>法规</h2><a href="#laws-us">美国法规</a><a href="#laws-eu">欧盟法规</a>
+</nav>
 <main><section class="title"><div><h1>欧盟对华双反进度表</h1><div class="sub" id="asof"></div></div>
 <button class="primary" id="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出<span class="desktop"> CSV</span></button></section>
 <div id="alert"></div>
 <nav id="views" aria-label="页面导航"><a href="#cases">案件进度</a><a href="#analysis">统计分析</a><a href="#guide">双反流程</a></nav>
+/*laws.html*/
 /*usa.html*/
 /*views.html*/
 <div id="cases"><section class="panel summary" id="summary"></section>
@@ -54,7 +62,7 @@ function draw(){
  const q=$('q').value.trim().toLowerCase(),size=+$('size').value,sort=$('sort').selectedIndex;
  results=groups[tab].filter(c=>(!$('kind').value||c.kind===$('kind').value)&&(!$('stage').value||latest(c).stage===$('stage').value)&&(!$('industry').value||c.industry===$('industry').value)&&[c.cn,c.en,c.no,...c.events.map(e=>e.doc),...(c.codes||[])].join(' ').toLowerCase().includes(q));
  if(sort===1)results.reverse();if(sort===2)results.sort((a,b)=>(nextDate(a)?.[1]||'9999').localeCompare(nextDate(b)?.[1]||'9999'));
- document.querySelector('th').textContent=['最新公告 ↓','最新公告 ↑','下个节点 ↑'][sort];
+ document.querySelector('#cases th').textContent=['最新公告 ↓','最新公告 ↑','下个节点 ↑'][sort];
  $('count').textContent='共 '+results.length+' 件';
  let start=(page-1)*size,max=Math.max(1,Math.ceil(results.length/size));
  $('range').textContent=results.length?(start+1)+'–'+Math.min(start+size,results.length)+' / '+results.length+' 件':'0 件';
