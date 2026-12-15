@@ -278,13 +278,18 @@ def main():
         except Exception as exc:
             print("Committee refresh",repr(exc),flush=True)
             data.setdefault("committee",{})["issues"]=1
-    data["checkedBJ"]=datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
     try:
-        data["epVotes"]=dict(items=votes.european(fetch(votes.EP_URL),data["eu"]["rows"]),checked=TODAY.isoformat())
+        items=votes.european(fetch(votes.EP_URL),data["eu"]["rows"])
+        try:
+            votes.european_groups(items,data.get("epVotes",{}),fetch)
+        except Exception as e:
+            print("Group tally fallback",repr(e),flush=True)
+        data["epVotes"]=dict(items=items,checked=TODAY.isoformat())
     except Exception as exc:
         print("EP votes error",repr(exc),flush=True)
         errors.append("epVotes")
         data.setdefault("epVotes",{})["failed"]=True
+    data["checkedBJ"]=datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
     TARGET.parent.mkdir(exist_ok=True)
     raw = json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
     TARGET.write_text(PREFIX+raw+";\n",encoding="utf-8",newline="\n")

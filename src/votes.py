@@ -47,8 +47,12 @@ def collect(bill, ref, index):
                     votes[k] = [date,text]
         if not recorded and re.search(r"\b(voice vote|by unanimous consent|without objection|ordered to be reported.*by.*vote)\b",text,re.I):
             if re.search(r"pass|agree|report|reject|adopt",text,re.I) and not re.search(r"reconsider|without objection.*(co)?sponsor|withdraw|committee discharged",text,re.I):
-                if [date,text] not in oral:
-                    oral.append([date,text])
+                if text.startswith("ASSUMING FIRST SPONSORSHIP"):
+                    continue
+                text=re.sub(r"^(?:Passed/agreed to in (?:Senate|House)|Resolving differences -- (?:House|Senate) actions):\s*","",text)
+                clean=re.split(r"\s+\((?:text|consideration|CR)[ :]",text)[0]
+                if [date,clean] not in oral:
+                    oral.append([date,clean])
     if rules or votes or oral:
         index[ref] = [sorted(set(rules)),votes,oral]
 
@@ -283,3 +287,32 @@ def european(raw,rows):
     print("EP votes",sum(map(len,out.values())),len(out),flush=True)
     return dict(out)
 
+
+
+def european_groups(items,old,fetch):
+    """Reuse a group breakdown only if the roll id and aggregate counts still agree."""
+    cache = {v["id"]:v for seq in old.get("items",{}).values() for v in seq if v.get("by")}
+    missing = {}
+    for seq in items.values():
+        for v in seq:
+            prev=cache.get(v["id"])
+            if prev and prev["count"]==v["count"]:
+                v["by"]=prev["by"]
+            else:
+                missing[v["id"]]=v
+    if not missing:
+        return
+    raw=fetch(EP_URL.replace("votes.csv.gz","member_votes.csv.gz"),2)
+    buckets=defaultdict(lambda:defaultdict(lambda:[0,0,0,0]))
+    choices={"FOR":0,"AGAINST":1,"ABSTENTION":2,"DID_NOT_VOTE":3}
+    with gzip.open(io.BytesIO(raw),"rt",encoding="utf-8-sig") as f:
+        rows=csv.reader(f)
+        header=next(rows)
+        ix,ig,ip=[header.index(k) for k in ("vote_id","group_short_label","position")]
+        for row in rows:
+            if row[ix] in missing:
+                buckets[row[ix]][row[ig] or "未列明"][choices[row[ip]]]+=1
+    for id,by in buckets.items():
+        if list(map(sum,zip(*by.values())))==missing[id]["count"]:
+            missing[id]["by"]=dict(by)
+    print("EP group totals",sum("by" in r for r in missing.values()),"of",len(missing),flush=True)
