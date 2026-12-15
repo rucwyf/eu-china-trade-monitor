@@ -184,7 +184,7 @@ def render(db):
             raise ValueError('Unexpected link '+c['no'])
     data=json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     page=(ROOT/'src/page.html').read_text('utf8')
-    for asset in ('views.css', 'views.html', 'views.js', 'usa.css', 'usa.html', 'usa.js', 'flows.js', 'laws.css', 'laws.html', 'laws.js'):
+    for asset in ('views.css', 'views.html', 'views.js', 'usa.css', 'usa.html', 'usa.js', 'flows.js', 'laws.css', 'laws.html', 'laws.js', 'fields.js', 'votes.js'):
         page=page.replace('/*'+asset+'*/',(ROOT/'src'/asset).read_text('utf8'))
     us=json.loads((ROOT/'us.json').read_text('utf8'))
     if len(us['lines'])<18000:raise ValueError('Incomplete US schedule')

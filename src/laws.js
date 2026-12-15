@@ -36,25 +36,33 @@ const lawView=(()=>{
  const pills=r=>affiliations(r).map(badge).join('');
  const member=r=>r[6].map(([name,g,st])=>'<p>'+esc(name)+(st?' · '+esc(st):'')+'　'+badge(isOrg(r)?'org':g)+'</p>').join('')||'<p>未列明</p>';
  let europe=false,source=[],filtered=[],mode=0,loading;
+ /*fields.js*/
+ /*votes.js*/
+ const searches=new WeakMap();
+ const direct=new URLSearchParams(location.search).get('bill')||'';
+ let directUsed=false;
  function helpLaw(){
   modal('法规追踪 · 数据说明','<div class="uDetail"><h3>美国国会</h3><p>按届收录众参两院法案及联合决议。按官方最新行动和历次议事记录归纳进度，排除识别到的已成法和明确终止事项。未结案可能长期搁置，不能据此判断会否通过。列示主提案人，不含联署人。</p>'+
    '<h3>美国联邦机构</h3><p>联邦统一监管议程按发布批次披露。日期为该批数据生成日，计划时间可调整，00 表示未指定具体日。规则所处阶段以议程披露时为准。</p>'+
-   '<h3>欧盟</h3><p>筛选欧洲议会立法观察站的在办立法、预算、授权法案及相关程序。日期为档案公布或更新日。按提案文件或法定程序识别提出机构。标注“准备文件”表示只能确认该文件的提交方，正式提案仍需核实。议会报告员负责审议工作，单独列示其党团。没有依据时保留待核实。</p>'+
+   '<h3>欧盟</h3><p>筛选欧洲议会立法观察站的在办立法、预算、授权法案及相关程序。日期取档案公布、事件和已匹配表决中最晚的一天。按提案文件或法定程序识别提出机构。标注“准备文件”表示只能确认该文件的提交方，正式提案仍需核实。议会报告员负责审议工作，单独列示其党团。没有依据时保留待核实。</p>'+
+   '<h3>领域与表决口径</h3><p>领域标签按国会政策领域、主管委员会、联邦机构及标题关键词归纳，每项最多三个标签，供初筛。医保是医疗卫生中的细分标签。</p>'+
+   '<p>美国按议案号关联众参两院点名表决、众议院审议规则、规则委员会记录与部分非点名行动。规则委员会报出后仍需全院审议。逐人票型以当次名单为准。欧盟按程序号关联 '+epCredit()+' 的欧洲议会点名记录，按周更新，党团小计仅在与总票数一致时展示，不含理事会表决。未匹配到记录不代表没有发生表决。</p>'+
    '<h3>颜色说明</h3><p>'+badge('D')+badge('S&D')+badge('Greens/EFA')+badge('The Left')+' 左翼或中左</p><p>'+badge('Renew')+' 中间</p><p>'+badge('R')+badge('EPP')+badge('ECR')+badge('PfE')+badge('ESN')+' 右翼或中右</p><p>颜色为便于浏览的粗略分组，不能据此推定个人或具体议案的立场。机构、独立人士和未知党团用灰色。</p>'+
    '<p>范围限于上述公开登记册，不含美国各州、欧盟成员国本国议案及未进入对应登记册的行政措施。关键节点请以所附官方记录为准。</p></div>');
  }
  function detailLaw(r){
   const agency=isOrg(r);
-  modal(r[0]+' · '+r[3],'<div class="uDetail lawInfo"><h2>'+esc(r[1])+'</h2><p>'+esc(kinds[r[2]]||r[2])+'　'+esc(r[9]?.[2]||'')+'</p>'+
+  modal(r[0]+' · '+r[3],'<div class="uDetail lawInfo"><h2>'+esc(r[1])+'</h2><p>'+esc(kinds[r[2]]||r[2])+'　'+esc(r[9]?.[2]||'')+'　'+esc(domains(r).join(' · '))+'</p>'+
    (europe?'<h3>提出机构</h3><p>'+esc(actor(r))+'　'+esc(r[9]?.[1])+'</p><h3>欧洲议会报告员与党团</h3>':'<h3>'+(agency?'主管机构':'主提案人与党派')+'</h3>')+member(r)+
    (r[8]?'<h3>'+(europe?'议会委员会':agency?'监管优先级':'政策领域')+'</h3><p>'+esc(r[8])+'</p>':'')+
-   '<h3>'+r[3]+'</h3><p>'+(r[5]?'提出 '+esc(r[5])+'　·　':'')+(agency?'议程生成 ':europe?'档案更新 ':'最新行动 ')+esc(r[4])+'</p>'+
+   '<h3>'+esc(r[3])+'</h3><p>'+(r[5]?'提出 '+esc(r[5])+'　·　':'')+(agency?'议程生成 ':europe?'最新记录 ':'最新行动 ')+esc(latestDate(r))+'</p>'+
    (note(r)?'<p>'+(agency?'议程时间表（含计划）　':'')+esc(note(r))+'</p>':'')+
-   '<p>'+link(official(r),'查看官方记录与完整进展')+'</p></div>');
+   '<p>'+link(official(r),'查看官方记录与完整进展')+'</p>'+voteSection(r)+'</div>');
+  bindVotes(r);
  }
  function exportLaw(){
-  const h=['编号','名称','类型','进展','提出日','最新行动或档案日期','提出人或机构',...(europe?['议会报告员','报告员党团']:['提案人党派']),'行动或计划','官方链接'];
-  saveCsv([h,...filtered.map(r=>[r[0],r[1],kinds[r[2]],r[3],r[5],r[4],actor(r),...(europe?[people(r)]:[]),affiliations(r).map(p=>p==='org'?'机构':p==='unknown'?'未列明':party(p)).join(' / '),note(r),official(r)])],(europe?'欧盟':'美国')+'法规.csv');
+  const h=['编号','名称','类型','领域','最近表决及次数','进展','提出日','最新记录日期','提出人或机构',...(europe?['议会报告员','报告员党团']:['提案人党派']),'行动或计划','官方链接'];
+  saveCsv([h,...filtered.map(r=>[r[0],r[1],kinds[r[2]],domains(r).join(' / '),shortVote(r),r[3],r[5],latestDate(r),actor(r),...(europe?[people(r)]:[]),affiliations(r).map(p=>p==='org'?'机构':p==='unknown'?'未列明':party(p)).join(' / '),note(r),official(r)])],(europe?'欧盟':'美国')+'法规.csv');
  }
  function segments(){
   return [['全部记录',()=>true],...(europe?[['普通立法',r=>r[2]==='COD'],['授权与审查',r=>['DEA','RPS'].includes(r[2])]]:
@@ -62,14 +70,17 @@ const lawView=(()=>{
  }
  function filterLaw(){
   const q=$('lawQ').value.trim().toLowerCase(),kind=$('lawKind').value,stage=$('lawStage').value,group=$('lawParty').value;
-  const found=source.filter(r=>(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
-   (!q||[r[0],r[1],actor(r),people(r),r[8],r[9]?.[1],topic(r),kinds[r[2]]].join(' ').toLowerCase().includes(q)));
+  const field=$('lawField').value,ballot=$('lawVote').value;
+  const matchVote=r=>!ballot||(ballot==='yes'?rolls(r).length||nonRoll(r).length:ballot==='roll'?rolls(r).some(v=>v.count):ballot==='rule'?rolls(r).some(v=>v.rule):blockedRule(r));
+  const found=source.filter(r=>(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
+   (!q||searches.get(r).includes(q)));
   $('lawStats').innerHTML=segments().map(([label,match],i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+label+'<b>'+fmt(found.filter(match).length)+'</b></button>').join('');
   filtered=found.filter(segments()[mode][1]);
-  table('lawTable',['编号','法规名称','进展 / 日期',europe?'提出机构':'提出人 / 机构',europe?'议会报告员 / 党团':'提出人党派'],filtered,r=>[
+  table('lawTable',['编号','法规名称','领域','进展 / 最近表决',europe?'提出机构':'提出人 / 机构',europe?'议会报告员 / 党团':'提出人党派'],filtered,r=>[
    '<strong>'+esc(r[0])+'</strong><small>'+esc(kinds[r[2]])+'</small>',
    '<div class="uClamp">'+esc(r[1])+'</div>',
-   esc(r[3])+'<small>'+esc(r[4])+'</small>',
+   domains(r).map(f=>'<span class="fieldTag">'+esc(f)+'</span>').join(''),
+   esc(r[3])+'<small>'+esc(latestDate(r))+'</small>'+summaryVote(r),
    '<div class="uClamp">'+esc(actor(r))+'</div>',
    europe?r[6].length?r[6].slice(0,2).map(p=>'<div>'+esc(p[0])+' '+badge(p[1])+'</div>').join('')+(r[6].length>2?'等 '+r[6].length+' 人':''):'<small>暂未列明</small>':pills(r)
   ],detailLaw);
@@ -81,20 +92,26 @@ const lawView=(()=>{
  function setup(){
   const {bills,agenda,eu}=window.LAWBOOK;
   const sources=europe?[eu]:[bills,agenda];
-  source=sources.flatMap(s=>s.rows).sort((a,b)=>b[4].localeCompare(a[4]));
+  source=sources.flatMap(s=>s.rows).filter(r=>!/^Reserved for the Speaker\.?$/i.test(r[1])).sort((a,b)=>latestDate(b).localeCompare(latestDate(a)));
+  for(const r of source)if(!searches.has(r))searches.set(r,searchTerms(r));
   const fails=sources.filter(s=>s.failed||!s.rows.length);
   $('lawWarn').hidden=!fails.length;
   $('lawWarn').textContent=fails.map(s=>(s===eu?'欧洲议会':s===bills?'美国国会':'监管议程')+'更新失败，'+(s.rows.length?'沿用上次数据。':'暂未取得数据。')).join(' ');
+  const book=datasets(),incomplete=europe?book.epVotes?.failed:book.usVotes?.failed||book.usVotes?.issues?.length||book.committee?.issues;
+  if(incomplete){$('lawWarn').hidden=false;$('lawWarn').textContent+=' 部分表决来源本轮读取不完整，已保留可用记录。'}
   $('lawBody').hidden=!source.length;
-  $('asof').textContent=europe?'欧洲议会在办程序　·　最近核对 '+(eu.checked||'—'):
-    '第 '+(bills.congress||'—')+' 届国会　·　最近核对 '+(bills.checked||'—')+'　·　监管议程快照 '+(agenda.published||'—');
+  $('asof').textContent=europe?'欧洲议会在办程序　·　核对时间（北京） '+(book.checkedBJ||eu.checked||'—'):
+    '第 '+(bills.congress||'—')+' 届国会　·　核对时间（北京） '+(book.checkedBJ||bills.checked||'—')+'　·　监管议程快照 '+(agenda.published||'—');
   $('lawLegend').textContent=europe?'颜色对应议会报告员党团，提出机构单列。':'监管议程含 '+fmt(agenda.rows.filter(r=>r[3]==='长期计划').length)+' 项长期计划。议程日期为快照生成日。';
-  $('lawFoot').innerHTML=europe?'来源　'+link(epUrl+'search?procedureStage=PROC_V','欧洲议会立法观察站')+'　·　未列入议会登记册的行政措施不在此表。':
-   '来源　'+link('https://www.govinfo.gov/bulkdata/BILLSTATUS','美国国会法案状态')+'　·　'+link('https://www.reginfo.gov/public/do/eAgendaXmlReport','统一监管议程')+'　·　国会未结案包含可能搁置的法案。';
+  $('lawFoot').innerHTML=europe?'来源　'+link(epUrl+'search?procedureStage=PROC_V','欧洲议会立法观察站')+'　·　'+epCredit()+'　·　表决数据按周更新。':
+   '来源　'+link('https://www.govinfo.gov/bulkdata/BILLSTATUS','美国国会法案状态')+'　·　'+link('https://www.reginfo.gov/public/do/eAgendaXmlReport','统一监管议程')+'　·　'+link('https://clerk.house.gov/Votes','众议院')+'　·　'+link('https://rules.house.gov/legislation','规则委员会')+'　·　'+link('https://www.senate.gov/legislative/votes_new.htm','参议院');
   menu('lawKind','全部类型',source.map(r=>r[2]),k=>kinds[k]||k);
+  menu('lawField','全部领域',source.flatMap(domains),k=>k);
+  $('lawVote').value='';
+  for(const o of $('lawVote').options)if(['rule','stop'].includes(o.value))o.hidden=europe;
   menu('lawStage','全部进展',source.map(r=>r[3]),s=>s);
   menu('lawParty',europe?'全部报告员党团':'全部党派',source.flatMap(affiliations),p=>p==='org'?'机构':p==='unknown'?'未列明':party(p));
-  $('lawQ').value='';mode=0;filterLaw();
+  $('lawQ').value=!europe&&!directUsed?direct:'';directUsed=true;mode=0;filterLaw();
  }
  function show(id){
   europe=id==='laws-eu';
@@ -111,6 +128,6 @@ const lawView=(()=>{
  }
  $('lawStats').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){mode=+b.dataset.mode;filterLaw()}};
  $('lawReset').onclick=setup;
- for(const key of ['lawQ','lawKind','lawStage','lawParty'])$(key).oninput=filterLaw;
+ for(const key of ['lawQ','lawField','lawKind','lawStage','lawParty','lawVote'])$(key).oninput=filterLaw;
  return {show};
 })();

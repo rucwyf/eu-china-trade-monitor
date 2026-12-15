@@ -332,6 +332,57 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
  #lawTable .uClamp{-webkit-line-clamp:4}
 }
 
+.fieldTag{display:inline-block;border-radius:4px;background:#edf3f8;color:#355a73;padding:2px 6px;font-size:12px;margin:0 4px 4px 0;max-width:100%}
+#lawFilters{gap:7px}
+#lawFilters select{max-width:145px;font-size:13px;padding:9px 6px}
+#lawFilters input{font-size:13px;padding:9px 10px}
+#lawTable th:first-child{width:13%}
+#lawTable th:nth-child(2){width:26%}
+#lawTable th:nth-child(3){width:13%}
+#lawTable th:nth-child(4){width:17%}
+#lawTable th:nth-child(5){width:15%}
+#lawTable td:nth-child(3){font-weight:400}
+#lawTable td:nth-child(4){font-weight:600}
+#lawTable td:nth-child(4) small{font-weight:400}
+.voteSummary{font-weight:500;font-size:12px;color:var(--teal);display:block;margin-top:3px}
+.lawVote{margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:9px;line-height:1.6;background:white}
+.voteHead,.vTools{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:8px}
+.lawVote h4{margin:4px 0}
+.lawVote small{display:block;line-height:1.55;overflow-wrap:anywhere}
+.lawVote a{font-size:12px}
+.voteHead b{font-size:13px;white-space:nowrap;padding:2px 9px;border-radius:5px}
+.votePass{background:#e4f5ee;color:#086844}
+.voteFail{background:#fff1e8;color:#a93b15}
+.voteGrid{margin:10px 0;font-size:13px;text-align:right}
+.voteGrid>div{display:grid;grid-template-columns:1.15fr .8fr .8fr 1.3fr .95fr;padding:5px 9px;align-items:center;border-bottom:1px solid #eef1f3}
+.voteGrid>div:first-child{background:#f2f6f8;color:#50677c;font-size:12px}
+.voteGrid>div:nth-child(2){font-weight:700}
+.voteGrid>div>:first-child{text-align:left}
+.vTools{margin:7px 0}
+.vTools>*{min-width:0;padding:6px;font-size:13px}
+.vTools input{flex:1;cursor:text}
+.vRoster{max-height:240px;overflow:auto}
+.vRoster>div{display:grid;grid-template-columns:2.2fr .6fr 1fr 1.35fr;border-top:1px solid var(--line);padding:5px;gap:5px;font-size:13px}
+.vRoster b{text-align:right}
+.vSection>small{display:block;margin:6px 0 8px}
+.exportVotes{font-size:13px;padding:6px 10px;color:#006c63}
+@media(min-width:761px) and (max-width:1200px){
+ #lawTable table{min-width:935px}
+ #lawFilters input{flex-basis:100%}
+ #lawFilters select{flex:1;min-width:0;max-width:none}
+}
+@media(max-width:760px){
+ #lawTable td:nth-child(5),#lawTable td:nth-child(6){grid-column:auto}
+ #lawFilters select{font-size:12px;max-width:none;padding:7px 3px;width:38%;min-width:0}
+ .lawVote{padding:11px}
+ .voteGrid>div{padding:5px 2px;font-size:12px}
+ .voteGrid>div:first-child{font-size:11px}
+ .vTools>*{font-size:12px}
+ .voteGrid .lawChip{padding:2px 4px}
+}
+.oldRule{display:block;font-size:12px;color:#a13d19;font-weight:500}
+.voteGrid>div>span{overflow-wrap:anywhere}
+.voteHead small{font-weight:500;color:#42596d}
 </style></head>
 <body>
 <header><div class="nav"><button id="directory" aria-controls="markets" aria-expanded="true" aria-label="隐藏目录"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16M5 9h1M5 12h1"/></svg><span>目录</span></button><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 10 16 3l14 7-14 7z" fill="#54d1bd"/><path d="m3 16 13 6.5L29 16M3 22l13 6.5L29 22" stroke="#d4fff8" stroke-width="2.6"/></svg>贸易防御观察<small>TRADE DEFENCE MONITOR</small></div><button id="help">ⓘ　数据说明</button></div></header>
@@ -352,10 +403,12 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
   <div class="panel" id="lawStats"></div>
   <div class="panel">
    <div id="lawFilters">
-    <input type="search" id="lawQ" placeholder="编号、英文标题、提出人或机构" aria-label="检索法规">
+    <input type="search" id="lawQ" placeholder="编号、标题、提案人、领域或 NDAA" aria-label="检索法规">
+    <select id="lawField" aria-label="政策领域"></select>
     <select id="lawKind" aria-label="法规类型"></select>
     <select id="lawStage" aria-label="法规进展"></select>
     <select id="lawParty" aria-label="党派或党团"></select>
+    <select id="lawVote" aria-label="表决记录"><option value="">全部表决情况</option><option value="yes">有表决记录</option><option value="roll">有票数</option><option value="rule">涉及审议规则</option><option value="stop">规则曾被否决</option></select>
     <button id="lawReset">重置</button>
    </div>
    <div class="lawLegend"><span id="lawLegend"></span><span><i class="left"></i>左翼／中左　<i class="center"></i>中间　<i class="rightWing"></i>右翼／中右　<i class="none"></i>机构或未分类</span></div>
@@ -962,25 +1015,233 @@ const usa=(()=>{
  const pills=r=>affiliations(r).map(badge).join('');
  const member=r=>r[6].map(([name,g,st])=>'<p>'+esc(name)+(st?' · '+esc(st):'')+'　'+badge(isOrg(r)?'org':g)+'</p>').join('')||'<p>未列明</p>';
  let europe=false,source=[],filtered=[],mode=0,loading;
+ // Official policy area / responsible committee, with supplementary title labels.
+const policyNames={
+ 'Health':'医疗卫生','Public Health':'医疗卫生','Armed Forces and National Security':'国防安全','Security and Defence':'国防安全',
+ 'Taxation':'税收','Government Operations and Politics':'政府治理','Crime and Law Enforcement':'司法执法',
+ 'International Affairs':'国际关系','Foreign Affairs':'国际关系','Finance and Financial Sector':'金融','Agriculture and Food':'农业食品',
+ 'Transportation and Public Works':'交通基建','Immigration':'移民边境','Education':'教育','Public Lands and Natural Resources':'自然资源',
+ 'Science, Technology, Communications':'科技通信','Commerce':'工商业','Environmental Protection':'环境气候','Energy':'能源',
+ 'Labor and Employment':'劳动就业','Housing and Community Development':'住房与社区','Foreign Trade and International Finance':'贸易与国际金融',
+ 'Native Americans':'原住民事务','Emergency Management':'应急管理','Law':'法律事务','Congress':'议会事务',
+ 'Economics and Public Finance':'经济财政','Social Welfare':'社会保障','Civil Rights and Liberties, Minority Issues':'公民权利',
+ 'Families':'家庭事务','Water Resources Development':'水资源','Animals':'动物保护','Sports and Recreation':'体育休闲',
+ 'Arts, Culture, Religion':'文化宗教','Economic and Monetary Affairs':'经济与货币','Civil Liberties, Justice and Home Affairs':'司法与内政',
+ 'Industry, Research and Energy':'工业科研与能源','Environment, Climate and Food Safety':'环境与食品安全',
+ 'International Trade':'贸易与国际金融','Legal Affairs':'法律事务','Transport and Tourism':'交通旅游','Fisheries':'渔业',
+ 'Internal Market and Consumer Protection':'市场与消费者','Budgets':'经济财政','Employment and Social Affairs':'就业与社会事务',
+ 'Agriculture and Rural Development':'农业食品','Constitutional Affairs':'宪法事务','Culture and Education':'文化教育',
+ 'Environment, Public Health and Food Safety':'环境与公共卫生','Budgetary Control':'经济财政','Regional Development':'区域发展',
+ 'Development':'发展合作','Regional Policy, Transport and Tourism':'区域与交通','Foreign Affairs, Human Rights, Common Security, Defense':'外交与安全'
+};
+const titleAreas=[
+ ['医保',/\b(medicare|medicaid|health (?:care )?(?:insurance|coverage)|CHIP program|affordable care act|prescription drug plans?|health benefits|health plans?|medical assistance)\b/i],
+ ['科技通信',/\b(artificial intelligence|AI|semiconductors?|computing|digital|data cent(?:er|re)s?|quantum|broadband|telecommunications?|cybersecurity|robotics?|satellites?|wireless|technology|technologies|machine learning|microelectronics|internet)\b/i],
+ ['国防安全',/\b(military|national (?:security|defen[cs]e)|armed forces|air force|navy|army|defen[cs]e authori[sz]ation)\b/i],
+ ['贸易与国际金融',/\b(imports?|exports?|tariffs?|customs|trade agreement|antidumping|anti-dumping|countervailing|trade preferences?|duty-free|sanctions)\b/i],
+ ['医疗卫生',/\b(cancer|disease|hospital|medical|health|vaccin\w*|pharmaceuticals?|public health|healthcare|patient[s]?|medicine)\b/i],
+ ['能源',/\b(energy|electricity|grid|petroleum|solar|wind power|natural gas|biofuels?|nuclear power)\b/i],
+ ['环境气候',/\b(environmental|climate|pollution|emissions?|wastewater|endangered species|clean air|carbon)\b/i],
+ ['金融',/\b(banking|banks?|securities|credit unions?|crypto\w*|financial institutions?|digital assets|mortgage)\b/i],
+ ['税收',/\b(taxes|tax|internal revenue code|taxation|taxpayers?)\b/i],
+ ['教育',/\b(education|educational|schools?|students?|teachers?|colleges?|universities|university)\b/i],
+ ['农业食品',/\b(farming|agricultur\w*|livestock|food|crops?|farmers?|pesticides?)\b/i],
+ ['交通基建',/\b(aviation|airworthiness|railroad|highway|vehicles?|transportation|railways?|aircraft)\b/i],
+ ['移民边境',/\b(immigration|immigrants?|visas?|asylum|border security|citizenship)\b/i],
+ ['社会保障',/\b(social security|pensions?|retirement benefits?|disability benefits?)\b/i],
+ ['劳动就业',/\b(workers?|workforce|labor|employment|wages?)\b/i],
+ ['住房与社区',/\b(housing|homelessness)\b/i],['渔业',/\b(fishery|fishing|fisheries)\b/i],
+ ['经济财政',/\b(budget|appropriations|public debt|financial framework)\b/i],
+ ['国际关系',/\b(international agreement|cooperation agreement|foreign affairs|foreign assistance|diplomatic)\b/i],
+ ['司法执法',/\b(criminal|courts?|law enforcement|penalt\w+|crimes?|justice)\b/i],
+ ['政府治理',/\b(federal (?:employees|agency|agencies)|executive order|postal service|post office|elections?)\b/i]
+];
+const agencies=[
+ ['医保',/medicare|medicaid/i],['渔业',/marine fisheries/i],['交通基建',/transportation|maritime|aviation/i],
+ ['金融',/financial|reserve system|securities|deposit insurance|credit|futures trading/i],['税收',/internal revenue/i],
+ ['科技通信',/communications|science foundation|aeronautics/i],['农业食品',/agriculture/i],['能源',/energy|nuclear/i],
+ ['国防安全',/war\b|defense|homeland|veterans|selective service/i],['医疗卫生',/health|drug control/i],
+ ['环境气候',/environmental|ecosystem/i],['自然资源',/interior|presidio/i],['国际关系',/department of state|peace corps/i],
+ ['社会保障',/pension|retirement|social security/i],['劳动就业',/labor|employment|mediation/i],
+ ['司法执法',/justice|court services/i],['经济财政',/treasury/i],['工商业',/commerce|trade commission|business|consumer product/i],
+ ['住房与社区',/housing/i],['教育',/education/i],['文化宗教',/arts|humanities|museum|media|historic/i]
+];
+const fallbackAreas=[
+ ['科技通信',/research|technological|science|communications|\bFCC\b/i],
+ ['环境气候',/toxic substances|hazardous|chemical safety/i],
+ ['工商业',/product act|dependencies|internal market|small business|trade secrets/i],
+ ['能源',/liquid fuels|energy and commerce/i],
+ ['贸易与国际金融',/international trade|investment facilitation|trade rules|foreign trade/i],
+ ['移民边境',/border control|border management|border and coast guard/i],
+ ['国防安全',/armed services|secretary of defense|maritime security|coast guard|homeland security|veterans|intelligence/i],
+ ['文化纪念',/gold medal|memorial|commemorat|to designate the facility/i],
+ ['应急管理',/wildland fire|emergency management/i],
+ ['教育',/education/i],['农业食品',/agriculture|nutrition/i],
+ ['国际关系',/neighbourhood policy|EU[-/].+agreement|foreign affairs|foreign relations|international affairs/i],
+ ['金融',/banking|financial services|currency|counterfeiting/i],
+ ['经济财政',/amounts of funds|appropriations|finance|ways and means|budget/i],
+ ['原住民事务',/tribal|Indian Affairs/i],['自然资源',/natural resources|interior|wildlife|native habitats|seed and restoration|salt lake solutions/i],
+ ['交通基建',/transportation|infrastructure/i],['医疗卫生',/health/i],
+ ['司法执法',/judiciary|justice|law enforcement/i],
+ ['政府治理',/oversight|governmental|civil service|title 5, united states code/i],
+ ['议会事务',/european parliament|house administration|committee on rules/i],
+ ['工商业',/commerce|industry|business/i],['社会保障',/social security|pension/i]
+];
+const fieldsCache=new WeakMap();
+function domains(r){
+ if(fieldsCache.has(r))return fieldsCache.get(r);
+ const admin=isOrg(r),base=admin?'':policyNames[r[8]],tags=titleAreas.filter(([,test])=>test.test(r[1])).map(([name])=>name);
+ const agency=admin&&agencies.find(([,test])=>test.test(people(r)))?.[0];
+ const names=[...new Set([base,...tags,agency].filter(Boolean))].slice(0,3);
+ if(!names.length){
+  const guess=s=>fallbackAreas.find(([,test])=>test.test(s))?.[0];
+  names.push(guess(r[1])||guess(r[7])||(admin?'政府治理':'其他／待分类'));
+ }
+ fieldsCache.set(r,names);
+ return names;
+}
+function searchTerms(r){
+ const acronym=/national defense authorization act/i.test(r[1])?'NDAA 国防授权法案':'';
+ return [r[0],r[0].replace(/[. ]/g,''),r[1],actor(r),people(r),r[8],r[9]?.[1],topic(r),kinds[r[2]],acronym,...domains(r),...rolls(r).map(v=>v.rule||'')].join(' ').toLowerCase();
+}
+
+ const datasets=()=>window.LAWBOOK;
+const epCredit=()=>link('https://howtheyvote.eu/','HowTheyVote.eu')+'（欧洲议会表决子集，沿用 '+link('https://opendatacommons.org/licenses/odbl/1-0/','ODbL 1.0')+'）';
+const castNames=['赞成','反对','出席未表态','未投票'];
+const caucus=p=>({majority:'多数党',minority:'少数党'}[p]||party(p));
+const historyCache=new WeakMap();
+function rolls(r){
+ if(historyCache.has(r))return historyCache.get(r);
+ const db=datasets(),us=db.usVotes||{},id=r[0];
+ const votes=[...(db.epVotes?.items?.[id]||[]),...(db.committee?.items?.[id]||[])];
+ for(const key of us.links?.[id]||[]){
+  const v=us.rolls[key];
+  votes.push({...v,key,number:Number(key.slice(6))});
+ }
+ votes.sort((a,b)=>b.date.localeCompare(a.date)||Number(!!b.key)-Number(!!a.key)||Number(b.number||b.id)-Number(a.number||a.id));
+ historyCache.set(r,votes);return votes;
+}
+const nonRoll=r=>datasets().usVotes?.voice?.[r[0]]||[];
+function voteURL(v){
+ if(v.committee)return 'https://rules.house.gov'+v.committee;
+ if(v.id)return 'https://howtheyvote.eu/votes/'+v.id;
+ const year=+v.key.slice(1,5),c=datasets().bills.congress,s=year-(1789+2*(c-1))+1;
+ return v.key[0]==='H'?'https://clerk.house.gov/evs/'+year+'/roll'+String(v.number).padStart(3,'0'):
+  'https://www.senate.gov/legislative/LIS/roll_call_votes/vote'+c+s+'/vote_'+c+'_'+s+'_'+String(v.number).padStart(5,'0')+'.htm';
+}
+function epSubject(v){
+ const q=v.q||'';
+ if(/proposal for rejection|· rejection$|· rejet\b/i.test(q))return '否决提案动议';
+ if(/provisional agreement|accord provisoire/i.test(q))return '临时协议';
+ if(/négociations interinstitutionnelles/i.test(q))return '启动机构间谈判';
+ if(/proposition de la commission/i.test(q))return /amendement/i.test(q)?'委员会提案及修正案':'欧委会提案';
+ if(/projet.*(du conseil|conseil européen)/i.test(q))return '理事会草案';
+ return v.main?'主要表决':'分项表决';
+}
+function latestDate(r){
+ if(!europe)return r[4];
+ return [r[4],r[9]?.[3],rolls(r)[0]?.date].filter(Boolean).sort().at(-1)||'';
+}
+function voteTitle(v){
+ if(v.committee)return '规则委员会 · '+(v.report?'报出审议规则':'程序动议');
+ if(v.id)return '欧洲议会'+(v.stage==='OLP_FIRST_READING'?'一读':'')+' · '+epSubject(v);
+ const chamber=v.key[0]==='H'?'众议院':'参议院',q=v.q;
+ let tag=v.rule?'审议规则':'全院表决';
+ if(/previous question/i.test(q))tag='结束辩论动议';
+ else if(/cloture/i.test(q))tag='终止辩论动议';
+ else if(/motion to proceed/i.test(q))tag='启动审议动议';
+ else if(/motion to discharge/i.test(q))tag='解除委员会审议动议';
+ else if(/motion to recommit/i.test(q))tag='退回委员会动议';
+ else if(/motion to table/i.test(q))tag='搁置动议';
+ else if(/suspend the rules/i.test(q))tag='暂停规则并表决';
+ else if(/on passage|passage of/i.test(q))tag='法案通过表决';
+ else if(/amendment/i.test(q))tag='修正案表决';
+ return chamber+' · '+tag;
+}
+function outcome(v){
+ const s=v.result||'';
+ if(/reject|fail|defeat|not agreed/i.test(s))return '未通过';
+ if(/adopt|pass|agreed to/i.test(s))return '通过';
+ return s||'未列结果';
+}
+function blockedRule(r){
+ return rolls(r).find(v=>v.rule&&v.key&&/agreeing to the resolution/i.test(v.q)&&outcome(v)==='未通过');
+}
+function summaryVote(r){
+ const prior=blockedRule(r);
+ const extra=prior&&prior!==rolls(r)[0]?'<span class="oldRule">规则曾被否决 '+(prior.count?prior.count.slice(0,2).join('∶'):'')+'</span>':'';
+ return '<span class="voteSummary">'+esc(shortVote(r))+'</span>'+extra;
+}
+function shortVote(r){
+ const list=rolls(r),v=list[0];
+ if(!v)return nonRoll(r).length?'非点名记录':isOrg(r)?'不适用':'';
+ return (v.date!==latestDate(r)?v.date+' ':'')+(v.id?epSubject(v)+' ':'')+(v.count?v.count.slice(0,2).map(n=>n??'—').join('∶')+' ':'')+outcome(v)+' · 共 '+list.length+' 次';
+}
+function voteHTML(v,i){
+ const result=outcome(v),yes=result==='通过',no=result==='未通过';
+ const labels=v.id?['赞成','反对','弃权','未投票']:castNames;
+ const vec=a=>a.map(n=>'<span>'+(n??'—')+'</span>').join('');
+ const by=Object.entries(v.by||{}).sort(([a],[b])=>b.localeCompare(a)).map(([p,counts])=>'<div><span>'+(europe||['D','R','I'].includes(p)?badge(p):esc(caucus(p)))+'</span>'+vec(counts)+'</div>').join('');
+ return '<article class="lawVote"><div class="voteHead"><small>'+esc(v.date)+'　'+esc(v.rule||'')+'</small><b class="'+(yes?'votePass':no?'voteFail':'')+'">'+esc(result)+'</b></div>'+
+  '<b>'+esc(voteTitle(v))+'</b>　'+link(voteURL(v),v.number?'第 '+v.number+' 次':'表决原文')+
+  (v.count?'<div class="voteGrid"><div><span>票型</span>'+vec(labels)+'</div><div><b>合计</b>'+vec(v.count)+'</div>'+by+'</div>':'')+
+  '<small>'+esc(v.q)+(v.tie?'　决胜票 '+esc(v.tie):'')+'</small>'+
+  (v.ballots?'<details class="vNames" data-vote="'+i+'"><summary>查看议员投票明细</summary><div class="vTools"><input type="search" placeholder="议员姓名或州" aria-label="检索投票议员"><select aria-label="议员票型"><option value="">全部票型</option>'+castNames.map((x,j)=>'<option value="'+j+'">'+x+'</option>').join('')+'</select><button type="button">导出名单</button></div><div class="vRoster"></div></details>':'')+'</article>';
+}
+function voteSection(r){
+ if(isOrg(r))return '<p class="sub">联邦机构规则制定不适用国会表决。</p>';
+ const list=rolls(r),events=nonRoll(r);
+ const entries=list.map((v,i)=>[v.date,voteHTML(v,i)]);
+ for(const [date,txt] of events)entries.push([date,'<article class="lawVote"><small>'+esc(date)+'</small><h4>'+(/postponed proceedings/i.test(txt)?'初步口头表决，转待后续点名':/voice vote/i.test(txt)?'口头表决':/unanimous consent/i.test(txt)?'一致同意':/without objection/i.test(txt)?'无异议':'委员会记录')+'</h4><div>'+esc(txt)+'</div></article>']);
+ return '<div class="vSection"><h3>历次表决与动议'+(entries.length?' · '+entries.length:'')+'</h3>'+
+  (entries.length?'<small>按日期倒序。结果对应当次议题，程序动议和修正案的结果不能代替法案终局。空缺票数用“—”表示。</small>'+
+  (list.length?'<button class="exportVotes">导出逐次表决</button>':'')+entries.sort((a,b)=>b[0].localeCompare(a[0])).map(x=>x[1]).join(''):
+  '<p class="sub">暂未匹配到表决记录，可能尚未表决或来源未收录。</p>')+
+  (europe?'<p class="sub">'+epCredit()+'</p>':'')+'</div>';
+}
+function bindVotes(r){
+ const root=$('detail'),list=rolls(r),down=root.querySelector('.exportVotes');
+ if(down)down.onclick=()=>saveCsv([['编号','日期','阶段','关联规则','议题','结果','合计或党派','赞成','反对',europe?'弃权':'出席未表态','未投票','来源'],...list.flatMap(v=>
+  [['合计',v.count||Array(4).fill(null)],...Object.entries(v.by||{})].map(([p,a])=>[r[0],v.date,voteTitle(v),v.rule,v.q,outcome(v),caucus(p),...a,voteURL(v)])),
+  ...(europe?[['来源 HowTheyVote.eu · ODbL 1.0','https://howtheyvote.eu/data']]:[])],r[0].replaceAll('/','-')+'_表决.csv');
+ for(const box of root.querySelectorAll('.vNames')){
+  const v=list[+box.dataset.vote],search=box.querySelector('input'),choice=box.querySelector('select');
+  const rows=v.ballots.flatMap((ids,index)=>ids.map(id=>[...(Array.isArray(id)?id:datasets().usVotes.members[id]),index]));
+  const paint=()=>{
+   const query=search.value.trim().toLowerCase();
+   const subset=rows.filter(([name,p,state,idx])=>(choice.value===''||idx===+choice.value)&&[name,caucus(p),state].join(' ').toLowerCase().includes(query));
+   box.querySelector('.vRoster').innerHTML=subset.length?subset.map(([name,p,state,idx])=>'<div><span>'+esc(name)+'</span><span>'+esc(state)+'</span><span>'+esc(caucus(p))+'</span><b>'+castNames[idx]+'</b></div>').join(''):'无匹配议员';
+   box.querySelector('button').onclick=()=>saveCsv([['编号','日期','阶段','议员','党派','州','票型','来源'],...subset.map(([n,p,s,j])=>[r[0],v.date,voteTitle(v),n,caucus(p),s,castNames[j],voteURL(v)])],r[0]+'_'+v.number+'_议员票型.csv');
+  };
+  box.ontoggle=()=>{if(box.open)paint()};search.oninput=choice.oninput=paint;
+ }
+}
+
+ const searches=new WeakMap();
+ const direct=new URLSearchParams(location.search).get('bill')||'';
+ let directUsed=false;
  function helpLaw(){
   modal('法规追踪 · 数据说明','<div class="uDetail"><h3>美国国会</h3><p>按届收录众参两院法案及联合决议。按官方最新行动和历次议事记录归纳进度，排除识别到的已成法和明确终止事项。未结案可能长期搁置，不能据此判断会否通过。列示主提案人，不含联署人。</p>'+
    '<h3>美国联邦机构</h3><p>联邦统一监管议程按发布批次披露。日期为该批数据生成日，计划时间可调整，00 表示未指定具体日。规则所处阶段以议程披露时为准。</p>'+
-   '<h3>欧盟</h3><p>筛选欧洲议会立法观察站的在办立法、预算、授权法案及相关程序。日期为档案公布或更新日。按提案文件或法定程序识别提出机构。标注“准备文件”表示只能确认该文件的提交方，正式提案仍需核实。议会报告员负责审议工作，单独列示其党团。没有依据时保留待核实。</p>'+
+   '<h3>欧盟</h3><p>筛选欧洲议会立法观察站的在办立法、预算、授权法案及相关程序。日期取档案公布、事件和已匹配表决中最晚的一天。按提案文件或法定程序识别提出机构。标注“准备文件”表示只能确认该文件的提交方，正式提案仍需核实。议会报告员负责审议工作，单独列示其党团。没有依据时保留待核实。</p>'+
+   '<h3>领域与表决口径</h3><p>领域标签按国会政策领域、主管委员会、联邦机构及标题关键词归纳，每项最多三个标签，供初筛。医保是医疗卫生中的细分标签。</p>'+
+   '<p>美国按议案号关联众参两院点名表决、众议院审议规则、规则委员会记录与部分非点名行动。规则委员会报出后仍需全院审议。逐人票型以当次名单为准。欧盟按程序号关联 '+epCredit()+' 的欧洲议会点名记录，按周更新，党团小计仅在与总票数一致时展示，不含理事会表决。未匹配到记录不代表没有发生表决。</p>'+
    '<h3>颜色说明</h3><p>'+badge('D')+badge('S&D')+badge('Greens/EFA')+badge('The Left')+' 左翼或中左</p><p>'+badge('Renew')+' 中间</p><p>'+badge('R')+badge('EPP')+badge('ECR')+badge('PfE')+badge('ESN')+' 右翼或中右</p><p>颜色为便于浏览的粗略分组，不能据此推定个人或具体议案的立场。机构、独立人士和未知党团用灰色。</p>'+
    '<p>范围限于上述公开登记册，不含美国各州、欧盟成员国本国议案及未进入对应登记册的行政措施。关键节点请以所附官方记录为准。</p></div>');
  }
  function detailLaw(r){
   const agency=isOrg(r);
-  modal(r[0]+' · '+r[3],'<div class="uDetail lawInfo"><h2>'+esc(r[1])+'</h2><p>'+esc(kinds[r[2]]||r[2])+'　'+esc(r[9]?.[2]||'')+'</p>'+
+  modal(r[0]+' · '+r[3],'<div class="uDetail lawInfo"><h2>'+esc(r[1])+'</h2><p>'+esc(kinds[r[2]]||r[2])+'　'+esc(r[9]?.[2]||'')+'　'+esc(domains(r).join(' · '))+'</p>'+
    (europe?'<h3>提出机构</h3><p>'+esc(actor(r))+'　'+esc(r[9]?.[1])+'</p><h3>欧洲议会报告员与党团</h3>':'<h3>'+(agency?'主管机构':'主提案人与党派')+'</h3>')+member(r)+
    (r[8]?'<h3>'+(europe?'议会委员会':agency?'监管优先级':'政策领域')+'</h3><p>'+esc(r[8])+'</p>':'')+
-   '<h3>'+r[3]+'</h3><p>'+(r[5]?'提出 '+esc(r[5])+'　·　':'')+(agency?'议程生成 ':europe?'档案更新 ':'最新行动 ')+esc(r[4])+'</p>'+
+   '<h3>'+esc(r[3])+'</h3><p>'+(r[5]?'提出 '+esc(r[5])+'　·　':'')+(agency?'议程生成 ':europe?'最新记录 ':'最新行动 ')+esc(latestDate(r))+'</p>'+
    (note(r)?'<p>'+(agency?'议程时间表（含计划）　':'')+esc(note(r))+'</p>':'')+
-   '<p>'+link(official(r),'查看官方记录与完整进展')+'</p></div>');
+   '<p>'+link(official(r),'查看官方记录与完整进展')+'</p>'+voteSection(r)+'</div>');
+  bindVotes(r);
  }
  function exportLaw(){
-  const h=['编号','名称','类型','进展','提出日','最新行动或档案日期','提出人或机构',...(europe?['议会报告员','报告员党团']:['提案人党派']),'行动或计划','官方链接'];
-  saveCsv([h,...filtered.map(r=>[r[0],r[1],kinds[r[2]],r[3],r[5],r[4],actor(r),...(europe?[people(r)]:[]),affiliations(r).map(p=>p==='org'?'机构':p==='unknown'?'未列明':party(p)).join(' / '),note(r),official(r)])],(europe?'欧盟':'美国')+'法规.csv');
+  const h=['编号','名称','类型','领域','最近表决及次数','进展','提出日','最新记录日期','提出人或机构',...(europe?['议会报告员','报告员党团']:['提案人党派']),'行动或计划','官方链接'];
+  saveCsv([h,...filtered.map(r=>[r[0],r[1],kinds[r[2]],domains(r).join(' / '),shortVote(r),r[3],r[5],latestDate(r),actor(r),...(europe?[people(r)]:[]),affiliations(r).map(p=>p==='org'?'机构':p==='unknown'?'未列明':party(p)).join(' / '),note(r),official(r)])],(europe?'欧盟':'美国')+'法规.csv');
  }
  function segments(){
   return [['全部记录',()=>true],...(europe?[['普通立法',r=>r[2]==='COD'],['授权与审查',r=>['DEA','RPS'].includes(r[2])]]:
@@ -988,14 +1249,17 @@ const usa=(()=>{
  }
  function filterLaw(){
   const q=$('lawQ').value.trim().toLowerCase(),kind=$('lawKind').value,stage=$('lawStage').value,group=$('lawParty').value;
-  const found=source.filter(r=>(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
-   (!q||[r[0],r[1],actor(r),people(r),r[8],r[9]?.[1],topic(r),kinds[r[2]]].join(' ').toLowerCase().includes(q)));
+  const field=$('lawField').value,ballot=$('lawVote').value;
+  const matchVote=r=>!ballot||(ballot==='yes'?rolls(r).length||nonRoll(r).length:ballot==='roll'?rolls(r).some(v=>v.count):ballot==='rule'?rolls(r).some(v=>v.rule):blockedRule(r));
+  const found=source.filter(r=>(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
+   (!q||searches.get(r).includes(q)));
   $('lawStats').innerHTML=segments().map(([label,match],i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+label+'<b>'+fmt(found.filter(match).length)+'</b></button>').join('');
   filtered=found.filter(segments()[mode][1]);
-  table('lawTable',['编号','法规名称','进展 / 日期',europe?'提出机构':'提出人 / 机构',europe?'议会报告员 / 党团':'提出人党派'],filtered,r=>[
+  table('lawTable',['编号','法规名称','领域','进展 / 最近表决',europe?'提出机构':'提出人 / 机构',europe?'议会报告员 / 党团':'提出人党派'],filtered,r=>[
    '<strong>'+esc(r[0])+'</strong><small>'+esc(kinds[r[2]])+'</small>',
    '<div class="uClamp">'+esc(r[1])+'</div>',
-   esc(r[3])+'<small>'+esc(r[4])+'</small>',
+   domains(r).map(f=>'<span class="fieldTag">'+esc(f)+'</span>').join(''),
+   esc(r[3])+'<small>'+esc(latestDate(r))+'</small>'+summaryVote(r),
    '<div class="uClamp">'+esc(actor(r))+'</div>',
    europe?r[6].length?r[6].slice(0,2).map(p=>'<div>'+esc(p[0])+' '+badge(p[1])+'</div>').join('')+(r[6].length>2?'等 '+r[6].length+' 人':''):'<small>暂未列明</small>':pills(r)
   ],detailLaw);
@@ -1007,20 +1271,26 @@ const usa=(()=>{
  function setup(){
   const {bills,agenda,eu}=window.LAWBOOK;
   const sources=europe?[eu]:[bills,agenda];
-  source=sources.flatMap(s=>s.rows).sort((a,b)=>b[4].localeCompare(a[4]));
+  source=sources.flatMap(s=>s.rows).filter(r=>!/^Reserved for the Speaker\.?$/i.test(r[1])).sort((a,b)=>latestDate(b).localeCompare(latestDate(a)));
+  for(const r of source)if(!searches.has(r))searches.set(r,searchTerms(r));
   const fails=sources.filter(s=>s.failed||!s.rows.length);
   $('lawWarn').hidden=!fails.length;
   $('lawWarn').textContent=fails.map(s=>(s===eu?'欧洲议会':s===bills?'美国国会':'监管议程')+'更新失败，'+(s.rows.length?'沿用上次数据。':'暂未取得数据。')).join(' ');
+  const book=datasets(),incomplete=europe?book.epVotes?.failed:book.usVotes?.failed||book.usVotes?.issues?.length||book.committee?.issues;
+  if(incomplete){$('lawWarn').hidden=false;$('lawWarn').textContent+=' 部分表决来源本轮读取不完整，已保留可用记录。'}
   $('lawBody').hidden=!source.length;
-  $('asof').textContent=europe?'欧洲议会在办程序　·　最近核对 '+(eu.checked||'—'):
-    '第 '+(bills.congress||'—')+' 届国会　·　最近核对 '+(bills.checked||'—')+'　·　监管议程快照 '+(agenda.published||'—');
+  $('asof').textContent=europe?'欧洲议会在办程序　·　核对时间（北京） '+(book.checkedBJ||eu.checked||'—'):
+    '第 '+(bills.congress||'—')+' 届国会　·　核对时间（北京） '+(book.checkedBJ||bills.checked||'—')+'　·　监管议程快照 '+(agenda.published||'—');
   $('lawLegend').textContent=europe?'颜色对应议会报告员党团，提出机构单列。':'监管议程含 '+fmt(agenda.rows.filter(r=>r[3]==='长期计划').length)+' 项长期计划。议程日期为快照生成日。';
-  $('lawFoot').innerHTML=europe?'来源　'+link(epUrl+'search?procedureStage=PROC_V','欧洲议会立法观察站')+'　·　未列入议会登记册的行政措施不在此表。':
-   '来源　'+link('https://www.govinfo.gov/bulkdata/BILLSTATUS','美国国会法案状态')+'　·　'+link('https://www.reginfo.gov/public/do/eAgendaXmlReport','统一监管议程')+'　·　国会未结案包含可能搁置的法案。';
+  $('lawFoot').innerHTML=europe?'来源　'+link(epUrl+'search?procedureStage=PROC_V','欧洲议会立法观察站')+'　·　'+epCredit()+'　·　表决数据按周更新。':
+   '来源　'+link('https://www.govinfo.gov/bulkdata/BILLSTATUS','美国国会法案状态')+'　·　'+link('https://www.reginfo.gov/public/do/eAgendaXmlReport','统一监管议程')+'　·　'+link('https://clerk.house.gov/Votes','众议院')+'　·　'+link('https://rules.house.gov/legislation','规则委员会')+'　·　'+link('https://www.senate.gov/legislative/votes_new.htm','参议院');
   menu('lawKind','全部类型',source.map(r=>r[2]),k=>kinds[k]||k);
+  menu('lawField','全部领域',source.flatMap(domains),k=>k);
+  $('lawVote').value='';
+  for(const o of $('lawVote').options)if(['rule','stop'].includes(o.value))o.hidden=europe;
   menu('lawStage','全部进展',source.map(r=>r[3]),s=>s);
   menu('lawParty',europe?'全部报告员党团':'全部党派',source.flatMap(affiliations),p=>p==='org'?'机构':p==='unknown'?'未列明':party(p));
-  $('lawQ').value='';mode=0;filterLaw();
+  $('lawQ').value=!europe&&!directUsed?direct:'';directUsed=true;mode=0;filterLaw();
  }
  function show(id){
   europe=id==='laws-eu';
@@ -1037,7 +1307,7 @@ const usa=(()=>{
  }
  $('lawStats').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){mode=+b.dataset.mode;filterLaw()}};
  $('lawReset').onclick=setup;
- for(const key of ['lawQ','lawKind','lawStage','lawParty'])$(key).oninput=filterLaw;
+ for(const key of ['lawQ','lawField','lawKind','lawStage','lawParty','lawVote'])$(key).oninput=filterLaw;
  return {show};
 })();
 

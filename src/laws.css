@@ -71,3 +71,55 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
  #lawTable td:nth-child(2){font-size:14px;font-weight:600}
  #lawTable .uClamp{-webkit-line-clamp:4}
 }
+
+.fieldTag{display:inline-block;border-radius:4px;background:#edf3f8;color:#355a73;padding:2px 6px;font-size:12px;margin:0 4px 4px 0;max-width:100%}
+#lawFilters{gap:7px}
+#lawFilters select{max-width:145px;font-size:13px;padding:9px 6px}
+#lawFilters input{font-size:13px;padding:9px 10px}
+#lawTable th:first-child{width:13%}
+#lawTable th:nth-child(2){width:26%}
+#lawTable th:nth-child(3){width:13%}
+#lawTable th:nth-child(4){width:17%}
+#lawTable th:nth-child(5){width:15%}
+#lawTable td:nth-child(3){font-weight:400}
+#lawTable td:nth-child(4){font-weight:600}
+#lawTable td:nth-child(4) small{font-weight:400}
+.voteSummary{font-weight:500;font-size:12px;color:var(--teal);display:block;margin-top:3px}
+.lawVote{margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:9px;line-height:1.6;background:white}
+.voteHead,.vTools{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:8px}
+.lawVote h4{margin:4px 0}
+.lawVote small{display:block;line-height:1.55;overflow-wrap:anywhere}
+.lawVote a{font-size:12px}
+.voteHead b{font-size:13px;white-space:nowrap;padding:2px 9px;border-radius:5px}
+.votePass{background:#e4f5ee;color:#086844}
+.voteFail{background:#fff1e8;color:#a93b15}
+.voteGrid{margin:10px 0;font-size:13px;text-align:right}
+.voteGrid>div{display:grid;grid-template-columns:1.15fr .8fr .8fr 1.3fr .95fr;padding:5px 9px;align-items:center;border-bottom:1px solid #eef1f3}
+.voteGrid>div:first-child{background:#f2f6f8;color:#50677c;font-size:12px}
+.voteGrid>div:nth-child(2){font-weight:700}
+.voteGrid>div>:first-child{text-align:left}
+.vTools{margin:7px 0}
+.vTools>*{min-width:0;padding:6px;font-size:13px}
+.vTools input{flex:1;cursor:text}
+.vRoster{max-height:240px;overflow:auto}
+.vRoster>div{display:grid;grid-template-columns:2.2fr .6fr 1fr 1.35fr;border-top:1px solid var(--line);padding:5px;gap:5px;font-size:13px}
+.vRoster b{text-align:right}
+.vSection>small{display:block;margin:6px 0 8px}
+.exportVotes{font-size:13px;padding:6px 10px;color:#006c63}
+@media(min-width:761px) and (max-width:1200px){
+ #lawTable table{min-width:935px}
+ #lawFilters input{flex-basis:100%}
+ #lawFilters select{flex:1;min-width:0;max-width:none}
+}
+@media(max-width:760px){
+ #lawTable td:nth-child(5),#lawTable td:nth-child(6){grid-column:auto}
+ #lawFilters select{font-size:12px;max-width:none;padding:7px 3px;width:38%;min-width:0}
+ .lawVote{padding:11px}
+ .voteGrid>div{padding:5px 2px;font-size:12px}
+ .voteGrid>div:first-child{font-size:11px}
+ .vTools>*{font-size:12px}
+ .voteGrid .lawChip{padding:2px 4px}
+}
+.oldRule{display:block;font-size:12px;color:#a13d19;font-weight:500}
+.voteGrid>div>span{overflow-wrap:anywhere}
+.voteHead small{font-weight:500;color:#42596d}

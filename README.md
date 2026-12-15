@@ -10,6 +10,14 @@
 
 以上不覆盖州、成员国国内立法和登记册以外的行政措施。标题和行动保留原文。标题涉华筛选仅匹配 China、Chinese 或 PRC。每日独立检查三个来源，单一来源失败时尽量使用旧快照，并在网页提示。法规数据独立存放在 site/laws.js，首次打开法规时加载。
 
+### 领域与历次投票
+
+领域依据国会政策主题、欧盟主管委员会、主管机构和标题关键词标记，最多显示三项，便于查找科技、医保、国防、贸易等议题。标记不构成法律文本的完整主题分析。
+
+美国以法案编号关联 [众议院书记员](https://clerk.house.gov/Votes)、[参议院点名记录](https://www.senate.gov/legislative/votes_new.htm)及[众议院规则委员会](https://rules.house.gov/legislation)。按正式程序关系及规则标题关联 H.Res.，分开显示规则报出、终止辩论动议、全院审议规则和法案表决。同一审议规则可涉及多个法案，统计不应跨案简单加总。议员党籍按表决当日记录。委员会只列多数党与少数党时保留原口径。部分行动仅有文字记载，缺失记录不代表未表决。
+
+欧洲议会表决数据来自 [HowTheyVote.eu](https://howtheyvote.eu/data)，按在办程序号筛选并汇总党团，表决子集继续采用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)，单项内容按 [DbCL 1.0](https://opendatacommons.org/licenses/dbcl/1-0/)。该子集可从 site/laws.js 中 epVotes.items 读取。仅在分组与总票数一致时显示党团小计。每周更新，不含欧盟理事会或成员国投票。
+
 ## 关税
 
 [美国商品查询](https://rucwyf.github.io/eu-china-trade-monitor/#us) 覆盖 USITC 第 01–97 章十位税号。普通税率取 General 栏，技术转让 301 按中国清单匹配，强迫劳动 301 和部分行业附加税按第 99 章注释初筛。税号无法确定最终报关税负，条件排除、配额、企业和用途仍需核实。第 98 章及其他特殊情形未全量覆盖。税则变动页比较各版普通商品编码、一般税率和 9902、9903 条文，修订范围包括其他国家。重点措施卡片为人工选编。
@@ -28,7 +36,7 @@
 
 ## 更新和发布
 
-GitHub Pages 需要在 Settings → Pages → Build and deployment 中选择 GitHub Actions。工作流在推送到 main 后发布已保存的数据，每天北京时间 07:17 和 09:43 各计划检查一次，GitHub 排队可能导致延迟或漏跑。Actions → Update and publish → Run workflow 可手动刷新。公共仓库长期无活动可能暂停定时任务。
+GitHub Pages 需要在 Settings → Pages → Build and deployment 中选择 GitHub Actions。工作流在推送到 main 后发布已保存的数据，每天北京时间 07:17 和 09:43 计划检查全部数据，03:31 和 12:31 额外检查法规及表决，GitHub 排队可能导致延迟或漏跑。Actions → Update and publish → Run workflow 可手动刷新。公共仓库长期无活动可能暂停定时任务。
 
 定时任务使用 GitHub 提供的令牌提交更新并发布 site 目录。无需模型服务、额外密钥或常开本地电脑。仓库规则须允许工作流向 main 提交，若启用了分支保护，请查看 Actions 日志。各市场独立刷新，失败时沿用对应的上次快照。个别详情或税率读取失败时，查看网页数据说明和 Actions 警告。北京时间 10 点后如今日仍未检查，页面会提示。
 
