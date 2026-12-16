@@ -145,10 +145,22 @@
 #ulist td:nth-child(3),#glist td:nth-child(3){grid-column:1/-1;color:var(--dim)}
 #ulist td:nth-child(3):before,#glist td:nth-child(3):before{display:none}
 #ulist td:nth-child(2),#glist td:nth-child(2){font-size:15px}
-#ulist td:nth-child(7),#glist td:nth-child(8){grid-column:1/-1}
+#ulist td:nth-child(7),#ulist td:nth-child(8),#glist td:nth-child(8){grid-column:1/-1}
 #trendTools{justify-content:center}
 .reading{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:12px;padding:9px}
 .keyRates{gap:12px}
 }
 @media(min-width:761px){#goods .tools #gs{min-width:235px}#goods .tools #go{min-width:155px}}
 @media(max-width:440px){#rateStats>div:last-child small:last-child{font-size:10px}}
+@media(min-width:761px){
+ #ulist table{min-width:1060px}
+ #ulist th{white-space:normal;line-height:1.4}
+ #ulist th,#ulist td{padding-inline:9px}
+ #ulist th:first-child{width:12%}
+ #ulist th:nth-child(2){width:14%}
+ #ulist th:nth-child(3){width:19%}
+ #ulist th:nth-child(4){width:8%}
+ #ulist th:nth-child(5),#ulist th:nth-child(6){width:10%}
+ #ulist th:nth-child(7){width:13%}
+ #ulist th:last-child{width:3%}
+}

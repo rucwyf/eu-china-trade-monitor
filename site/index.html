@@ -251,13 +251,26 @@ body{--ad:#177c83;--as:#8464b6}
 #ulist td:nth-child(3),#glist td:nth-child(3){grid-column:1/-1;color:var(--dim)}
 #ulist td:nth-child(3):before,#glist td:nth-child(3):before{display:none}
 #ulist td:nth-child(2),#glist td:nth-child(2){font-size:15px}
-#ulist td:nth-child(7),#glist td:nth-child(8){grid-column:1/-1}
+#ulist td:nth-child(7),#ulist td:nth-child(8),#glist td:nth-child(8){grid-column:1/-1}
 #trendTools{justify-content:center}
 .reading{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:12px;padding:9px}
 .keyRates{gap:12px}
 }
 @media(min-width:761px){#goods .tools #gs{min-width:235px}#goods .tools #go{min-width:155px}}
 @media(max-width:440px){#rateStats>div:last-child small:last-child{font-size:10px}}
+@media(min-width:761px){
+ #ulist table{min-width:1060px}
+ #ulist th{white-space:normal;line-height:1.4}
+ #ulist th,#ulist td{padding-inline:9px}
+ #ulist th:first-child{width:12%}
+ #ulist th:nth-child(2){width:14%}
+ #ulist th:nth-child(3){width:19%}
+ #ulist th:nth-child(4){width:8%}
+ #ulist th:nth-child(5),#ulist th:nth-child(6){width:10%}
+ #ulist th:nth-child(7){width:13%}
+ #ulist th:last-child{width:3%}
+}
+
 body{--rail:184px;--bar:59px}
 header{position:sticky;top:0;z-index:14}
 .nav{width:100%;padding:0 24px;gap:19px;flex-wrap:nowrap;height:var(--bar)}
@@ -426,11 +439,11 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
  <div class="tools">
   <input id="uq" type="search" aria-label="查找美国商品" placeholder="输入 HTS 编码、中文或英文品名">
   <select id="uch" aria-label="商品章节"><option value="">全部行业章节</option></select>
-  <select id="ume" aria-label="关税措施"><option value="">全部措施</option><option value="tech">301 · 技术转让</option><option value="except">301 · 排除候选</option><option value="labor">301 · 强迫劳动（未标排除）</option><option value="sector">232 · 行业措施候选</option><option value="ad">双反税号关联</option><option value="complex">非单一从价基础税</option></select>
+  <select id="ume" aria-label="关税措施"><option value="">全部措施</option><option value="tech">2018年301</option><option value="except">2018年301 · 排除候选</option><option value="labor">强迫劳动301（未标排除）</option><option value="sector">232 · 行业措施候选</option><option value="ad">双反税号关联</option><option value="complex">非单一从价基础税</option></select>
   <button class="clear" id="ureset">重置</button>
  </div>
  <div class="uQuick" id="uQuick">快速查找</div>
- <p class="uInfo">中文列为 HS 六位类别，十位商品规格见英文原文。按中国原产、一般进口列示。301 两列分别对应技术转让和强迫劳动措施。灰线表示未匹配，条件排除和行业税需点开核对，不能直接相加。</p>
+ <p class="uInfo">中文列为 HS 六位类别，十位商品规格见英文原文。按中国原产、一般进口列示。2018年301 含后续调整。232关税按税号初筛，点开核对适用条件与排除。横线表示未匹配，各项不能直接相加。</p>
  <div id="ulist"></div>
  </div>
 </section>
@@ -438,11 +451,11 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
  <div class="panel uPad"><h3>对华重点措施 <small>　按税则修订日选编</small></h3>
  <div id="uKey">
  <button data-tag="PV"><small>2026-12-07　232</small>多晶硅、硅片及光伏产品 <b>查看税号 →</b></button>
- <button data-tag="except"><small>2026-11-10　301</small>特定商品排除延期 <b>查看候选 →</b></button>
+ <button data-tag="except"><small>2026-11-10　2018年301</small>特定商品排除延期 <b>查看候选 →</b></button>
  <button data-tag="UAS"><small>2026-09-02　232</small>无人机及相关产品 <b>查看税号 →</b></button>
- <button data-tag="labor"><small>2026-07-29　301</small>强迫劳动措施加征 12.5% <b>查看税号 →</b></button>
+ <button data-tag="labor"><small>2026-07-29　强迫劳动301</small>强迫劳动措施加征 12.5% <b>查看税号 →</b></button>
  </div>
- <p class="sub">强迫劳动措施自 7 月 24 日起适用，存在排除项。特定 301 排除延期至 2027 年 1 月 9 日，须核对产品描述。<a href="https://www.federalregister.gov/d/2026-22925" target="_blank" rel="noopener">排除公告 ↗</a></p></div>
+ <p class="sub">强迫劳动措施自 7 月 24 日起适用，存在排除项。2018年301 特定排除延期至 2027 年 1 月 9 日，须核对产品描述。<a href="https://www.federalregister.gov/d/2026-22925" target="_blank" rel="noopener">排除公告 ↗</a></p></div>
  <div class="panel"><div class="tools"><input id="cq" type="search" placeholder="税号或英文条款" aria-label="搜索税则变化"><select id="cv" aria-label="修订日期"><option value="">全部修订</option></select><select id="ct" aria-label="变动类型"><option value="">全部变动</option><option>新增税号</option><option>税率变更</option><option>条文调整</option><option>删除税号</option></select><select id="cs" aria-label="税号范围"><option value="">全部范围</option><option>普通商品</option><option>第 99 章</option></select></div>
  <p class="uInfo">美国税则全市场修订记录，含其他国家条款。新增编码也可能源于拆分、重编或豁免。修订日期与生效日期可能不同，点击查看原文。普通商品比较税号、基础税率，第 99 章另比较条文。</p><div id="clist"></div></div>
 </section>
@@ -690,6 +703,9 @@ const usa=(()=>{
  const labor=t=>t.includes('B')?'排除':condition(t)?'0 或 12.5%':'12.5%';
  const tech=(l,t)=>!l?'—':d.rates[l]+'%'+(exclude(t)?' · 核排除':t.includes('CRANE')?' · 核规格':'');
  const add=t=>t.filter(x=>sectors[x]||other[x]).map(x=>tags[x][0]).join('、');
+ const is232=x=>Object.hasOwn(sectors,x)||x==='UAS'||x==='UAS25';
+ const section232=t=>t.filter(is232).map(x=>tags[x][0]).join('、');
+ const remaining=t=>t.filter(x=>Object.hasOwn(other,x)&&!is232(x)).map(x=>tags[x][0]).join('、');
  const base=b=>b==='Free'?'免税':b;
  const numeric=b=>b==='Free'?0:/^\d+(?:\.\d+)?%$/.test(b)?parseFloat(b):null;
  function subtotal(k){
@@ -722,17 +738,18 @@ const usa=(()=>{
  function detail(k){
   const [,b,l,t]=d.lines[k],ids=mapped(k),sum=subtotal(k);
   const keys=[l,'9903.05.31',...t.flatMap(x=>tags[x]?tags[x][1].split(' ').map(s=>'9903.'+s):[]),...(note52(t)?['9903.05.90']:[])];
-  let html='<div class="uDetail"><h2>'+esc(zhName(k))+' · '+dotted(k)+'</h2><p>'+esc(name(k))+'</p>'+link(hts(k),'USITC 商品原文')+'　'+link(pdf+'Chapter%2099','第 99 章')+'<h3>税率拆分</h3><p>一般基础税　<b>'+esc(base(b))+'</b></p><p>301 技术转让　<b>'+(l?tech(l,t)+'　'+l:'清单未匹配')+'</b></p>';
+  let html='<div class="uDetail"><h2>'+esc(zhName(k))+' · '+dotted(k)+'</h2><p>'+esc(name(k))+'</p>'+link(hts(k),'USITC 商品原文')+'　'+link(pdf+'Chapter%2099','第 99 章')+'<h3>税率拆分</h3><p>一般基础税　<b>'+esc(base(b))+'</b></p><p>2018年301　<b>'+(l?tech(l,t)+'　'+l:'清单未匹配')+'</b></p>';
   if(exclude(t))html+='<p class="uNote">排除清单仅按编码匹配。核对排除期限和商品规格后才能扣减。</p>';
   if(t.includes('CRANE'))html+='<p>岸桥条款仅针对符合描述的岸边集装箱起重机。</p>';
-  html+='<p>301 强迫劳动　<b>'+labor(t)+'</b>　9903.05.31</p><p>'+t.filter(x=>exceptions[x]&&!x.startsWith('EX')).map(x=>exceptions[x][0]).join('、')+'</p>';
+  html+='<p>强迫劳动301　<b>'+labor(t)+'</b>　9903.05.31</p><p>'+t.filter(x=>exceptions[x]&&!x.startsWith('EX')).map(x=>exceptions[x][0]).join('、')+'</p>';
   if(note52(t))html+='<p>如实际适用注 52(f) 所列 232 措施，核对 9903.05.90 排除条款，避免重复计税。</p>';
-  html+='<p>行业与其他措施候选　<b>'+(add(t)||'未匹配')+'</b></p>';
+  html+='<p>232关税（候选）　<b>'+(section232(t)||'未匹配')+'</b></p>';
+  if(remaining(t))html+='<p>其他措施　<b>'+remaining(t)+'</b></p>';
   if(add(t))html+='<p class="uNote">须核对用途、成分、规格、企业、配额及生效日期。多个税号可能互斥。'+(t.includes('PV')?'光伏等产品应分别核对从价税和最低进口价差额税。':'')+(t.some(x=>x.startsWith('M'))?'金属类还需核对重量占比和第 99 章注 16。':'')+'</p>';
   if(t.includes('PV'))html+='<h3>光伏与多晶硅 · 232</h3><p>2026 年 12 月 4 日起，适用 9903.45.43–46 时，最低进口价差额税为最低单价乘数量，减去申报货值，最低为零。例如光伏电池 1,000 瓦、申报 200 美元，按每瓦 0.22 美元计算，差额税为 20 美元。另查从价税、认证条件及排除。'+link('https://content.govdelivery.com/accounts/USDHSCBP/bulletins/434f9d4','美国海关计税指引')+'</p>';
   if(t.includes('UAS'))html+='<h3>无人机 · 232</h3><p>2026 年 9 月 3 日起适用。须核对注 43 对最大起飞重量、热成像、用途及关键零部件来源的规定。部分税号同时列出 100% 和 25% 两档，按实际规格择一核对。'+link('https://content.govdelivery.com/accounts/USDHSCBP/bulletins/4281ea7','美国海关指引')+'</p>';
   if(sum)html+='<p>基础税与上述两类 301 常规小计　<b>'+sum+'</b>（未计双反及其他特别条款）</p>';
-  if(t.length===1&&t[0]==='CAR'&&l&&numeric(b)!==null)html+='<p>若适用 25% 汽车附加税及对应排除，基础税、技术转让 301 和汽车税合计 <b>'+ +(numeric(b)+d.rates[l]+25).toFixed(4)+'%</b>，未计双反及其他措施。</p>';
+  if(t.length===1&&t[0]==='CAR'&&l&&numeric(b)!==null)html+='<p>若适用 25% 汽车附加税及对应排除，基础税、2018年301 和汽车税合计 <b>'+ +(numeric(b)+d.rates[l]+25).toFixed(4)+'%</b>，未计双反及其他措施。</p>';
   html+='<h3>双反征税令线索 · '+ids.length+'</h3>'+(ids.map(orderLink).join('')||'<p>无税号匹配。部分征税令没有完整的税号索引，仍须核对商品范围。</p>')+'<h3>第 99 章关联条款</h3>'+refs(keys)+'<p class="sub">以进口日有效条文为准。特殊进口、捐赠、信息材料等另有规定。</p></div>';
   modal('美国商品详情',html);
  }
@@ -745,14 +762,14 @@ const usa=(()=>{
    if(!k.startsWith(prefix))return false;
    if(q&&!(aliases[q]?k.startsWith(aliases[q]):searchIndex.get(k).includes(q)))return false;
    const [,b,l,t]=d.lines[k],ad=lengths.some(n=>byCode.has(k.slice(0,n)));
-   if(m&&!({tech:!!l,except:exclude(t),labor:labor(t)==='12.5%',sector:note52(t)||t.includes('UAS')||t.includes('UAS25'),ad,complex:numeric(b)===null,UAS:t.includes('UAS')||t.includes('UAS25')}[m]??t.includes(m)))return false;
+   if(m&&!({tech:!!l,except:exclude(t),labor:labor(t)==='12.5%',sector:t.some(is232),ad,complex:numeric(b)===null,UAS:t.includes('UAS')||t.includes('UAS25')}[m]??t.includes(m)))return false;
    counts[ch(k)]=(counts[ch(k)]||0)+1;if(l)techCount++;if(ad)adCount++;return true;
   });
   const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  $('usStats').innerHTML=[['匹配税号',rows.length,'十位 HTS'],['技术转让 301',techCount,'排除前'],['关联双反',adCount,'按税号初筛']].map(([s,n,f])=>'<div>'+s+'<b>'+fmt(n)+'</b><small>'+f+'</small></div>').join('')+'<div>商品章节分布 <small> · 前三</small>'+top.map(([s,n])=>'<div class="uBar"><span>'+s+'</span><i style="width:'+100*n/top[0][1]+'%"></i>'+fmt(n)+'</div>').join('')+'</div>';
-  table('ulist',['美国 HTS','中文品名（HS6）','英文商品描述','基础税','301 技术','301 劳工','行业及双反线索'],rows,k=>{
+  $('usStats').innerHTML=[['匹配税号',rows.length,'十位 HTS'],['2018年301',techCount,'排除前'],['关联双反',adCount,'按税号初筛']].map(([s,n,f])=>'<div>'+s+'<b>'+fmt(n)+'</b><small>'+f+'</small></div>').join('')+'<div>商品章节分布 <small> · 前三</small>'+top.map(([s,n])=>'<div class="uBar"><span>'+s+'</span><i style="width:'+100*n/top[0][1]+'%"></i>'+fmt(n)+'</div>').join('')+'</div>';
+  table('ulist',['美国 HTS','中文品名（HS6）','英文商品描述','基础税','2018年301','强迫劳动301','232关税','其他措施及双反'],rows,k=>{
    const [idx,b,l,t]=d.lines[k],ids=mapped(k);
-   return ['<strong>'+dotted(k)+'</strong><small>'+ch(k)+'</small>',zhCell(k),'<div class="uClamp">'+esc(idx.slice(-3).map(i=>d.names[i]).join(' › '))+'</div>',esc(base(b)),tech(l,t)+'<small>'+l+'</small>',labor(t),[add(t),ids.length?'双反 '+ids.length+' 项':''].filter(Boolean).join(' · ')||'—'];
+   return ['<strong>'+dotted(k)+'</strong><small>'+ch(k)+'</small>',zhCell(k),'<div class="uClamp">'+esc(idx.slice(-3).map(i=>d.names[i]).join(' › '))+'</div>',esc(base(b)),tech(l,t)+'<small>'+l+'</small>',labor(t),section232(t)||'—',[remaining(t),ids.length?'双反 '+ids.length+' 项':''].filter(Boolean).join(' · ')||'—'];
   },detail);
  }
 
@@ -962,7 +979,7 @@ const usa=(()=>{
  }
  function download(id){
   const data={
-   us:()=>[['美国 HTS','章节','中文品名（HS6）','英文品名','一般基础税','技术转让税号','技术转让301','强迫劳动301','其他措施候选','双反关联','常规小计（不含双反及特别措施）'],...listings.ulist.map(k=>{const [,b,l,t]=d.lines[k];return [k,ch(k),zhName(k),name(k),b,l,tech(l,t),labor(t),add(t),mapped(k).join(' '),subtotal(k)]})],
+   us:()=>[['美国 HTS','章节','中文品名（HS6）','英文品名','一般基础税','2018年301税号','2018年301','强迫劳动301','232关税','其他措施候选','双反关联','常规小计（不含双反及特别措施）'],...listings.ulist.map(k=>{const [,b,l,t]=d.lines[k];return [k,ch(k),zhName(k),name(k),b,l,tech(l,t),labor(t),section232(t),remaining(t),mapped(k).join(' '),subtotal(k)]})],
    changes:()=>[['修订日','版本','税号','变更','原税率','新税率','描述','税则'],...listings.clist.map(r=>[r.x.date,r.x.version,r.k,r.kind,r.b,r.a,r.desc,r.x.url])],
    usorders:()=>[['日期','案号','标题','措施','分类','文件','关联税号'],...listings.olist.map(r=>[r.date,r.ids.join(' '),r.title,kind(r.ids),r.stage,r.doc?reg(r.doc):'',r.ids.flatMap(i=>orders[i]?.[2]||[]).join(' ')])],
    rates:ratesCsv,goods:goodsCsv
@@ -974,7 +991,7 @@ const usa=(()=>{
  const eu={asof:$('asof').innerHTML,help:$('help').onclick,export:$('export').onclick,title:document.querySelector('h1').textContent};
  const sources={'HTS':'美国税则','AD/CVD':'历史底表（不定期）','FR':'联邦公报','ETRX':'美国月度'};
  function help(){
-  modal('美国数据说明','<div class="uDetail"><h2>中国原产商品进口美国</h2><h3>关税口径</h3><p>收录 '+esc(d.version)+' 第 01–97 章的十位税号，含免税、从量和复合税。第 98 章特殊进口、具体配额余额、贸易方式、企业税率及个别排除须另行核定。中文为章节简称及常用关键词，完整商品描述使用税则原文。</p><p>技术转让 301 按 '+esc(d.chinaDate)+' 的 '+link(pdf+'China%20Tariffs','中国清单')+' 匹配。强迫劳动 301 依据 9903.05.31 与注 52。行业措施仅按税号初筛，税率拆分未覆盖第 99 章全部特殊情形。'+link(pdf+'Chapter%2099','查阅第 99 章')+'</p><h3>双反与有效税率</h3><p>征税令索引取自 '+link('https://www.dutytrade.com/tools/us-adcvd','DutyTrade 整理的美国商务部数据')+'，底表截至 '+d.orderDate+'，每天从官方公报补入识别到的新令并提示撤销线索。公告通过美国联邦公报的案号筛选，标题自动分类，可能遗漏或误分。'+link('https://www.trade.gov/data-visualization/adcvd-orders-and-suspension-agreements','官方征税令清单')+'</p><p>月度进口与税率按中国大陆原产统计。在“有效税率”栏目查看计税情景、减免条件与可计税覆盖率。</p><h3>各来源最近成功检查 · 北京时间</h3>'+Object.entries(d.checks).map(([k,v])=>'<p>'+esc(sources[k]||k)+'　'+esc(v)+'</p>').join('')+'</div>');
+  modal('美国数据说明','<div class="uDetail"><h2>中国原产商品进口美国</h2><h3>关税口径</h3><p>收录 '+esc(d.version)+' 第 01–97 章的十位税号，含免税、从量和复合税。第 98 章特殊进口、具体配额余额、贸易方式、企业税率及个别排除须另行核定。中文为章节简称及常用关键词，完整商品描述使用税则原文。</p><p>2018年301 包含此后税率调整，按 '+esc(d.chinaDate)+' 的 '+link(pdf+'China%20Tariffs','中国清单')+' 匹配。强迫劳动301 依据 9903.05.31 与注 52。行业措施仅按税号初筛，税率拆分未覆盖第 99 章全部特殊情形。'+link(pdf+'Chapter%2099','查阅第 99 章')+'</p><h3>双反与有效税率</h3><p>征税令索引取自 '+link('https://www.dutytrade.com/tools/us-adcvd','DutyTrade 整理的美国商务部数据')+'，底表截至 '+d.orderDate+'，每天从官方公报补入识别到的新令并提示撤销线索。公告通过美国联邦公报的案号筛选，标题自动分类，可能遗漏或误分。'+link('https://www.trade.gov/data-visualization/adcvd-orders-and-suspension-agreements','官方征税令清单')+'</p><p>月度进口与税率按中国大陆原产统计。在“有效税率”栏目查看计税情景、减免条件与可计税覆盖率。</p><h3>各来源最近成功检查 · 北京时间</h3>'+Object.entries(d.checks).map(([k,v])=>'<p>'+esc(sources[k]||k)+'　'+esc(v)+'</p>').join('')+'</div>');
  }
  const panels={us:products,changes,usorders:investigate,rates:plots,goods:goodsPanel};
  const lawView=(()=>{
