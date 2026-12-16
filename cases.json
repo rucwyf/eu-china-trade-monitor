@@ -2,6 +2,126 @@
  "baseline": "2026-12-10",
  "cases": [
   {
+   "no": "R841",
+   "kind": "反倾销",
+   "cn": "部分聚乙烯醇",
+   "industry": "化学原料和制品工业",
+   "proc": "日落复审",
+   "status": "已结案",
+   "scope": "原产中国",
+   "en": "Polyvinyl alcohols (certain) (PVA)",
+   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2814",
+   "events": [
+    {
+     "date": "2026-12-16",
+     "doc": "2026/2769",
+     "stage": "复审裁定",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602769",
+     "note": "COMMISSION IMPLEMENTING REGULATION (EU) 2026/2769 of 14 December 2026 imposing a definitive anti-dumping duty on imports of certain polyvinyl alcohols originating in the People’s Republic of China following an expiry review pursuant to Article 11(2) of Regulation (EU) 2016/1036 of the European Parliament and of the Council ",
+     "rate": {
+      "unit": "%",
+      "rows": [
+       [
+        "Shuangxin Group: Inner Mongolia Shuangxin Environmental-friendly material Co. Ltd.",
+        72.9,
+        "C552"
+       ],
+       [
+        "Sinopec Group: Sinopec Chongqing SVW Chemical Co., Ltd. Sinopec Great Wall Energy & Chemical (Ningxia) Co., Ltd",
+        10.6,
+        "C553"
+       ],
+       [
+        "Wan Wei Group: Anhui Wan Wei Updated High-Tech Material Industry Co., Ltd Inner Mongolia Mengwei Technology Co., Ltd.",
+        55.7,
+        "C554"
+       ],
+       [
+        "Other cooperating companies listed in Annex",
+        57.9,
+        "See Annex"
+       ],
+       [
+        "All other companies",
+        72.9,
+        "C999"
+       ]
+      ],
+      "section": "art_1"
+     },
+     "reviewed": true
+    },
+    {
+     "date": "2025-09-25",
+     "stage": "复审或重启立案",
+     "doc": "C/2025/5136",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202505136",
+     "note": ""
+    }
+   ],
+   "codes": [
+    "3905300091"
+   ],
+   "milestones": {
+    "defMeasures": "2026-12-23",
+    "measExpiryDate": "2031-12-17"
+   },
+   "detailDate": "2026-12-16"
+  },
+  {
+   "no": "AD771",
+   "kind": "反倾销",
+   "en": "Polytetramethylene Ether Glycol",
+   "cn": "",
+   "industry": "待分类",
+   "proc": "原始调查",
+   "scope": "原产中国",
+   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2937",
+   "events": [
+    {
+     "date": "2026-12-16",
+     "doc": "C/2026/6565",
+     "stage": "立案调查",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202606565",
+     "note": "Notice of initiation of an anti-dumping proceeding concerning imports of Polytetramethylene Ether \nGlycol (PTMEG), originating in the People’s Republic of China, Taiwan and Vietnam"
+    }
+   ],
+   "codes": [
+    "3907292010"
+   ],
+   "milestones": {
+    "provMeasures": "2027-08-24",
+    "defMeasures": "2028-02-23"
+   },
+   "detailDate": "2026-12-16",
+   "status": "在查"
+  },
+  {
+   "no": "R887",
+   "kind": "反倾销",
+   "en": "Steel Wind Towers",
+   "cn": "",
+   "industry": "待分类",
+   "proc": "日落复审",
+   "scope": "原产中国",
+   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2936",
+   "events": [
+    {
+     "date": "2026-12-16",
+     "doc": "C/2026/6570",
+     "stage": "复审或重启立案",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202606570",
+     "note": "Notice of initiation of an expiry review of the anti-dumping measures applicable to imports of \ncertain utility scale steel wind towers originating in the People’s Republic of China "
+    }
+   ],
+   "codes": [],
+   "milestones": {
+    "defMeasures": "2028-03-16"
+   },
+   "detailDate": "2026-12-16",
+   "status": "在查"
+  },
+  {
    "no": "AD654a",
    "kind": "反倾销",
    "cn": "部分聚乙烯醇",
@@ -5533,31 +5653,6 @@
     "defMeasures": "2027-01-02"
    },
    "detailDate": "2025-10-03"
-  },
-  {
-   "no": "R841",
-   "kind": "反倾销",
-   "cn": "部分聚乙烯醇",
-   "industry": "化学原料和制品工业",
-   "proc": "日落复审",
-   "status": "在查",
-   "scope": "原产中国",
-   "en": "Polyvinyl alcohols (certain) (PVA)",
-   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2814",
-   "events": [
-    {
-     "date": "2025-09-25",
-     "stage": "复审或重启立案",
-     "doc": "C/2025/5136",
-     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202505136",
-     "note": ""
-    }
-   ],
-   "codes": [],
-   "milestones": {
-    "defMeasures": "2026-12-23"
-   },
-   "detailDate": "2025-09-25"
   },
   {
    "no": "AD714",
@@ -12998,7 +13093,7 @@
   }
  ],
  "checked": "2026-12-16",
- "sourceTimestamp": 1797337978000,
+ "sourceTimestamp": 1797414749000,
  "warnings": [],
- "checkedAt": "2026-12-16 04:55"
+ "checkedAt": "2026-12-16 18:13"
 }
