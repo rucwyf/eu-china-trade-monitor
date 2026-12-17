@@ -52,9 +52,12 @@ async function showRecords(root,x){
   const votes=delegate?[]:personalRolls(x,db,idx);
   const scope=euro?'欧洲议会在跟踪程序中的报告员职责，不等同于提出法案。个人票仅列已核对的全会点名表决。 '+lawView.epCredit():
    '第 '+esc(db.bills.congress)+' 届美国国会法案与联合决议（含已结案），按主提案人统计，不含共同提案。'+(delegate?'非投票代表无众院全院最终表决权。':'仅列本站收录、能匹配到本人的同院点名记录，含程序动议。');
+  const missing=euro?Object.values(db.epVotes?.items||{}).flat().filter(v=>!v.who).length:
+   Object.entries(db.usVotes?.rolls||{}).filter(([key,v])=>key[0]===(x.role==='参议员'?'S':'H')&&!v.ballots&&v.date>=x.since).length;
+  const gap=missing&&!delegate?'另有 '+missing+' 次表决缺少个人明细，未计入。':'';
   const labels=['赞成','反对',euro?'弃权':'出席未表态','未投票'];
   const btn=(key,name,count)=>'<button data-rec="'+key+'">'+name+' <b>'+count+'</b></button>';
-  root.innerHTML=head+'<div class="recTabs">'+btn('bill',euro?'担任报告员':'主提案',bills.length)+(delegate?'':btn('vote','个人表决',votes.length))+'</div><div class="recSearch"><input type="search" placeholder="搜索编号、标题、日期或议题" aria-label="筛选立法记录"><select aria-label="筛选个人票型"><option value="">全部票型</option>'+labels.map((s,i)=>'<option value="'+i+'">'+s+' '+votes.filter(a=>a.pos===i).length+'</option>').join('')+'</select></div><div class="recRows"></div><small>'+scope+' 数据快照 '+esc(db.checkedBJ||'')+'</small>';
+  root.innerHTML=head+'<div class="recTabs">'+btn('bill',euro?'担任报告员':'主提案',bills.length)+(delegate?'':btn('vote','个人表决',votes.length))+'</div><div class="recSearch"><input type="search" placeholder="搜索编号、标题、日期或议题" aria-label="筛选立法记录"><select aria-label="筛选个人票型"><option value="">全部票型</option>'+labels.map((s,i)=>'<option value="'+i+'">'+s+' '+votes.filter(a=>a.pos===i).length+'</option>').join('')+'</select></div><div class="recRows"></div><small>'+scope+gap+' 数据快照 '+esc(db.checkedBJ||'')+'</small>';
   const box=root.querySelector('.recRows'),search=root.querySelector('input'),select=root.querySelector('select');
   let voting=!bills.length&&!!votes.length,start=0;
   const size=5;
@@ -85,7 +88,7 @@ async function showRecords(root,x){
      (n?'<small>关联表决 '+n+' 次</small>':'')+own.map(v=>'<div>'+ballot(v)+' '+link(lawView.voteURL(v.v),v.v.date+' · '+lawView.voteTitle(v.v))+'</div>').join('')+'</article>';
    }
    box.innerHTML=active.slice(start,start+size).map(card).join('')+pager(start,active.length,size)||
-    '<p>'+(q||select.value&&voting?'没有符合筛选条件的记录。':'本期未匹配到相关记录。')+'</p>';
+    '<p>'+(q||select.value&&voting?'没有符合筛选条件的记录。':voting?'本期未匹配到个人记录，不能据此认定缺席或未投票。':'本期未匹配到相关提案。')+'</p>';
    for(const b of box.querySelectorAll('[data-law]'))b.onclick=()=>lawView.openRecord(rows[+b.dataset.law],euro);
    for(const b of box.querySelectorAll('[data-step]'))b.onclick=()=>{start+=+b.dataset.step*size;render();root.scrollIntoView({block:'start'})};
   }

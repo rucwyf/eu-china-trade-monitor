@@ -58,7 +58,7 @@ def localize(rows):
     for line in Path(__file__).with_name('us-names.tsv').read_text('utf8').splitlines():
         if not line or line.startswith('#'):continue
         key,name,zh,bio=line.split('\t')
-        if key in labels or not zh or not bio:raise ValueError(key)
+        if key in labels or not zh or not bio or '?' in zh or '�' in zh:raise ValueError(key)
         labels[key]=(name,zh,bio)
     for r in rows:
         if r['role']=='州长':
