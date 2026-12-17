@@ -1,4 +1,5 @@
 """Join recorded votes to legislation by official identifier, never by title similarity."""
+import china
 import csv
 import gzip
 import io
@@ -274,12 +275,14 @@ def european(raw,rows):
     with gzip.open(io.BytesIO(raw),"rt",encoding="utf-8-sig") as f:
         for x in csv.DictReader(f):
             ref=x["procedure_reference"]
-            if ref not in active:
+            if ref not in active and x["id"] not in china.EP:
                 continue
             count=[int(x["count_"+p]) if x["count_"+p] else None for p in ("for","against","abstention","did_not_vote")]
             label=" · ".join(filter(None,[x["reference"],x["description"],x["amendment_subject"]]))
             out[ref].append(dict(date=x["timestamp"][:10],id=x["id"],q=label or x["display_title"],
                          main=x["is_main"]=="True",stage=x["procedure_stage"],count=count,result=x["result"]))
+            if x["id"] in china.EP:
+                out[ref][-1].update(cn=china.EP[x["id"]],title=x["display_title"])
     for items in out.values():
         items.sort(key=lambda r:(r["date"],int(r["id"])),reverse=True)
     if not out:

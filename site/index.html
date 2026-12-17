@@ -409,9 +409,9 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
 #pStats button:first-child{border:0}
 #pStats b{display:block;font-size:25px;margin-top:4px;font-variant-numeric:tabular-nums}
 #pStats [aria-pressed=true]{color:#00776b;background:#eef9f6;box-shadow:inset 0 -3px #00776b}
-#pFilters{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr auto;gap:9px;margin-bottom:12px}
+#pFilters{display:grid;grid-template-columns:1.65fr 1fr 1fr 1.2fr 1fr auto;gap:9px;margin-bottom:12px}
 #pFilters>*{min-width:0}
-#pTable th:first-child{width:23%}#pTable th:nth-child(2){width:22%}#pTable th:nth-child(3){width:20%}
+#pTable th:first-child{width:20%}#pTable th:nth-child(2){width:18%}#pTable th:nth-child(3){width:16%}#pTable th:nth-child(4){width:16%}
 #pTable td small{display:block;font-size:12px;color:#576f83;line-height:1.6}
 #pTable strong{color:#123b57}
 #pTable .uClamp{-webkit-line-clamp:2}
@@ -429,7 +429,7 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
  #pStats{display:grid;grid-template-columns:repeat(3,1fr);padding:6px}
  #pStats button{min-width:0;padding:9px 6px;font-size:12px}
  #pStats b{font-size:21px}
- #pTable td:nth-child(4){grid-column:1/-1}
+ #pTable td:nth-child(5){grid-column:1/-1}
  #pTable .uClamp{-webkit-line-clamp:3}
 }
 
@@ -473,6 +473,17 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
  .profileNav button,.recTabs button{font-size:13px}
 }
 
+.cnPanel{scroll-margin-top:80px}
+.cnSummary{background:#eef5f8;border-radius:10px;padding:14px 16px}
+.cnSummary b,.cnScore{color:#114f69}
+.cnSummary small{display:block;margin:5px 0}
+.cnBar{display:flex;height:6px;overflow:hidden;border-radius:6px;margin:10px 0}
+.cnBar i:first-child{background:#187369}.cnBar i:nth-child(2){background:#b96537}.cnBar i:last-child{background:#7994ac}
+.cnPanel article{border-top:1px solid #dce6ea;padding:11px 0;line-height:1.75;font-size:14px}
+.cnPanel .cnMark{display:inline-block;color:#154767;background:#e8f1f7;border-radius:5px;font-weight:bold;margin-right:8px;padding:0 7px}
+.cnPanel .cnOpen{color:#00685e;padding:1px 6px;height:auto;font-size:13px}
+@media(max-width:500px){.profileNav{gap:4px}.profileNav button{padding:8px 2px;font-size:12px}}
+
 </style></head>
 <body>
 <header><div class="nav"><button id="directory" aria-controls="markets" aria-expanded="true" aria-label="隐藏目录"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16M5 9h1M5 12h1"/></svg><span>目录</span></button><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 10 16 3l14 7-14 7z" fill="#54d1bd"/><path d="m3 16 13 6.5L29 16M3 22l13 6.5L29 22" stroke="#d4fff8" stroke-width="2.6"/></svg>贸易防御观察<small>TRADE DEFENCE MONITOR</small></div><button id="help">ⓘ　数据说明</button></div></header>
@@ -514,7 +525,7 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
  <div id="personBody" hidden>
   <div id="pStats" class="panel"></div>
   <div class="panel">
-   <div id="pFilters"><input id="personQ" type="search" placeholder="姓名、州、国家、履历或委员会" aria-label="查找人物"><select id="pArea" aria-label="国家或州"></select><select id="pParty" aria-label="政党"></select><select id="pGroup" aria-label="委员会或政治家族"></select><button id="pReset">重置</button></div>
+   <div id="pFilters"><input id="personQ" type="search" placeholder="姓名、州、国家、履历或委员会" aria-label="查找人物"><select id="pArea" aria-label="国家或州"></select><select id="pParty" aria-label="政党"></select><select id="pGroup" aria-label="委员会或政治家族"></select><select id="pChina" aria-label="涉华立法记录"><option value="">全部涉华样本</option><option value="any">有计分证据</option><option value="main">主提涉华议案</option><option value="no">有反对票</option><option value="yes">有赞成票</option><option value="none">无计分证据</option></select><button id="pReset">重置</button></div>
    <div id="pNote" class="lawLegend"></div>
    <div id="pTable"></div>
   </div>
@@ -1117,14 +1128,21 @@ const usa=(()=>{
  }
  function filter(){
   const value=normal($('personQ').value),area=$('pArea').value,p=$('pParty').value,g=$('pGroup').value;
-  const found=rows.filter(x=>(!area||x.area===area)&&(!p||party(x)===p)&&(!g||(eu?x.bloc===g:keys(x).includes(g)))&&(!value||x.search.includes(value)));
+  const policy=$('pChina').value;
+  const match=x=>{
+   if(!policy)return true;
+   const a=assessment(x);
+   if(!a)return false;
+   return policy==='any'?a.n:policy==='none'?!a.n:policy==='main'?a.evidence.some(e=>e.role==='主提案'):a[policy];
+  };
+  const found=rows.filter(x=>match(x)&&(!area||x.area===area)&&(!p||party(x)===p)&&(!g||(eu?x.bloc===g:keys(x).includes(g)))&&(!value||x.search.includes(value)));
   const roles=eu?['','欧盟机构','欧委会','议会委员会','成员国']:['','众议员','参议员','州长','非投票代表'];
   const fits=(x,k)=>!k||x.role===k;
   $('pStats').innerHTML=roles.map(k=>'<button data-role="'+k+'" aria-pressed="'+(selected===k)+'">'+(k||'全部人物')+'<b>'+found.filter(x=>fits(x,k)).length+'</b></button>').join('');
   filtered=found.filter(x=>fits(x,selected));
-  table('pTable',['姓名',eu?'国家 / 现职':'州 / 选区与现职',eu?'党派 / 欧洲归属':'党派','履历摘要'],filtered,x=>[
+  table('pTable',['姓名',eu?'国家 / 现职':'州 / 选区与现职',eu?'党派 / 欧洲归属':'党派','对华立场¹','履历摘要'],filtered,x=>[
    '<strong>'+esc(heading(x))+'</strong><small>'+esc(alias(x))+'</small>'+(x.check?'<small>任职待复核</small>':''),
-   esc(district(x))+'<small>'+esc(office(x))+'</small>',mark(x),'<div class="uClamp">'+esc(x.bio?[x.history?.at(-1),x.bio].filter(Boolean).join(" · "):x.prior||x.history?.at(-1))+'</div>'
+   esc(district(x))+'<small>'+esc(office(x))+'</small>',mark(x),stanceCell(x),'<div class="uClamp">'+esc(x.bio?[x.history?.at(-1),x.bio].filter(Boolean).join(" · "):x.prior||x.history?.at(-1))+'</div>'
   ],x=>profile(x));
  }
  function connections(x,y){
@@ -1344,6 +1362,84 @@ async function showRecords(root,x){
  }catch(err){console.error(err);root.innerHTML=head+'<p>立法记录读取失败，请刷新重试。</p>'}
 }
 
+ // Count each reviewed measure once. A direct final vote supersedes a signature.
+const cnCache=new WeakMap();
+function chinaIndex(db){
+ if(cnCache.has(db))return cnCache.get(db);
+ const actions=[],ep=[];
+ for(const row of [...db.bills.rows,...db.bills.archive||[]]){
+  const data=db.bills.china?.[row[0]];
+  if(!data)continue;
+  const final=lawView.rolls(row).filter(v=>v.key&&!v.rule&&v.ballots&&/^(on (the )?passage\b|on motion to suspend the rules and pass\b|on (the )?joint resolution\b)/i.test(v.q));
+  actions.push({row,...data,final});
+ }
+ for(const [ref,list] of Object.entries(db.epVotes?.items||{})){
+  for(const v of list)if(v.cn&&v.main)ep.push({ref,v});
+ }
+ const idx={actions,ep,profiles:new Map()};cnCache.set(db,idx);return idx;
+}
+const signed=n=>n>0?'+'+n:String(n);
+function assessment(x){
+ const db=window.LAWBOOK;
+ if(!db?.bills?.china)return null;
+ const {actions,ep,profiles}=chinaIndex(db);
+ if(profiles.has(x.id))return profiles.get(x.id);
+ const evidence=[];
+ function add(code,ref,title,row,v,pos,role,date){
+  const [topic,why,exclude]=code.split('|');
+  const vote=['赞成','反对',x.mep?'弃权':'出席未表态','未投票'][pos]||'';
+  const score=exclude?0:pos===0?2:pos===1?-2:role==='主提案'?2:role==='联署'?1:0;
+  evidence.push({ref,title,row,v,role,date,topic,why,vote,score,exclude});
+ }
+ if(x.mep){
+  for(const {ref,v} of ep){
+   const pos=v.who?.[x.id];if(Number.isInteger(pos))add(v.cn,ref,v.title,null,v,pos,'',v.date);
+  }
+ }else if(x.last){
+  const us=db.usVotes,ch=x.role==='参议员'?'S':'H';
+  const id=us?.members&&us.congress===db.bills.congress&&x.role!=='非投票代表'?voteIndex(x,us):-1;
+  for(const {row,code,cosign,final} of actions){
+   const role=row[6].some(a=>a[3]===x.id)?'主提案':Object.hasOwn(cosign,x.id)?'联署':'';
+   const v=id<0?null:final.find(a=>a.key[0]===ch&&a.date>=x.since&&a.ballots.some(g=>g.includes(id)));
+   if(!v&&!role)continue;
+   const pos=v?v.ballots.findIndex(g=>g.includes(id)):-1;
+   add(code,row[0],row[1],row,v,pos,role,v?.date||cosign[x.id]||row[5]);
+  }
+ }
+ evidence.sort((a,b)=>!!a.exclude-!!b.exclude||b.date.localeCompare(a.date));
+ const rated=evidence.filter(e=>e.score),score=rated.reduce((n,e)=>n+e.score,0);
+ const yes=rated.filter(e=>e.vote==='赞成').length,no=rated.filter(e=>e.vote==='反对').length;
+ const label=!x.mep&&!x.last?'职务不适用':!rated.length?'证据不足':rated.length<3?'少量样本':!yes&&!no?'仅提案或联署':score>0?'较多支持施压':score<0?'较多反对施压':'支持与反对并存';
+ const result={evidence,score,yes,no,label,n:rated.length};
+ profiles.set(x.id,result);return result;
+}
+function stanceCell(x){
+ const a=assessment(x);
+ if(!a)return '<small>等待立法数据</small>';
+ return (a.n?'<b class="cnScore">'+signed(a.score)+' 分</b> · '+a.n+' 项':'')+'<small>'+a.label+'</small>';
+}
+function drawStance(root,x){
+ const a=assessment(x);
+ if(!a){root.innerHTML='<h3>对华立场</h3><p>当前立法数据不可用。</p>';return}
+ const {evidence,score,n,yes,no,label}=a,idx=chinaIndex(window.LAWBOOK);
+ const help='<details><summary>指标口径与局限</summary><p>对经核验的涉华限制、制裁或批评议案逐案计分。主提案 +2、未撤回联署 +1、最终票赞成 +2、反对 −2。同案只记一次，明确投票优先。程序票、弃权、未投票本身不计分。观察项仅供参考。</p>'+
+  '<p>净分是样本内支持与反对的加权差，受议案数量和任期影响。少于 3 项不归纳倾向。反对一项措施不代表支持中国政府，不能将这些数字解读为个人动机、总体外交倾向或跨院排名。</p><p>'+
+  (x.mep?'第十届欧洲议会选取 '+idx.ep.length+' 项涉华全案表决，包含不具约束力的决议，与在办法规范围不同。'+lawView.epCredit():
+  '第 '+esc(window.LAWBOOK.bills.congress)+' 届美国国会共筛入 '+idx.actions.length+' 项，其中 '+idx.actions.filter(a=>!a.code.includes('|观察')).length+' 项政策方向已编码。新增标题命中先作观察，方向需复核。联署按国会编号匹配，未计撤回。')+'</p></details>';
+ root.innerHTML='<h3>对华立场 · 涉华施压议案</h3>';
+ if(!x.mep&&!x.last){root.insertAdjacentHTML('beforeend','<p>该职位不在所收录的议会提案与个人表决范围内，不按党派或国籍推断。</p>');return}
+ root.insertAdjacentHTML('beforeend','<div class="cnSummary"><b>'+(n?signed(score)+' 分 · '+label:label)+'</b><small>计分 '+n+' 项　最终票赞成 '+yes+' / 反对 '+no+'　提案或联署计分 '+(n-yes-no)+' 项</small>'+
+ (n?'<div class="cnBar"><i style="width:'+100*yes/n+'%"></i><i style="width:'+100*no/n+'%"></i><i style="width:'+100*(n-yes-no)/n+'%"></i></div>':'')+
+ '<small>主提案 +2，联署 +1，赞成 +2，反对 −2。同案取一次。'+(!yes&&!no?'暂缺可计分的个人票。':'')+'</small></div>'+help);
+ if(!evidence.length){root.insertAdjacentHTML('beforeend','<p>没有匹配记录，不能据此判定中立。</p>');return}
+ const card=e=>'<article><span class="cnMark">'+(e.score?signed(e.score):'不计分')+'</span><b>'+esc(e.topic)+'</b>　'+esc([e.role,e.vote,e.exclude].filter(Boolean).join(' · '))+'<div>'+esc(e.why)+'</div>'+
+  '<small>'+esc(e.date)+'　'+(e.row?'<button class="cnOpen" data-cn="'+evidence.indexOf(e)+'">'+esc(e.ref)+' ›</button>':link('https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference='+encodeURIComponent(e.ref),e.ref))+'　'+
+  (e.v?link(lawView.voteURL(e.v),'核对表决')+'　':'')+(e.row?link(lawView.official(e.row),'核对原案'):'')+'</small></article>';
+ const primary=evidence.filter(e=>e.score),rest=evidence.filter(e=>!e.score);
+ root.insertAdjacentHTML('beforeend',primary.map(card).join('')+(rest.length?'<details><summary>未计分记录 · '+rest.length+'</summary>'+rest.map(card).join('')+'</details>':''));
+ for(const b of root.querySelectorAll('[data-cn]'))b.onclick=()=>lawView.openRecord(evidence[+b.dataset.cn].row,false);
+}
+
  function profile(x,from){
   const neighbors=all.filter(y=>y!==x&&!!x.office===!!y.office).map(y=>[y,connections(x,y)]).filter(v=>v[1].length).sort((a,b)=>b[1].length-a[1].length);
   const button=([y,tags])=>'<button class="rel" data-person="'+esc(y.id)+'"><span>'+esc(heading(y))+' · '+esc(y.area)+'<small>'+esc(office(y))+' · '+esc(party(y))+'</small><small>'+esc(tags.join(' / '))+'</small></span>›</button>';
@@ -1354,8 +1450,8 @@ async function showRecords(root,x){
   modal(heading(x)+' · '+office(x),'<div class="uDetail personInfo"><h2>'+esc(x.zh?x.zh+' · '+x.name:x.name)+'</h2><p>'+esc([district(x),roleLabel(x),x.office].filter(Boolean).join(' · '))+'</p>'+mark(x)+
    (x.check?'<p>名册已变化，当前职务待复核。</p>':'')+
    (from?'<div class="nextCard"><b>与 '+esc(heading(from))+' 的联系</b><p>'+esc(connections(x,from).join(' / '))+'</p></div>':'')+
-   '<div class="profileNav"><button data-jump=".network">关系图</button><button data-jump=".records">提案与表决</button><button data-jump=".career">履历</button></div>'+
-   '<section class="network"></section><section class="records"><h3>提案与表决</h3>正在核对立法记录…</section>'+
+   '<div class="profileNav"><button data-jump=".network">关系图</button><button data-jump=".cnPanel">对华立场</button><button data-jump=".records">提案与表决</button><button data-jump=".career">履历</button></div>'+
+   '<section class="network"></section><section class="cnPanel"><h3>对华立场</h3>核对涉华记录中…</section><section class="records"><h3>提案与表决</h3>正在核对立法记录…</section>'+
    comparePanel(x,from)+'<h3 class="career">履历</h3>'+history.map(s=>'<div class="bioLine">'+esc(s)+'</div>').join('')+(x.bio?'<p><b>经历摘要</b>　'+esc(x.bio)+'</p>':'')+'<p>'+esc(x.prior)+'</p>'+
    (x.edu?'<h3>教育经历</h3>'+(x.degrees?'<p>'+esc(x.degrees)+'</p>':'')+'<p>'+esc(x.edu)+'</p>':'')+(groups?'<h3>国会委员会</h3>'+groups:'')+
    '<p>'+link(x.url,'任职资料')+'　'+link(x.wiki,'人物履历')+'</p>'+
@@ -1364,6 +1460,8 @@ async function showRecords(root,x){
   const root=$('detail').querySelector('.personInfo');
   for(const jump of root.querySelectorAll('[data-jump]'))jump.onclick=()=>root.querySelector(jump.dataset.jump).scrollIntoView({block:'start'});
   drawNetwork(root.querySelector('.network'),x,neighbors);
+  const slot=root.querySelector('.cnPanel');
+  loadBallots().then(()=>drawStance(slot,x)).catch(()=>{slot.textContent='涉华记录暂不可用'});
   showRecords(root.querySelector('.records'),x);
   bindCompare(x);
   for(const b of $('detail').querySelectorAll('[data-person]'))b.onclick=()=>profile(all.find(y=>y.id===b.dataset.person),x);
@@ -1388,7 +1486,7 @@ async function showRecords(root,x){
   }}).catch(()=>{});
  }
  function reset(){
-  selected='';for(const id of ['personQ','pArea','pParty','pGroup'])$(id).value='';filter();
+  selected='';for(const id of ['personQ','pArea','pParty','pGroup','pChina'])$(id).value='';filter();
  }
  function help(){
   modal('政治人物 · 资料口径','<div class="uDetail"><h3>美国</h3><p>众参两院以官方名册为准，州长限五十州。众议院非投票代表另列。国会任期按年份合并连续届次，委员会按公开成员表归纳，可能滞后于人员变更。蓝色为民主党，红色为共和党。</p><h3>欧洲</h3><p>欧盟机构列欧洲理事会主席、欧洲议会议长和欧洲央行行长。欧委会主席与外交高级代表计入欧委会。议会列常设委员会和分委会主席。成员国列欧洲理事会各国代表，并补充法国、立陶宛与罗马尼亚总理。</p><p>欧洲政党、议会党团及政治家族分开理解。颜色按欧洲归属粗分，不能用于推断个人立场。名册定期比对，履历与党派由人工整理，变动需复核。</p><h3>来源</h3><p>美国中文名参考 Wikidata 并补充音译，履历为中文摘要，详情保留英文资料。国会履历和委员会资料参考 UnitedStates/congress-legislators。任前经历、学历和部分党籍摘编自各人物及名单所链接的英文维基百科，改编文本按 '+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+' 提供。名单链接见表尾，条目历史列出贡献者。</p></div>');
@@ -1406,17 +1504,22 @@ async function showRecords(root,x){
   for(const x of rows)x.search=normal([x.name,x.zh,x.bio,x.degrees,x.alias,x.last,x.area,x.code,party(x),office(x),x.bloc,x.prior,x.edu,...keys(x).map(committee)].join(' '));
   $('asof').textContent='名单检查（北京） '+b.checked+(eu?'　·　履历整理 '+b.review:'　·　众院名册 '+b.houseDate);
   $('pNote').textContent=(Date.parse(b.checked.replace(' ','T')+'+08:00')<Date.now()-48*3600000?'名册超过 48 小时未刷新，请核对来源。 ':'')+(eu?'覆盖欧盟 27 国。欧委会主席归入欧委会，党派下方标注欧洲政治家族或党团。'+(rows.some(x=>x.check)?'部分任职待复核。':''):'众议院空缺 '+b.vacant.length+' 席 '+b.vacant.join('、')+'。支持中英文检索，点击姓名查看关系图、提案与表决。');
+  $('pNote').textContent+=' ¹ 涉华施压议案净分，仅反映所列样本。点击人物查看计分依据，不宜跨院比较。';
   const sources=eu?[['ec','欧委会'],['euc','欧洲理事会成员'],['comm','欧委会党派'],['chairs','议会委员会'],['leaders','政府首脑']]:[['house','众议院'],['sen','参议院'],['nga','州长协会'],['mem','国会履历'],['cm','委员会名册'],['hlist','众院背景'],['slist','参院背景'],['gov','州长履历']];
   $('pFoot').innerHTML='资料来源　'+sources.map(([k,label])=>link(b.sources[k],label)).join(' · ')+'　'+link('https://creativecommons.org/licenses/by-sa/4.0/','维基百科改编 CC BY-SA 4.0');
   setMenu('pArea',eu?'全部国家':'全部州与辖区',rows.map(x=>x.area));
   setMenu('pParty','全部党派',rows.map(party));
   if(eu)setMenu('pGroup','全部欧洲归属',rows.map(x=>x.bloc));
   else setMenu('pGroup','全部委员会',rows.flatMap(keys),committee);
-  $('export').onclick=()=>saveCsv([['中文名','原名','别名','职务','地区','党派','欧洲归属','履历','教育','委员会','来源'],...filtered.map(x=>[x.zh||x.alias||'',x.name,x.alias||'',office(x),district(x),party(x),x.bloc||'',[...x.history||[],x.bio,x.prior].join(' / '),[x.degrees,x.edu].filter(Boolean).join(' / '),keys(x).map(committee).join(' / '),x.url])],title+'.csv');
+  $('export').onclick=()=>saveCsv([['中文名','原名','别名','职务','地区','党派','欧洲归属','涉华施压净分','计分议案','样本说明','履历','教育','委员会','来源'],...filtered.map(x=>[x.zh||x.alias||'',x.name,x.alias||'',office(x),district(x),party(x),x.bloc||'',assessment(x)?.n?assessment(x).score:'',assessment(x)?.n||0,assessment(x)?.label||'',[...x.history||[],x.bio,x.prior].join(' / '),[x.degrees,x.edu].filter(Boolean).join(' / '),keys(x).map(committee).join(' / '),x.url])],title+'.csv');
   $('personBody').hidden=false;reset();
+  $('pChina').disabled=!window.LAWBOOK;
+  if(!window.LAWBOOK)loadBallots().then(()=>{
+   if(!$('personArea').hidden&&europe===eu){$('pChina').disabled=false;filter()}
+  }).catch(()=>{$('pNote').textContent+=' 涉华评分数据未加载，请重试。'});
  }
  $('pStats').onclick=e=>{const btn=e.target.closest('[data-role]');if(btn){selected=btn.dataset.role;filter()}};
- for(const id of ['personQ','pParty','pGroup','pArea'])$(id).oninput=filter;
+ for(const id of ['personQ','pParty','pGroup','pArea','pChina'])$(id).oninput=filter;
  $('pReset').onclick=reset;
  return {show,attach};
 })();
@@ -1546,7 +1649,7 @@ function domains(r){
 }
 function searchTerms(r){
  const acronym=/national defense authorization act/i.test(r[1])?'NDAA 国防授权法案':'';
- return [r[0],r[0].replace(/[. ]/g,''),r[1],actor(r),people(r),r[8],r[9]?.[1],topic(r),kinds[r[2]],acronym,...domains(r),...rolls(r).map(v=>v.rule||'')].join(' ').toLowerCase();
+ return [r[0],r[0].replace(/[. ]/g,''),r[1],/epstein files/i.test(r[1])?'epstein act 爱泼斯坦':'',r[3],actor(r),people(r),r[8],r[9]?.[1],topic(r),kinds[r[2]],acronym,...domains(r),...rolls(r).map(v=>v.rule||'')].join(' ').toLowerCase();
 }
 
  const datasets=()=>window.LAWBOOK;
@@ -1678,6 +1781,9 @@ function forecast(r){
   const v=rolls(r)[0],q=v?.q||'',out=v&&outcome(v);
   const amendment=/proposing an amendment to the constitution/i.test(r[1]);
   const finish=amendment?'两院各以三分之二多数通过后，交各州批准，不送总统。':'两院文本一致后送交总统，若有差异须协调并重新表决。';
+  if(['已成法','未通过或终止','推翻否决未通过'].includes(s))return ['本案已结案','以官方终局记录为准。'];
+  if(s==='两院推翻否决')return ['核对成法登记','两院已推翻总统否决，等待成法编号。'];
+  if(['众院推翻否决','参院推翻否决'].includes(s))return ['等待另一院复议','本院已达到推翻否决门槛，另一院仍需三分之二多数通过。'];
   if(s==='否决后审议')return ['决定是否推翻否决','两院各需三分之二多数方能推翻总统否决，否则可能终止。'];
   if(s==='送交总统')return ['等待总统处理','总统可签署或否决。通常有十日处理期（周日除外），未签署的效力取决于国会是否休会并妨碍退回。'];
   if(s==='两院已表决')return [amendment?'核对批准条件':'核对两院文本',finish];
@@ -1715,7 +1821,7 @@ function planCard(r){
  const direct=new URLSearchParams(location.search).get('bill')||'';
  let directUsed=false;
  function helpLaw(){
-  modal('法规追踪 · 数据说明','<div class="uDetail"><h3>预计下一步</h3><p>根据登记阶段与表决对象推断常规路径，未对通过概率或具体日期作预测。议事程序可跳步、搁置或重新启动。</p><h3>美国国会</h3><p>按届收录众参两院法案及联合决议。按官方最新行动和历次议事记录归纳进度，排除识别到的已成法和明确终止事项。未结案可能长期搁置，不能据此判断会否通过。列示主提案人，不含联署人。</p>'+
+  modal('法规追踪 · 数据说明','<div class="uDetail"><h3>预计下一步</h3><p>根据登记阶段与表决对象推断常规路径，未对通过概率或具体日期作预测。议事程序可跳步、搁置或重新启动。</p><h3>美国国会</h3><p>按届收录众参两院法案及联合决议。计划每小时检查，实际运行取决于 GitHub 排队与来源发布时间。GovInfo 为主，辅以白宫否决公告和众议院现场记录。顶部时间是本站检查时间，表中日期为来源记录的行动日。按官方最新行动和历次议事记录归纳进度，排除识别到的已成法和明确终止事项。未结案可能长期搁置，不能据此判断会否通过。列示主提案人，不含联署人。</p>'+
    '<h3>美国联邦机构</h3><p>联邦统一监管议程按发布批次披露。日期为该批数据生成日，计划时间可调整，00 表示未指定具体日。规则所处阶段以议程披露时为准。</p>'+
    '<h3>欧盟</h3><p>筛选欧洲议会立法观察站的在办立法、预算、授权法案及相关程序。日期取档案公布、事件和已匹配表决中最晚的一天。按提案文件或法定程序识别提出机构。标注“准备文件”表示只能确认该文件的提交方，正式提案仍需核实。议会报告员负责审议工作，单独列示其党团。没有依据时保留待核实。</p>'+
    '<h3>领域与表决口径</h3><p>领域标签按国会政策领域、主管委员会、联邦机构及标题关键词归纳，每项最多三个标签，供初筛。医保是医疗卫生中的细分标签。</p>'+
@@ -1725,10 +1831,12 @@ function planCard(r){
  }
  function detailLaw(r){
   const agency=isOrg(r);
+  const notices=Object.values(datasets().alerts?.items?.[r[0]]||{}).sort((a,b)=>a.date.localeCompare(b.date)||['veto','message','debate','override'].indexOf(a.kind)-['veto','message','debate','override'].indexOf(b.kind));
+  const proof=notices.length?'<div class="nextCard"><b>否决与复议 · 官方记录</b>'+notices.map(e=>'<p>'+esc(e.date)+'　'+(e.url?link(e.url,e.label):link(voteURL({key:e.key,number:Number(e.key.slice(6))}),e.label))+'</p>').join('')+'<small>日期按美国东部时间。众院现场页按日滚动，点名结果以表决记录为准。</small></div>':'';
   modal(r[0]+' · '+r[3],'<div class="uDetail lawInfo"><h2>'+esc(r[1])+'</h2><p>'+esc(kinds[r[2]]||r[2])+'　'+esc(r[9]?.[2]||'')+'　'+esc(domains(r).join(' · '))+'</p>'+
    (europe?'<h3>提出机构</h3><p>'+esc(actor(r))+'　'+esc(r[9]?.[1])+'</p><h3>欧洲议会报告员与党团</h3>':'<h3>'+(agency?'主管机构':'主提案人与党派')+'</h3>')+member(r)+'<div id="pLinks"></div>'+
    (r[8]?'<h3>'+(europe?'议会委员会':agency?'监管优先级':'政策领域')+'</h3><p>'+esc(r[8])+'</p>':'')+
-   '<h3>'+esc(r[3])+'</h3><p>'+(r[5]?'提出 '+esc(r[5])+'　·　':'')+(agency?'议程生成 ':europe?'最新记录 ':'最新行动 ')+esc(latestDate(r))+'</p>'+
+   proof+'<h3>'+esc(r[3])+'</h3><p>'+(r[5]?'提出 '+esc(r[5])+'　·　':'')+(agency?'议程生成 ':europe?'最新记录 ':'最新行动 ')+esc(latestDate(r))+'</p>'+
    (note(r)?'<p>'+(agency?'议程时间表（含计划）　':'')+esc(note(r))+'</p>':'')+
    (["已成法","未通过或终止"].includes(r[3])?"":planCard(r))+'<p>'+link(official(r),'查看官方记录与完整进展')+'</p>'+voteSection(r)+'</div>');
   bindVotes(r);directory.attach(r,europe);
@@ -1745,7 +1853,9 @@ function planCard(r){
   const q=$('lawQ').value.trim().toLowerCase(),kind=$('lawKind').value,stage=$('lawStage').value,group=$('lawParty').value;
   const field=$('lawField').value,ballot=$('lawVote').value;
   const matchVote=r=>!ballot||(ballot==='yes'?rolls(r).length||nonRoll(r).length:ballot==='roll'?rolls(r).some(v=>v.count):ballot==='rule'?rolls(r).some(v=>v.rule):blockedRule(r));
-  const found=source.filter(r=>(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
+  const extra=!europe&&q?(datasets().bills.archive||[]):[];
+  for(const r of extra)if(!searches.has(r))searches.set(r,searchTerms(r));
+  const found=source.concat(extra).filter(r=>(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
    (!q||searches.get(r).includes(q)));
   $('lawStats').innerHTML=segments().map(([label,match],i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+label+'<b>'+fmt(found.filter(match).length)+'</b></button>').join('');
   filtered=found.filter(segments()[mode][1]);
@@ -1775,8 +1885,13 @@ function planCard(r){
   if(incomplete){$('lawWarn').hidden=false;$('lawWarn').textContent+=' 部分表决来源本轮读取不完整，已保留可用记录。'}
   $('lawBody').hidden=!source.length;
   $('asof').textContent=europe?'欧洲议会在办程序　·　核对时间（北京） '+(book.checkedBJ||eu.checked||'—'):
-    '第 '+(bills.congress||'—')+' 届国会　·　核对时间（北京） '+(book.checkedBJ||bills.checked||'—')+'　·　监管议程快照 '+(agenda.published||'—');
-  $('lawLegend').textContent=europe?'颜色对应议会报告员党团，提出机构单列。':'监管议程含 '+fmt(agenda.rows.filter(r=>r[3]==='长期计划').length)+' 项长期计划。议程日期为快照生成日。';
+    '第 '+(bills.congress||'—')+' 届国会　·　法规检查（北京） '+(book.checkedBJ||bills.checked||'—')+'　·　监管议程快照 '+(agenda.published||'—');
+  const alerts=book.alerts;
+  if(!europe&&alerts){
+   $('asof').textContent+='　·　否决快讯检查（北京） 白宫 '+(alerts['白宫']||'—')+' / 众院 '+(alerts['众院']||'—');
+   if(alerts.failed?.length){$('lawWarn').hidden=false;$('lawWarn').textContent+=' '+alerts.failed.join('、')+'本轮快讯检查失败，保留已核实记录。'}
+  }
+  $('lawLegend').textContent=europe?'颜色对应议会报告员党团，提出机构单列。':'默认显示在办事项，输入关键词可同时检索结案法案。监管议程含 '+fmt(agenda.rows.filter(r=>r[3]==='长期计划').length)+' 项长期计划。议程日期为快照生成日。';
   $('lawFoot').innerHTML=europe?'来源　'+link(epUrl+'search?procedureStage=PROC_V','欧洲议会立法观察站')+'　·　'+epCredit()+'　·　表决数据按周更新。':
    '来源　'+link('https://www.govinfo.gov/bulkdata/BILLSTATUS','美国国会法案状态')+'　·　'+link('https://www.reginfo.gov/public/do/eAgendaXmlReport','统一监管议程')+'　·　'+link('https://clerk.house.gov/Votes','众议院')+'　·　'+link('https://rules.house.gov/legislation','规则委员会')+'　·　'+link('https://www.senate.gov/legislative/votes_new.htm','参议院');
   menu('lawKind','全部类型',source.map(r=>r[2]),k=>kinds[k]||k);

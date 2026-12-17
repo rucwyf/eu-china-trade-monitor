@@ -43,7 +43,7 @@ const lawView=(()=>{
  const direct=new URLSearchParams(location.search).get('bill')||'';
  let directUsed=false;
  function helpLaw(){
-  modal('法规追踪 · 数据说明','<div class="uDetail"><h3>预计下一步</h3><p>根据登记阶段与表决对象推断常规路径，未对通过概率或具体日期作预测。议事程序可跳步、搁置或重新启动。</p><h3>美国国会</h3><p>按届收录众参两院法案及联合决议。按官方最新行动和历次议事记录归纳进度，排除识别到的已成法和明确终止事项。未结案可能长期搁置，不能据此判断会否通过。列示主提案人，不含联署人。</p>'+
+  modal('法规追踪 · 数据说明','<div class="uDetail"><h3>预计下一步</h3><p>根据登记阶段与表决对象推断常规路径，未对通过概率或具体日期作预测。议事程序可跳步、搁置或重新启动。</p><h3>美国国会</h3><p>按届收录众参两院法案及联合决议。计划每小时检查，实际运行取决于 GitHub 排队与来源发布时间。GovInfo 为主，辅以白宫否决公告和众议院现场记录。顶部时间是本站检查时间，表中日期为来源记录的行动日。按官方最新行动和历次议事记录归纳进度，排除识别到的已成法和明确终止事项。未结案可能长期搁置，不能据此判断会否通过。列示主提案人，不含联署人。</p>'+
    '<h3>美国联邦机构</h3><p>联邦统一监管议程按发布批次披露。日期为该批数据生成日，计划时间可调整，00 表示未指定具体日。规则所处阶段以议程披露时为准。</p>'+
    '<h3>欧盟</h3><p>筛选欧洲议会立法观察站的在办立法、预算、授权法案及相关程序。日期取档案公布、事件和已匹配表决中最晚的一天。按提案文件或法定程序识别提出机构。标注“准备文件”表示只能确认该文件的提交方，正式提案仍需核实。议会报告员负责审议工作，单独列示其党团。没有依据时保留待核实。</p>'+
    '<h3>领域与表决口径</h3><p>领域标签按国会政策领域、主管委员会、联邦机构及标题关键词归纳，每项最多三个标签，供初筛。医保是医疗卫生中的细分标签。</p>'+
@@ -53,10 +53,12 @@ const lawView=(()=>{
  }
  function detailLaw(r){
   const agency=isOrg(r);
+  const notices=Object.values(datasets().alerts?.items?.[r[0]]||{}).sort((a,b)=>a.date.localeCompare(b.date)||['veto','message','debate','override'].indexOf(a.kind)-['veto','message','debate','override'].indexOf(b.kind));
+  const proof=notices.length?'<div class="nextCard"><b>否决与复议 · 官方记录</b>'+notices.map(e=>'<p>'+esc(e.date)+'　'+(e.url?link(e.url,e.label):link(voteURL({key:e.key,number:Number(e.key.slice(6))}),e.label))+'</p>').join('')+'<small>日期按美国东部时间。众院现场页按日滚动，点名结果以表决记录为准。</small></div>':'';
   modal(r[0]+' · '+r[3],'<div class="uDetail lawInfo"><h2>'+esc(r[1])+'</h2><p>'+esc(kinds[r[2]]||r[2])+'　'+esc(r[9]?.[2]||'')+'　'+esc(domains(r).join(' · '))+'</p>'+
    (europe?'<h3>提出机构</h3><p>'+esc(actor(r))+'　'+esc(r[9]?.[1])+'</p><h3>欧洲议会报告员与党团</h3>':'<h3>'+(agency?'主管机构':'主提案人与党派')+'</h3>')+member(r)+'<div id="pLinks"></div>'+
    (r[8]?'<h3>'+(europe?'议会委员会':agency?'监管优先级':'政策领域')+'</h3><p>'+esc(r[8])+'</p>':'')+
-   '<h3>'+esc(r[3])+'</h3><p>'+(r[5]?'提出 '+esc(r[5])+'　·　':'')+(agency?'议程生成 ':europe?'最新记录 ':'最新行动 ')+esc(latestDate(r))+'</p>'+
+   proof+'<h3>'+esc(r[3])+'</h3><p>'+(r[5]?'提出 '+esc(r[5])+'　·　':'')+(agency?'议程生成 ':europe?'最新记录 ':'最新行动 ')+esc(latestDate(r))+'</p>'+
    (note(r)?'<p>'+(agency?'议程时间表（含计划）　':'')+esc(note(r))+'</p>':'')+
    (["已成法","未通过或终止"].includes(r[3])?"":planCard(r))+'<p>'+link(official(r),'查看官方记录与完整进展')+'</p>'+voteSection(r)+'</div>');
   bindVotes(r);directory.attach(r,europe);
@@ -73,7 +75,9 @@ const lawView=(()=>{
   const q=$('lawQ').value.trim().toLowerCase(),kind=$('lawKind').value,stage=$('lawStage').value,group=$('lawParty').value;
   const field=$('lawField').value,ballot=$('lawVote').value;
   const matchVote=r=>!ballot||(ballot==='yes'?rolls(r).length||nonRoll(r).length:ballot==='roll'?rolls(r).some(v=>v.count):ballot==='rule'?rolls(r).some(v=>v.rule):blockedRule(r));
-  const found=source.filter(r=>(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
+  const extra=!europe&&q?(datasets().bills.archive||[]):[];
+  for(const r of extra)if(!searches.has(r))searches.set(r,searchTerms(r));
+  const found=source.concat(extra).filter(r=>(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
    (!q||searches.get(r).includes(q)));
   $('lawStats').innerHTML=segments().map(([label,match],i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+label+'<b>'+fmt(found.filter(match).length)+'</b></button>').join('');
   filtered=found.filter(segments()[mode][1]);
@@ -103,8 +107,13 @@ const lawView=(()=>{
   if(incomplete){$('lawWarn').hidden=false;$('lawWarn').textContent+=' 部分表决来源本轮读取不完整，已保留可用记录。'}
   $('lawBody').hidden=!source.length;
   $('asof').textContent=europe?'欧洲议会在办程序　·　核对时间（北京） '+(book.checkedBJ||eu.checked||'—'):
-    '第 '+(bills.congress||'—')+' 届国会　·　核对时间（北京） '+(book.checkedBJ||bills.checked||'—')+'　·　监管议程快照 '+(agenda.published||'—');
-  $('lawLegend').textContent=europe?'颜色对应议会报告员党团，提出机构单列。':'监管议程含 '+fmt(agenda.rows.filter(r=>r[3]==='长期计划').length)+' 项长期计划。议程日期为快照生成日。';
+    '第 '+(bills.congress||'—')+' 届国会　·　法规检查（北京） '+(book.checkedBJ||bills.checked||'—')+'　·　监管议程快照 '+(agenda.published||'—');
+  const alerts=book.alerts;
+  if(!europe&&alerts){
+   $('asof').textContent+='　·　否决快讯检查（北京） 白宫 '+(alerts['白宫']||'—')+' / 众院 '+(alerts['众院']||'—');
+   if(alerts.failed?.length){$('lawWarn').hidden=false;$('lawWarn').textContent+=' '+alerts.failed.join('、')+'本轮快讯检查失败，保留已核实记录。'}
+  }
+  $('lawLegend').textContent=europe?'颜色对应议会报告员党团，提出机构单列。':'默认显示在办事项，输入关键词可同时检索结案法案。监管议程含 '+fmt(agenda.rows.filter(r=>r[3]==='长期计划').length)+' 项长期计划。议程日期为快照生成日。';
   $('lawFoot').innerHTML=europe?'来源　'+link(epUrl+'search?procedureStage=PROC_V','欧洲议会立法观察站')+'　·　'+epCredit()+'　·　表决数据按周更新。':
    '来源　'+link('https://www.govinfo.gov/bulkdata/BILLSTATUS','美国国会法案状态')+'　·　'+link('https://www.reginfo.gov/public/do/eAgendaXmlReport','统一监管议程')+'　·　'+link('https://clerk.house.gov/Votes','众议院')+'　·　'+link('https://rules.house.gov/legislation','规则委员会')+'　·　'+link('https://www.senate.gov/legislative/votes_new.htm','参议院');
   menu('lawKind','全部类型',source.map(r=>r[2]),k=>kinds[k]||k);

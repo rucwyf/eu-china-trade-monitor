@@ -85,5 +85,5 @@ function domains(r){
 }
 function searchTerms(r){
  const acronym=/national defense authorization act/i.test(r[1])?'NDAA 国防授权法案':'';
- return [r[0],r[0].replace(/[. ]/g,''),r[1],actor(r),people(r),r[8],r[9]?.[1],topic(r),kinds[r[2]],acronym,...domains(r),...rolls(r).map(v=>v.rule||'')].join(' ').toLowerCase();
+ return [r[0],r[0].replace(/[. ]/g,''),r[1],/epstein files/i.test(r[1])?'epstein act 爱泼斯坦':'',r[3],actor(r),people(r),r[8],r[9]?.[1],topic(r),kinds[r[2]],acronym,...domains(r),...rolls(r).map(v=>v.rule||'')].join(' ').toLowerCase();
 }

@@ -11,9 +11,9 @@
 #pStats button:first-child{border:0}
 #pStats b{display:block;font-size:25px;margin-top:4px;font-variant-numeric:tabular-nums}
 #pStats [aria-pressed=true]{color:#00776b;background:#eef9f6;box-shadow:inset 0 -3px #00776b}
-#pFilters{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr auto;gap:9px;margin-bottom:12px}
+#pFilters{display:grid;grid-template-columns:1.65fr 1fr 1fr 1.2fr 1fr auto;gap:9px;margin-bottom:12px}
 #pFilters>*{min-width:0}
-#pTable th:first-child{width:23%}#pTable th:nth-child(2){width:22%}#pTable th:nth-child(3){width:20%}
+#pTable th:first-child{width:20%}#pTable th:nth-child(2){width:18%}#pTable th:nth-child(3){width:16%}#pTable th:nth-child(4){width:16%}
 #pTable td small{display:block;font-size:12px;color:#576f83;line-height:1.6}
 #pTable strong{color:#123b57}
 #pTable .uClamp{-webkit-line-clamp:2}
@@ -31,7 +31,7 @@
  #pStats{display:grid;grid-template-columns:repeat(3,1fr);padding:6px}
  #pStats button{min-width:0;padding:9px 6px;font-size:12px}
  #pStats b{font-size:21px}
- #pTable td:nth-child(4){grid-column:1/-1}
+ #pTable td:nth-child(5){grid-column:1/-1}
  #pTable .uClamp{-webkit-line-clamp:3}
 }
 
@@ -74,3 +74,14 @@
  .recSearch select{padding:6px}
  .profileNav button,.recTabs button{font-size:13px}
 }
+
+.cnPanel{scroll-margin-top:80px}
+.cnSummary{background:#eef5f8;border-radius:10px;padding:14px 16px}
+.cnSummary b,.cnScore{color:#114f69}
+.cnSummary small{display:block;margin:5px 0}
+.cnBar{display:flex;height:6px;overflow:hidden;border-radius:6px;margin:10px 0}
+.cnBar i:first-child{background:#187369}.cnBar i:nth-child(2){background:#b96537}.cnBar i:last-child{background:#7994ac}
+.cnPanel article{border-top:1px solid #dce6ea;padding:11px 0;line-height:1.75;font-size:14px}
+.cnPanel .cnMark{display:inline-block;color:#154767;background:#e8f1f7;border-radius:5px;font-weight:bold;margin-right:8px;padding:0 7px}
+.cnPanel .cnOpen{color:#00685e;padding:1px 6px;height:auto;font-size:13px}
+@media(max-width:500px){.profileNav{gap:4px}.profileNav button{padding:8px 2px;font-size:12px}}
