@@ -1,0 +1,36 @@
+#people-us,#people-eu,#laws-us,#laws-eu{display:none!important}
+.compareWith{width:100%;max-width:100%}
+.personInfo .lawChip+small{margin-left:8px}
+#pFilters{padding:15px 16px 0}#pTable .uTable th{white-space:normal}#pNote{padding:0 16px 14px}
+.nextCard{padding:15px 17px;margin:18px 0;background:#ecf7f5;border-left:3px solid #118678;border-radius:4px}
+.nextCard b,.nextLabel{color:#00695e}
+.nextCard small,#pFoot,.personInfo small{color:#52697e;line-height:1.7}
+.nextLabel{font-weight:600;font-size:12px;display:block;margin:6px 0 2px}
+#pStats{display:flex;margin:0 0 16px;padding:14px 0;overflow:auto}
+#pStats button{flex:1;min-width:105px;text-align:left;padding:4px 18px;font-size:13px;border:0;border-left:1px solid var(--line);border-radius:0;color:#536c80}
+#pStats button:first-child{border:0}
+#pStats b{display:block;font-size:25px;margin-top:4px;font-variant-numeric:tabular-nums}
+#pStats [aria-pressed=true]{color:#00776b;background:#eef9f6;box-shadow:inset 0 -3px #00776b}
+#pFilters{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr auto;gap:9px;margin-bottom:12px}
+#pFilters>*{min-width:0}
+#pTable th:first-child{width:23%}#pTable th:nth-child(2){width:22%}#pTable th:nth-child(3){width:20%}
+#pTable td small{display:block;font-size:12px;color:#576f83;line-height:1.6}
+#pTable strong{color:#123b57}
+#pTable .uClamp{-webkit-line-clamp:2}
+#pFoot{font-size:12px;padding:17px 0}
+.personInfo h2{line-height:1.35}
+.personInfo .rel,.personLink{background:white;border:1px solid #cfdee5;text-align:left;padding:9px 12px;color:#00685e;white-space:normal;margin-top:6px}
+.personInfo .rel{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.personInfo .rel:hover,.personLink:hover{background:#edf8f5}
+.personInfo .rel small{display:block;font-weight:400}
+.personInfo summary{cursor:pointer;color:#173d55;padding:10px 0;font-weight:600}
+.personInfo details{border-top:1px solid #dee8ed}
+.personInfo .bioLine{padding:6px 12px;border-left:2px solid #77b3a8;margin:6px 0}
+@media(max-width:760px){
+ #pFilters{grid-template-columns:1fr 1fr}#personQ{grid-column:1/-1}
+ #pStats{display:grid;grid-template-columns:repeat(3,1fr);padding:6px}
+ #pStats button{min-width:0;padding:9px 6px;font-size:12px}
+ #pStats b{font-size:21px}
+ #pTable td:nth-child(4){grid-column:1/-1}
+ #pTable .uClamp{-webkit-line-clamp:3}
+}

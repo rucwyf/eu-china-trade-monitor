@@ -1,0 +1,118 @@
+const directory=(()=>{
+ let promise,all=[],rows=[],selected='',eu=false,filtered=[];
+ const short={R:'共和党',D:'民主党',I:'独立人士'};
+ const group=x=>x.bloc||x.party;
+ const party=x=>short[x.party]||x.party;
+ const office=x=>x.office||x.role;
+ const district=x=>x.area+(x.code?' · '+x.code:'');
+ const heading=x=>x.alias&&x.office?x.alias:x.name;
+ const alias=x=>x.alias&&x.alias!==x.name?(x.office?x.name:x.alias):'';
+ const keys=x=>(x.groups||[]).map(g=>g[0]);
+ const cn={WM:'筹款',FA:'外交',FR:'外交关系',IF:'能源与商务',AS:'军事',AP:'拨款',JU:'司法',AG:'农业',BA:'金融服务',BU:'预算',RU:'规则',FI:'财政',BK:'银行',CM:'商务',HM:'国土安全',SY:'科学与技术',ZS:'美中战略竞争',VR:'退伍军人事务',VA:'退伍军人事务',II:'自然资源',PW:'交通与基础设施'};
+ const committee=k=>(cn[k.slice(2)]?cn[k.slice(2)]+' · ':'')+(window.PEOPLE.committees[k]||k);
+ const normal=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+ const setMenu=(key,label,data,fmt=v=>v)=>{
+  $(key).replaceChildren();option(key,'',label);
+  for(const k of [...new Set(data.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh')))option(key,k,fmt(k));
+ };
+ function load(){
+  if(!promise)promise=new Promise((resolve,reject)=>{
+   const el=document.createElement('script');el.src='people.js';
+   el.onload=()=>{const b=window.PEOPLE;if(!b)return reject();all=[...b.rows,...b.eu];resolve()};
+   el.onerror=()=>{promise=null;reject()};document.head.append(el);
+  });
+  return promise;
+ }
+ const roleLabel=x=>x.role==='议会委员会'?'欧洲议会':x.role;
+ function mark(x){
+  const k=group(x),color=['D','PES','S&D','Greens/EFA','The Left'].includes(k)?'left':['R','EPP','PfE','ECR'].includes(k)?'rightWing':['ALDE','Renew'].includes(k)?'center':'none';
+  return '<span class="lawChip '+color+'">'+esc(party(x))+'</span>'+(x.bloc&&k!=='—'?'<small>'+esc(k)+'</small>':'');
+ }
+ function filter(){
+  const value=normal($('personQ').value),area=$('pArea').value,p=$('pParty').value,g=$('pGroup').value;
+  const found=rows.filter(x=>(!area||x.area===area)&&(!p||party(x)===p)&&(!g||(eu?x.bloc===g:keys(x).includes(g)))&&(!value||x.search.includes(value)));
+  const roles=eu?['','欧盟机构','欧委会','议会委员会','成员国']:['','众议员','参议员','州长','非投票代表'];
+  const fits=(x,k)=>!k||x.role===k;
+  $('pStats').innerHTML=roles.map(k=>'<button data-role="'+k+'" aria-pressed="'+(selected===k)+'">'+(k||'全部人物')+'<b>'+found.filter(x=>fits(x,k)).length+'</b></button>').join('');
+  filtered=found.filter(x=>fits(x,selected));
+  table('pTable',['姓名',eu?'国家 / 现职':'州 / 选区与现职',eu?'党派 / 欧洲归属':'党派','履历摘要'],filtered,x=>[
+   '<strong>'+esc(heading(x))+'</strong><small>'+esc(alias(x))+'</small>'+(x.check?'<small>任职待复核</small>':''),
+   esc(district(x))+'<small>'+esc(office(x))+'</small>',mark(x),'<div class="uClamp">'+esc(x.prior||x.history?.at(-1))+'</div>'
+  ],x=>profile(x));
+ }
+ function connections(x,y){
+  const tags=[];
+  if(x.area===y.area)tags.push(x.code?'同州或辖区':'同一国家');
+  for(const k of keys(x))if(keys(y).includes(k))tags.push(committee(k));
+  if(x.council&&y.council)tags.push('欧洲理事会成员');
+  if(x.role==='欧委会'&&y.role===x.role)tags.push('同届欧委会');
+  if(x.role==='议会委员会'&&y.role===x.role)tags.push('欧洲议会委员会主席');
+  if(x.bloc&&x.bloc!=='—'&&y.bloc===x.bloc)tags.push('欧洲归属 '+x.bloc);
+  if(x.area===y.area&&x.party===y.party&&!/无党派|待核|^I$/.test(x.party))tags.push('同党 · '+party(x));
+  return tags;
+ }
+ /*compare.js*/
+ function profile(x,from){
+  const neighbors=all.filter(y=>y!==x&&!!x.office===!!y.office).map(y=>[y,connections(x,y)]).filter(v=>v[1].length).sort((a,b)=>b[1].length-a[1].length);
+  const button=([y,tags])=>'<button class="rel" data-person="'+esc(y.id)+'"><span>'+esc(heading(y))+' · '+esc(y.area)+'<small>'+esc(office(y))+' · '+esc(party(y))+'</small><small>'+esc(tags.join(' / '))+'</small></span>›</button>';
+  const block=(title,list,open=false)=>list.length?'<details '+(open?'open':'')+'><summary>'+title+' · '+list.length+'</summary>'+list.map(button).join('')+'</details>':'';
+  const local=neighbors.filter(([y])=>x.area===y.area),others=neighbors.filter(([y])=>x.area!==y.area);
+  const history=x.history||[];
+  const groups=(x.groups||[]).map(([k,title])=>'<div class="bioLine">'+esc(committee(k))+(title?' · '+esc(title):'')+'</div>').join('');
+  modal(heading(x)+' · '+office(x),'<div class="uDetail personInfo"><h2>'+esc(x.name)+'</h2><p>'+esc([district(x),roleLabel(x),x.office].filter(Boolean).join(' · '))+'</p>'+mark(x)+
+   (x.check?'<p>名册已变化，当前职务待复核。</p>':'')+
+   (from?'<div class="nextCard"><b>与 '+esc(heading(from))+' 的联系</b><p>'+esc(connections(x,from).join(' / '))+'</p></div>':'')+
+   '<h3>履历</h3>'+history.map(s=>'<div class="bioLine">'+esc(s)+'</div>').join('')+'<p>'+esc(x.prior)+'</p>'+
+   (x.edu?'<h3>教育经历</h3><p>'+esc(x.edu)+'</p>':'')+(groups?'<h3>国会委员会</h3>'+groups:'')+
+   '<p>'+link(x.url,'任职资料')+'　'+link(x.wiki,'人物履历')+'</p>'+
+   comparePanel(x,from)+'<h3>相关人物</h3><p><small>点姓名查看双方的公开联系。仅反映任职、地区和党派交集，不代表私人关系或投票立场。</small></p>'+
+   block(x.office?'同一国家':'同州或辖区',local,true)+block(x.office?'机构或欧洲政治归属相同':'共同任职委员会',others,!local.length)+(!neighbors.length?'<p>暂无可匹配的任职交集。</p>':'')+'</div>');
+  bindCompare(x);
+  for(const b of $('detail').querySelectorAll('[data-person]'))b.onclick=()=>profile(all.find(y=>y.id===b.dataset.person),x);
+ }
+ function findPerson([name,p,st],euro,k){
+  const n=normal(name);
+  const found=all.filter(x=>(euro?x.office:x.code?.slice(0,2)===st&&x.role===(k.startsWith('h')?'众议员':'参议员'))&&[x.name,x.alias].some(a=>a&&normal(a)===n));
+  return found.length===1?found[0]:null;
+ }
+ function attach(r,euro){
+  if(r[2]==='rin'||!r[6].length)return;
+  const slot=$('pLinks');
+  load().then(()=>{if(!slot)return;for(const a of r[6]){
+   const x=findPerson(a,euro,r[2]);if(!x)continue;
+   const b=document.createElement('button');b.className='personLink';b.textContent='查看 '+heading(x)+' 的履历与关系 ›';b.onclick=()=>profile(x);slot.append(b);
+  }}).catch(()=>{});
+ }
+ function reset(){
+  selected='';for(const id of ['personQ','pArea','pParty','pGroup'])$(id).value='';filter();
+ }
+ function help(){
+  modal('政治人物 · 资料口径','<div class="uDetail"><h3>美国</h3><p>众参两院以官方名册为准，州长限五十州。众议院非投票代表另列。国会任期按年份合并连续届次，委员会按公开成员表归纳，可能滞后于人员变更。蓝色为民主党，红色为共和党。</p><h3>欧洲</h3><p>欧盟机构列欧洲理事会主席、欧洲议会议长和欧洲央行行长。欧委会主席与外交高级代表计入欧委会。议会列常设委员会和分委会主席。成员国列欧洲理事会各国代表，并补充法国、立陶宛与罗马尼亚总理。</p><p>欧洲政党、议会党团及政治家族分开理解。颜色按欧洲归属粗分，不能用于推断个人立场。名册定期比对，履历与党派由人工整理，变动需复核。</p><h3>来源</h3><p>国会履历和委员会资料参考 UnitedStates/congress-legislators。任前经历、学历和部分党籍摘编自各人物及名单所链接的英文维基百科，改编文本按 '+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+' 提供。名单链接见表尾，条目历史列出贡献者。</p></div>');
+ }
+ async function show(id){
+  const europe=id==='people-eu';eu=europe;
+  const title=europe?'欧洲政治人物':'美国政治人物';
+  document.querySelector('h1').textContent=title;document.title=title+' · 贸易防御观察';
+  $('help').onclick=help;$('export').disabled=true;$('personBody').hidden=true;
+  $('asof').textContent='正在读取人物名册…';
+  try{await load()}catch{$('asof').textContent='人物名册加载失败，请刷新重试。';return}
+  if($('personArea').hidden||europe!==eu)return;
+  const b=window.PEOPLE;
+  rows=eu?b.eu:b.rows;
+  for(const x of rows)x.search=normal([x.name,x.alias,x.last,x.area,x.code,party(x),office(x),x.bloc,x.prior,x.edu,...keys(x).map(committee)].join(' '));
+  $('asof').textContent='名单检查（北京） '+b.checked+(eu?'　·　履历整理 '+b.review:'　·　众院名册 '+b.houseDate);
+  $('pNote').textContent=(Date.parse(b.checked.replace(' ','T')+'+08:00')<Date.now()-48*3600000?'名册超过 48 小时未刷新，请核对来源。 ':'')+(eu?'覆盖欧盟 27 国。欧委会主席归入欧委会，党派下方标注欧洲政治家族或党团。'+(rows.some(x=>x.check)?'部分任职待复核。':''):'众议院空缺 '+b.vacant.length+' 席 '+b.vacant.join('、')+'。点击姓名查看任职经历、同州官员与共同任职委员会。');
+  const sources=eu?[['ec','欧委会'],['euc','欧洲理事会成员'],['comm','欧委会党派'],['chairs','议会委员会'],['leaders','政府首脑']]:[['house','众议院'],['sen','参议院'],['nga','州长协会'],['mem','国会履历'],['cm','委员会名册'],['hlist','众院背景'],['slist','参院背景'],['gov','州长履历']];
+  $('pFoot').innerHTML='资料来源　'+sources.map(([k,label])=>link(b.sources[k],label)).join(' · ')+'　'+link('https://creativecommons.org/licenses/by-sa/4.0/','维基百科改编 CC BY-SA 4.0');
+  setMenu('pArea',eu?'全部国家':'全部州与辖区',rows.map(x=>x.area));
+  setMenu('pParty','全部党派',rows.map(party));
+  if(eu)setMenu('pGroup','全部欧洲归属',rows.map(x=>x.bloc));
+  else setMenu('pGroup','全部委员会',rows.flatMap(keys),committee);
+  $('export').onclick=()=>saveCsv([['姓名','别名','职务','地区','党派','欧洲归属','履历','教育','委员会','来源'],...filtered.map(x=>[x.name,x.alias||'',office(x),district(x),party(x),x.bloc||'',[...x.history||[],x.prior].join(' / '),x.edu||'',keys(x).map(committee).join(' / '),x.url])],title+'.csv');
+  $('personBody').hidden=false;reset();
+ }
+ $('pStats').onclick=e=>{const btn=e.target.closest('[data-role]');if(btn){selected=btn.dataset.role;filter()}};
+ for(const id of ['personQ','pParty','pGroup','pArea'])$(id).oninput=filter;
+ $('pReset').onclick=reset;
+ return {show,attach};
+})();

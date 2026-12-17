@@ -30,6 +30,12 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - name: Verify parser
         run: python -m unittest discover -s src
+      - name: Refresh member rosters and verify EU profiles
+        id: people
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '43 1 * * *'
+        continue-on-error: true
+        timeout-minutes: 9
+        run: python src/people.py
       - name: Refresh US and EU legislation
         id: laws
         if: github.event_name != 'push' || hashFiles('site/laws.js') == '' || contains(github.event.head_commit.message, '[refresh-laws]')
@@ -60,7 +66,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add cases.json us.json flows.json site/index.html
+          git add site/people.js cases.json us.json flows.json site/index.html
           if test -s site/laws.js; then git add site/laws.js; fi
           if ! git diff --cached --quiet; then
             git commit -m "Update trade defence data"
@@ -71,7 +77,7 @@ jobs:
         with:
           path: site
       - name: Flag failed refreshes
-        if: steps.laws.outcome == 'failure' || steps.eu.outcome == 'failure' || steps.us.outcome == 'failure' || steps.flows.outcome == 'failure'
+        if: steps.people.outcome == 'failure' || steps.laws.outcome == 'failure' || steps.eu.outcome == 'failure' || steps.us.outcome == 'failure' || steps.flows.outcome == 'failure'
         run: exit 1
   deploy:
     if: always() && !cancelled() && needs.build.outputs.uploaded == 'success'

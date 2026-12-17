@@ -189,6 +189,7 @@ def parliament(old):
     for status in ongoing["children"]:
         code = status["value"]
         stage = EP_STAGES.get(code, status["label"].rsplit(" (",1)[0])
+        if stage=="Awaiting Council decision, 2nd reading":stage="待理事会二读"
         query = "procedureStage="+code
         total, items = ep_list(query)
         if total>500:
