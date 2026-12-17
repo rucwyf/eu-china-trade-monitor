@@ -2722,7 +2722,7 @@
    ],
    "milestones": {
     "provMeasures": "2026-07-28",
-    "defMeasures": "2026-01-27"
+    "defMeasures": "2027-01-15"
    },
    "detailDate": "2026-07-28"
   },
@@ -2791,7 +2791,7 @@
    ],
    "milestones": {
     "provMeasures": "2026-07-27",
-    "defMeasures": "2027-01-27"
+    "defMeasures": "2027-01-15"
    },
    "detailDate": "2026-07-28"
   },
@@ -13092,8 +13092,8 @@
    "detailDate": "2023-12-01"
   }
  ],
- "checked": "2026-12-16",
- "sourceTimestamp": 1797424730000,
+ "checked": "2026-12-17",
+ "sourceTimestamp": 1797460858000,
  "warnings": [],
- "checkedAt": "2026-12-16 20:53"
+ "checkedAt": "2026-12-17 11:16"
 }
