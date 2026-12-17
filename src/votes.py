@@ -176,7 +176,7 @@ def american(snapshot,old,fetch,today):
     old=old if old.get("congress")==congress else {}
     members=old.get("members",[])
     codes={tuple(m):i for i,m in enumerate(members)}
-    active={r[0] for r in snapshot["rows"]}
+    active={r[0] for r in snapshot["rows"]+snapshot.get("archive",[])}
     links=defaultdict(set)
     linked=defaultdict(set)
     base,voice={},{}
@@ -289,6 +289,15 @@ def european(raw,rows):
 
 
 
+# Stable European Parliament member IDs for the president and committee chairs.
+EP_MEMBERS = dict(zip(
+    "118859 124806 256926 197500 204332 1909 125106 197412 197697 257133 256805 257727 197517 257047 86793 125065 197658 197552 257034 256964 124866 197606 197426 197702 197545".split(),
+    ("robertametsola davidmcallister marieagnesstrackzimmermann mounirsatouri barryandrews "
+     "berndlange johanvanovertveldt niclasherbst aurorelalucq pasqualetridico liandersson "
+     "pierfrancescomaran adamjarubas borysbudka annacavazzini elissavetvozembergvrionidi "
+     "dragosbenea veronikavrecionova carmencrespodiaz nelariehl ilhankyuchyuk javierzarzalejos "
+     "svensimon linagalvez bogdanrzonca").split(), strict=True))
+
 def european_groups(items,old,fetch):
     """Reuse a group breakdown only if the roll id and aggregate counts still agree."""
     cache = {v["id"]:v for seq in old.get("items",{}).values() for v in seq if v.get("by")}
@@ -296,23 +305,27 @@ def european_groups(items,old,fetch):
     for seq in items.values():
         for v in seq:
             prev=cache.get(v["id"])
-            if prev and prev["count"]==v["count"]:
-                v["by"]=prev["by"]
+            if prev and prev["count"]==v["count"] and "who" in prev:
+                v.update(by=prev["by"],who=prev["who"])
             else:
                 missing[v["id"]]=v
     if not missing:
         return
     raw=fetch(EP_URL.replace("votes.csv.gz","member_votes.csv.gz"),2)
+    individuals=defaultdict(dict)
     buckets=defaultdict(lambda:defaultdict(lambda:[0,0,0,0]))
     choices={"FOR":0,"AGAINST":1,"ABSTENTION":2,"DID_NOT_VOTE":3}
     with gzip.open(io.BytesIO(raw),"rt",encoding="utf-8-sig") as f:
         rows=csv.reader(f)
         header=next(rows)
+        im=header.index("member_id") if "member_id" in header else None
         ix,ig,ip=[header.index(k) for k in ("vote_id","group_short_label","position")]
         for row in rows:
             if row[ix] in missing:
+                if im is not None and row[im] in EP_MEMBERS:
+                    individuals[row[ix]][EP_MEMBERS[row[im]]]=choices[row[ip]]
                 buckets[row[ix]][row[ig] or "未列明"][choices[row[ip]]]+=1
     for id,by in buckets.items():
         if list(map(sum,zip(*by.values())))==missing[id]["count"]:
-            missing[id]["by"]=dict(by)
+            missing[id].update(by=dict(by),who=individuals[id])
     print("EP group totals",sum("by" in r for r in missing.values()),"of",len(missing),flush=True)

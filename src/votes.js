@@ -93,10 +93,11 @@ function voteSection(r){
   (europe?'<p class="sub">'+epCredit()+'</p>':'')+'</div>';
 }
 function bindVotes(r){
+ const isEP=europe;
  const root=$('detail'),list=rolls(r),down=root.querySelector('.exportVotes');
- if(down)down.onclick=()=>saveCsv([['编号','日期','阶段','关联规则','议题','结果','合计或党派','赞成','反对',europe?'弃权':'出席未表态','未投票','来源'],...list.flatMap(v=>
+ if(down)down.onclick=()=>saveCsv([['编号','日期','阶段','关联规则','议题','结果','合计或党派','赞成','反对',isEP?'弃权':'出席未表态','未投票','来源'],...list.flatMap(v=>
   [['合计',v.count||Array(4).fill(null)],...Object.entries(v.by||{})].map(([p,a])=>[r[0],v.date,voteTitle(v),v.rule,v.q,outcome(v),caucus(p),...a,voteURL(v)])),
-  ...(europe?[['来源 HowTheyVote.eu · ODbL 1.0','https://howtheyvote.eu/data']]:[])],r[0].replaceAll('/','-')+'_表决.csv');
+  ...(isEP?[['来源 HowTheyVote.eu · ODbL 1.0','https://howtheyvote.eu/data']]:[])],r[0].replaceAll('/','-')+'_表决.csv');
  for(const box of root.querySelectorAll('.vNames')){
   const v=list[+box.dataset.vote],search=box.querySelector('input'),choice=box.querySelector('select');
   const rows=v.ballots.flatMap((ids,index)=>ids.map(id=>[...(Array.isArray(id)?id:datasets().usVotes.members[id]),index]));

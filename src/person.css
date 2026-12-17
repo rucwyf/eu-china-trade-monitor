@@ -34,3 +34,43 @@
  #pTable td:nth-child(4){grid-column:1/-1}
  #pTable .uClamp{-webkit-line-clamp:3}
 }
+
+.profileNav,.recTabs,.recSearch,.recPager,.netTools{display:flex;align-items:center;gap:8px;margin:12px 0}
+.profileNav button,.recTabs button{flex:1;font-size:14px;padding:9px 5px}
+.profileNav button{color:#15556c;background:#f0f6f9;border:0}
+.personInfo :is(.career,.network,.records){scroll-margin-top:80px}
+.netTools{justify-content:space-between;color:#52697e;font-size:13px}
+.netPlot{isolation:isolate;display:grid;position:relative;grid-template-columns:34% 32% 34%;grid-template-rows:repeat(3,96px);align-items:center;background:radial-gradient(#d5e3e8 0.8px,transparent 0.9px) 0 0/11px 11px,#f5f9fa;padding:0 6px;border-radius:12px;margin:8px 0}
+.netPlot svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;fill:none;stroke:#78aea8;stroke-width:2}
+.netPlot :is(.leaf,.hub){display:grid;align-content:center;text-align:center;gap:2px;font-size:14px;border-radius:10px;min-width:0;line-height:1.4;padding:6px;height:auto;white-space:normal}
+.netPlot .leaf{color:#153951;border:1px solid #cbdee4;box-shadow:0 2px 4px #2149630b;background:white}
+.netPlot .leaf:is(:hover,:focus-visible){border-color:#018775;box-shadow:0 0 0 2px #b4e7df}
+.netPlot :is(b,em,span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.netPlot .hub{grid-area:2/2;background:#006b61;color:white;margin:0 12%;padding:10px 4px;box-shadow:0 0 0 4px #b7dfd9}
+.netPlot .hub b{white-space:normal}
+.netPlot span,.netPlot em{font-size:12px;font-weight:400}
+.netPlot .leaf span{color:#536e83}
+.netPlot em{font-style:normal;color:#00695d;background:#edf7f5;border-radius:5px;padding:2px}
+.recTabs button[aria-pressed=true]{background:#006c60;color:white;border-color:#006c60}
+.recSearch input{flex:1;width:0;min-width:0}
+.recSearch select{max-width:45%}
+.recSearch select[hidden]{display:none}
+.recPager{justify-content:center}
+.recRows article{padding:12px 0;border-top:1px solid #dce7eb;font-size:13px;line-height:1.6}
+.recRows .recOpen{color:#143c55;background:transparent;border:0;text-align:left;padding:5px 0;font-size:14px;line-height:1.6;font-weight:400;white-space:normal;height:auto;width:100%}
+.recRows .recOpen:hover{text-decoration:underline}
+.recRows .recOpen b{color:#006d63}
+.recRows .question{display:block;margin-top:4px}
+.position{display:inline-block;background:#eef1f4;color:#4b6174;padding:2px 7px;font-weight:600;border-radius:5px}
+.pos0{background:#e3f5f0;color:#006a54}.pos1{background:#fff1ea;color:#a04519}
+@media(max-width:500px){
+ .netPlot{grid-template-columns:35% 30% 35%;padding:0 3px}
+ .netPlot :is(.leaf,.hub){font-size:12px;padding:5px 2px}
+ .netPlot .hub{margin:0 9%}
+ .netPlot span,.netPlot em{font-size:11px}
+ .netPlot .leaf b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .netPlot .hub span{white-space:normal}
+ .recSearch{flex-wrap:wrap}
+ .recSearch select{padding:6px}
+ .profileNav button,.recTabs button{font-size:13px}
+}

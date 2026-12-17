@@ -44,6 +44,39 @@ def table(data,k,header):
     for el in data[k].xpath('//table'):
         rows=el.xpath('./tbody/tr|./tr')
         if rows and header in txt(rows[0]) and len(rows)>5:yield rows[1:]
+DEGREES=dict(AA="文科副学士",AAS="应用科学副学士",AS="理科副学士",BA="文学学士",AB="文学学士",
+    BS="理学学士",BBA="工商管理学士",BSBA="工商管理理学学士",BSN="护理学学士",JD="法律职业博士",
+    LLB="法学学士",LLM="法学硕士",MA="文学硕士",MS="理学硕士",MSc="理学硕士",MBA="工商管理硕士",
+    MPA="公共管理硕士",MPP="公共政策硕士",MPH="公共卫生硕士",MEd="教育学硕士",MFA="艺术硕士",
+    MDiv="神学硕士",MMAS="军事艺术与科学硕士",MPhil="哲学硕士",MUP="城市规划硕士",MIA="国际事务硕士",
+    MSN="护理学硕士",MAcc="会计学硕士",MHRM="人力资源管理硕士",MSt="研究硕士",ThM="神学硕士",
+    MD="医学博士",PhD="哲学博士",DPhil="哲学博士",EdD="教育学博士",DDS="牙科博士",DMD="牙科医学博士",
+    PharmD="药学博士",DSW="社会工作博士",DNP="护理实践博士",OD="视光学博士",DMin="教牧学博士")
+
+def localize(rows):
+    labels={}
+    for line in Path(__file__).with_name('us-names.tsv').read_text('utf8').splitlines():
+        if not line or line.startswith('#'):continue
+        key,name,zh,bio=line.split('\t')
+        if key in labels or not zh or not bio:raise ValueError(key)
+        labels[key]=(name,zh,bio)
+    for r in rows:
+        if r['role']=='州长':
+            try:
+                day=datetime.strptime(r['history'][0].split(' 起任')[0],'%B %d, %Y')
+                r['history']=[f'{day.year}年{day.month}月{day.day}日起任州长']
+            except ValueError:pass
+        if r.get('edu'):
+            codes=[a for block in re.findall(r'\(([^)]+)\)',r['edu']) for a in block.split(', ')]
+            names=[DEGREES.get(a.replace('.',''),a) for a in codes]
+            if names:r['degrees']='、'.join(dict.fromkeys(names))
+            r['edu']=re.sub(r'\)(?=[A-Z])',') · ',r['edu'])
+        name,zh,bio=labels.get(r['id'],('','',''))
+        # Governor keys identify offices, not their holders.
+        if zh and (r['role']!='州长' or norm(name)==norm(r['name'])):
+            r.update(zh=zh,bio=bio)
+        else:print('Translation pending:',r['id'],r['name'])
+
 def us(data):
     house=ET.fromstring(data['house'])
     senators=ET.fromstring(data['sen'])
@@ -103,7 +136,7 @@ def us(data):
             groups=assignments.get(id,[])
             if ishouse and not groups:
                 groups=[['HS'+n.get('comcode','')[:2],n.get('leadership','')] for n in m.findall('committee-assignments/committee') if 'HS'+n.get('comcode','')[:2] in com] or groups
-            rows.append(dict(last=last,id=id,role=role,name=name,alias=alias,area=STATES[state],code=seat,party=party,history=history,prior=prior,edu=edu,groups=groups,url='https://bioguide.congress.gov/search/bio/'+id,wiki=url))
+            rows.append(dict(last=last,id=id,since=periods[-1][2] if periods else "",role=role,name=name,alias=alias,area=STATES[state],code=seat,party=party,history=history,prior=prior,edu=edu,groups=groups,url='https://bioguide.congress.gov/search/bio/'+id,wiki=url))
     links={txt(a).split(' Gov. ')[0]:a.get('href') for a in data['nga'].xpath('//a[contains(.," Gov. ")]')}
     assert len(links)>=50 and len(rows)+len(vacant)==541
     for r in gov:
@@ -111,6 +144,7 @@ def us(data):
         k=states[state]
         rows.append(dict(id='gov'+k,role='州长',name=txt(r[2]),area=STATES[k],code=k,party=txt(r[4])[0],history=[txt(r[7])+' 起任州长'],prior=split(r[6]),url=links[state],wiki=wiki(r[2])))
     assert len({r['id'] for r in rows})==len(rows)
+    localize(rows)
     return dict(rows=rows,committees=com,vacant=vacant,houseDate=house.get('publish-date'))
 
 def load(k):
@@ -165,6 +199,9 @@ if __name__=='__main__':
     with ThreadPoolExecutor(5) as pool:data=dict(zip(URLS,pool.map(load,URLS)))
     book=us(data)
     book['eu']=europe(data)
+    from votes import EP_MEMBERS
+    for r in book['eu']:
+        if r['id'] in EP_MEMBERS.values():r['mep']=True
     book['checked']=datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
     book['sources']=URLS
     book['review']='2026-12-17'

@@ -58,7 +58,7 @@ const lawView=(()=>{
    (r[8]?'<h3>'+(europe?'议会委员会':agency?'监管优先级':'政策领域')+'</h3><p>'+esc(r[8])+'</p>':'')+
    '<h3>'+esc(r[3])+'</h3><p>'+(r[5]?'提出 '+esc(r[5])+'　·　':'')+(agency?'议程生成 ':europe?'最新记录 ':'最新行动 ')+esc(latestDate(r))+'</p>'+
    (note(r)?'<p>'+(agency?'议程时间表（含计划）　':'')+esc(note(r))+'</p>':'')+
-   planCard(r)+'<p>'+link(official(r),'查看官方记录与完整进展')+'</p>'+voteSection(r)+'</div>');
+   (["已成法","未通过或终止"].includes(r[3])?"":planCard(r))+'<p>'+link(official(r),'查看官方记录与完整进展')+'</p>'+voteSection(r)+'</div>');
   bindVotes(r);directory.attach(r,europe);
  }
  function exportLaw(){
@@ -131,5 +131,9 @@ const lawView=(()=>{
  $('lawStats').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){mode=+b.dataset.mode;filterLaw()}};
  $('lawReset').onclick=setup;
  for(const key of ['lawQ','lawField','lawKind','lawStage','lawParty','lawVote'])$(key).oninput=filterLaw;
- return {show};
+ function openRecord(row,isEU){
+  const previous=europe;
+  try{europe=isEU;detailLaw(row)}finally{europe=previous}
+ }
+ return {show,openRecord,official,voteURL,voteTitle,outcome,rolls,epCredit};
 })();

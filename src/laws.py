@@ -50,22 +50,32 @@ def val(x, key):
     return clean(x.findtext(key))
 
 
-def bill_record(xml,index=None):
+def bill_record(xml,index=None,archive=None):
     b = ET.fromstring(xml).find("bill")
     k = val(b, "type").lower()
     number = val(b, "number")
     latest = val(b, "latestAction/text")
+    people = []
+    for s in b.findall("sponsors/item"):
+        name = clean(" ".join(val(s,part) for part in ("firstName","middleName","lastName")))
+        people.append([name or val(s,"fullName"),val(s,"party"),val(s,"state")]+([val(s,"bioguideId")] if val(s,"bioguideId") else []))
+    def close():
+        if archive is not None:
+            status="已成法" if b.find("laws/item") is not None or re.search(r"^(Became |Signed by President)",latest,re.I) else "未通过或终止"
+            archive.append([KINDS[k]+" "+number,val(b,"title"),k,status,val(b,"latestAction/actionDate"),
+                            val(b,"introducedDate"),people,latest,val(b,"policyArea/name")])
+            if index is not None:votes.collect(b,KINDS[k]+" "+number,index)
     if b.find("laws/item") is not None or re.search(r"^(Became (Public|Private) Law|Signed by President|Pocket Vetoed)", latest, re.I):
-        return
+        return close()
     if re.search(r"^(Failed of passage|Failed to pass (House|Senate)|On passage Failed|Veto sustained|On (the )?motion to override .*Failed)", latest, re.I):
-        return
+        return close()
     codes = {val(i,"actionCode") for i in b.findall("actions/item")}
     acts = "\n".join(val(i,"text") for i in b.findall("actions/item"))
     versions = {val(i,"type").lower() for i in b.findall("textVersions/item")}
     house = "engrossed in house" in versions or re.search(r"^(Passed (?:the )?House|On passage Passed|Passed/agreed to in House|On agreeing to the resolution Agreed to)", acts, re.M|re.I)
     senate = "engrossed in senate" in versions or re.search(r"^(Passed (?:the )?Senate|Passed/agreed to in Senate|Resolution agreed to in Senate)", acts, re.M|re.I)
     if "E30000" in codes or re.search(r"^(Became (?:Public|Private) Law|Signed by President|Pocket Vetoed|Veto sustained)", acts, re.M|re.I):
-        return
+        return close()
     if re.search(r"^(On motion to suspend .*Failed|Motion to (?:discharge|proceed).*rejected|Rule H\. Res\. .*failed passage)", latest, re.I):
         stage = "程序受阻"
     elif re.search("^Vetoed by President", acts, re.M|re.I):
@@ -82,10 +92,6 @@ def bill_record(xml,index=None):
         stage = "委员会审议"
     else:
         stage = "已提出"
-    people = []
-    for s in b.findall("sponsors/item"):
-        name = clean(" ".join(val(s,part) for part in ("firstName","middleName","lastName")))
-        people.append([name or val(s,"fullName"),val(s,"party"),val(s,"state")])
     if index is not None:
         votes.collect(b,KINDS[k]+" "+number,index)
     return [KINDS[k]+" "+number, val(b,"title"), k, stage, val(b,"latestAction/actionDate"),
@@ -93,18 +99,18 @@ def bill_record(xml,index=None):
 
 
 def bills(old):
-    index = {}
+    index,archive_rows = {},[]
     def read_kind(k):
         z = fetch(f"{GPO}{CONGRESS}/{k}/BILLSTATUS-{CONGRESS}-{k}.zip")
         with ZipFile(BytesIO(z)) as archive:
-            rows = [r for f in archive.namelist() if f.endswith(".xml") and (r:=bill_record(archive.read(f),index))]
+            rows = [r for f in archive.namelist() if f.endswith(".xml") and (r:=bill_record(archive.read(f),index,archive_rows))]
         print(k, len(rows), flush=True)
         if not rows and TODAY.month != 1:
             raise ValueError(k+" no bills")
         return rows
     with ThreadPoolExecutor(2) as pool:
         rows = sum(pool.map(read_kind, KINDS), [])
-    return {"congress":CONGRESS, "rows":rows, "_index":index}
+    return {"congress":CONGRESS, "rows":rows, "archive":sorted(archive_rows,key=lambda r:r[0]), "_index":index}
 
 
 def agenda(old):
