@@ -168,7 +168,7 @@ const usa=(()=>{
  function render(id){
   const laws=id==='laws-us'||id==='laws-eu';
   $('lawArea').hidden=!laws;
-  const profiles=id==='people-us'||id==='people-eu';
+  const profiles=id==='people-us'||id==='people-eu'||id==='holdings';
   $('personArea').hidden=!profiles;
   if(laws||profiles){
    for(const key of ['views','euFoot','alert','usnav','usFoot','flowFoot','usWarning'])$(key).hidden=true;

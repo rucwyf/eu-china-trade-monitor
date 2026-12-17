@@ -1,5 +1,24 @@
 <section id="personArea" hidden>
  <div id="people-us" hidden></div><div id="people-eu" hidden></div>
+ <div id="holdings" hidden>
+  <div class="panel stockOverview">
+   <div class="stockHeading"><div><strong>年度股票披露</strong><small id="stockScope"></small></div><select aria-label="报告年度" id="stockYear"></select></div>
+   <div id="stockMetrics"></div>
+   <div class="stockNote" id="stockNotice"></div>
+  </div>
+  <div class="panel">
+   <div id="stockFilters">
+    <div class="stockTabs"><button data-view="stock" aria-pressed="true">按股票查</button><button data-view="member" aria-pressed="false">按议员查</button></div>
+    <input type="search" id="stockQ" placeholder="股票代码或公司名，如 NVDA、英伟达" aria-label="搜索股票或议员">
+    <select id="stockHouse" aria-label="筛选院别"><option value="">两院</option><option>众议院</option><option>参议院</option></select>
+    <select id="stockParty" aria-label="筛选党派"><option value="">全部党派</option><option value="D">民主党</option><option value="R">共和党</option><option value="I">独立人士</option></select>
+    <select id="stockOwner" aria-label="筛选持有人"><option value="">全部持有人</option></select>
+    <button id="stockReset">重置</button>
+   </div>
+   <div id="stockSummary"></div><div id="stockTable"></div>
+  </div>
+  <footer id="stockSources"></footer>
+ </div>
  <div id="personBody" hidden>
   <div id="pStats" class="panel"></div>
   <div class="panel">
