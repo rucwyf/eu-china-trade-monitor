@@ -89,6 +89,7 @@ def main(seed):
     target=ROOT/'site/techdata.js'
     db=json.loads(target.read_text('utf8').split('=',1)[1].strip().rstrip(';')) if target.exists() else {}
     db['samples']=json.loads((ROOT/'src/techvotes.json').read_text('utf8'))
+    db['bills119']=json.loads((ROOT/'src/techbills.json').read_text('utf8'))
     db['failed']=[]
     now=datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
     for k,fn,url in [('csl',screened,BIS),('fr',rules,FR),('events',None,None)]:

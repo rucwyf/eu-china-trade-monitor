@@ -1,9 +1,16 @@
 // Exact symbol filter; independent of member search. Never substitute a nearby date.
 let privateClose=window.LOCALCHOICE||{};
-const priceOf=(ticker,day)=>privateClose[ticker]?.[day]||window.CLOSES?.[ticker]?.[day];
+const useChoice=()=>$('quoteSource').value==='choice';
+const priceOf=(ticker,day)=>(useChoice()?privateClose:window.CLOSES)?.[ticker]?.[day];
+function enableChoice(){
+ const source=$('quoteSource');
+ source.options[1].disabled=false;source.options[1].textContent='Choice · 不复权';source.value='choice';
+}
 function setupSeries(recent){
  $('tradePlot').hidden=!recent;
  if(!recent)return;
+ if(Object.keys(privateClose).length)enableChoice();
+ $('quoteSource').onchange=paintActivity;
  const select=$('tradeSymbol');
  select.replaceChildren();option('tradeSymbol','','全部股票 · 选择代码叠加收盘价');
  for(const t of [...new Set(ledger.events.map(r=>r.ticker))].sort())option('tradeSymbol',t,t+' '+(cnStock[t]||''));
@@ -12,7 +19,7 @@ function setupSeries(recent){
   try{
    const obj=JSON.parse(await e.target.files[0].text());
    if(!Object.values(obj).every(days=>Object.values(days).every(p=>Number.isFinite(p)&&p>0)))throw Error();
-   privateClose=obj;paintActivity();
+   privateClose=obj;enableChoice();paintActivity();
   }catch{$('seriesNote').textContent='收盘价文件格式错误，请使用本地 Choice 导出文件。'}
  };
  if(!window.CLOSES&&!document.getElementById('publicClose')){
@@ -26,7 +33,7 @@ function seriesPlot(rows){
   d[isBuy(r)?'b':isSell(r)?'s':'x']++;d.list.push(r);
  }
  const dates=Object.keys(by).sort(),n=dates.length,t=$('tradeSymbol').value,prices=dates.map(day=>priceOf(t,day)).filter(Boolean);
- $('seriesNote').textContent=($('tradeClock').value==='filed'?'先按披露日筛选，再按实际交易日绘制。':'按实际交易日绘制。')+'仅展示有披露交易的日期，等距排列。'+(t?'标的收盘价覆盖 '+prices.length+' / '+n+' 天，美元计，非期权价格。缺值不补。':'选择单只股票可叠加标的收盘价。')+' 优先使用本地 Choice，其余取 Yahoo Finance。';
+ $('seriesNote').textContent=($('tradeClock').value==='filed'?'先按披露日筛选，再按实际交易日绘制。':'按实际交易日绘制。')+'仅展示有披露交易的日期，等距排列。'+(t?'标的收盘价覆盖 '+prices.length+' / '+n+' 天，美元计，非期权价格。缺值不补。':'选择单只股票可叠加标的收盘价。')+' Choice 使用不复权收盘价，Yahoo 历史收盘价可能经过拆股等调整。每次仅使用选定来源。';
  readout.textContent='';
  if(!n){box.textContent='暂无匹配交易';return}
  const w=Math.max(720,n*17+100),dx=(w-112)/n,X=i=>56+dx*(i+.5),bw=Math.min(22,dx*.64),top=Math.max(1,...Object.values(by).flatMap(d=>[d.b,d.s])),h=88/top;
@@ -46,7 +53,7 @@ function seriesPlot(rows){
  box.innerHTML=svg+'</svg>';box.scrollLeft=box.scrollWidth;
  function show(day){
   const d=by[day],p=priceOf(t,day);
-  readout.textContent=day+'　买入 '+d.b+'　卖出 '+d.s+'　交换 '+d.x+(t?'　收盘 '+(p?'$'+p.toFixed(2)+(privateClose[t]?.[day]?' · Choice':' · Yahoo'):'暂无'):'')+'　点击日期查看明细';
+  readout.textContent=day+'　买入 '+d.b+'　卖出 '+d.s+'　交换 '+d.x+(t?'　收盘 '+(p?'$'+p.toFixed(2)+(useChoice()?' · Choice':' · Yahoo'):'暂无'):'')+'　点击日期查看明细';
  }
  show(dates.at(-1));
  box.onpointerover=box.onfocusin=e=>{if(e.target.dataset.day)show(e.target.dataset.day)};

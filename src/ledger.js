@@ -175,7 +175,7 @@ function paintActivity(){
  $('activityMetrics').innerHTML=summary.map(([label,n])=>'<span>'+label+'<b>'+fmt(n)+'</b></span>').join('');
  $('tradeCaption').textContent=recent?'按'+(clock==='filed'?'披露日':'交易日')+'倒序 · 另有 '+count(r=>r.action==='exchange')+' 笔交换。点击记录查看该标的年末基准和交易链。':'当前筛选 '+fmt(rows.length)+' 条，按议员、持有人与标的分别计算。点开可查看依据和金额试算。';
  if(recent)table('activityTable',['披露 / 交易日','议员','标的 / 合约','方向','持有人','交易金额（美元）','标的收盘价'],rows,r=>[
-  '<b>'+esc(r.filed)+'</b><small>交易 '+esc(r.day)+'</small>',tradeMember(r),instrument(r),tradeTag(r)+(r.qty?'<small>'+esc(r.qty)+' 份合约</small>':''),esc(stockOwner[r.owner]),esc(r.amount),priceOf(r.ticker,r.day)?'$'+priceOf(r.ticker,r.day).toFixed(2)+'<small>'+(privateClose[r.ticker]?.[r.day]?'Choice':'Yahoo')+'</small>':'—'
+  '<b>'+esc(r.filed)+'</b><small>交易 '+esc(r.day)+'</small>',tradeMember(r),instrument(r),tradeTag(r)+(r.qty?'<small>'+esc(r.qty)+' 份合约</small>':''),esc(stockOwner[r.owner]),esc(r.amount),priceOf(r.ticker,r.day)?'$'+priceOf(r.ticker,r.day).toFixed(2)+'<small>'+(useChoice()?'Choice':'Yahoo')+'</small>':'—'
  ],r=>revealPosition(r.position));
  else table('activityTable',['标的 / 合约','议员','持有人','年末基准（美元）','最近交易','推算状态'],rows,p=>[
   instrument(p),tradeMember(p),esc(stockOwner[p.owner]),summaryAmount(p),p.events.length?esc(tradeLabel(p.events[0]))+'<small>'+esc(p.day)+' · '+p.events.length+' 笔</small>':'—',stateTag(p)+(p.gap?'<small>有未核对报告</small>':'')
