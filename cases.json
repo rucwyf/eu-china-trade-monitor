@@ -2,6 +2,294 @@
  "baseline": "2026-12-10",
  "cases": [
   {
+   "no": "AD768",
+   "kind": "反倾销",
+   "cn": "可持续航空燃料",
+   "industry": "化学原料和制品工业",
+   "proc": "原始调查",
+   "status": "在查",
+   "scope": "原产中国",
+   "en": "Sustainable aviation fuel (SAF)",
+   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2927",
+   "events": [
+    {
+     "date": "2026-12-17",
+     "doc": "2026/2793",
+     "stage": "进口登记",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602793",
+     "note": "COMMISSION IMPLEMENTING REGULATION (EU) 2026/2793 of 16 December 2026 making imports of sustainable aviation fuel originating in the People’s Republic of China and Singapore subject to registration with a view to allowing the levy of anti-dumping duties on the imports subject to registration"
+    },
+    {
+     "date": "2026-11-27",
+     "stage": "立案调查",
+     "doc": "C/2026/6262",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202606262",
+     "note": ""
+    }
+   ],
+   "codes": [
+    "2710127030",
+    "2710191110",
+    "2710191130",
+    "2710191510",
+    "2710191530",
+    "2710192110",
+    "2710192130",
+    "2710192510",
+    "2710192530",
+    "2710192910",
+    "2710192930",
+    "2710193110",
+    "2710193510",
+    "2710194215",
+    "2710194229",
+    "2710194415",
+    "2710194429",
+    "2710194433",
+    "2710194615",
+    "2710194629",
+    "2710194633",
+    "2710194715",
+    "2710194729",
+    "2710194733",
+    "3824999209"
+   ],
+   "milestones": {
+    "provMeasures": "2027-07-27",
+    "defMeasures": "2028-01-26"
+   },
+   "detailDate": "2026-12-17"
+  },
+  {
+   "no": "AD746",
+   "kind": "反倾销",
+   "cn": "硅锰钢焊丝",
+   "industry": "钢铁工业",
+   "proc": "原始调查",
+   "status": "已结案",
+   "scope": "原产中国",
+   "en": "Welding wire",
+   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2832",
+   "events": [
+    {
+     "date": "2026-12-17",
+     "doc": "2026/2750",
+     "stage": "终裁征税",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602750",
+     "note": "COMMISSION IMPLEMENTING REGULATION (EU) 2026/2750 of 16 December 2026\nimposing a definitive anti-dumping duty and definitively collecting the provisional duty imposed on imports of certain wires of silico-manganese steel originating in the People’s Republic of China",
+     "rate": {
+      "unit": "%",
+      "rows": [
+       [
+        "Changzhou City Yunhe Welding Material Co., Ltd.",
+        75.2,
+        "88FZ"
+       ],
+       [
+        "Juli group: — Juli New Material Technology (Rizhao) Co., Ltd — Shandong Juli Welding Co., Ltd",
+        102.4,
+        "88GA"
+       ],
+       [
+        "Other cooperating companies listed in Annex",
+        93.1,
+        "See Annex"
+       ],
+       [
+        "All other imports originating in country concerned",
+        102.4,
+        "8999"
+       ]
+      ],
+      "section": "art_1"
+     },
+     "reviewed": true
+    },
+    {
+     "date": "2026-08-10",
+     "stage": "初裁征税",
+     "doc": "2026/1929",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601929",
+     "note": "",
+     "rate": {
+      "unit": "%",
+      "rows": [
+       [
+        "Changzhou City Yunhe Welding Material Co., Ltd.",
+        75.3,
+        "88FZ"
+       ],
+       [
+        "Juli group: — Juli New Material Technology (Rizhao) Co., Ltd — Shandong Juli Welding Co., Ltd",
+        102.4,
+        "88GA"
+       ],
+       [
+        "Other cooperating companies listed in Annex",
+        93.1,
+        "see Annex"
+       ],
+       [
+        "All other imports originating in country concerned",
+        102.4,
+        "8999"
+       ]
+      ],
+      "section": "art_1"
+     },
+     "reviewed": true
+    },
+    {
+     "date": "2026-02-10",
+     "stage": "进口登记",
+     "doc": "2026/297",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202600297",
+     "note": "登记进口"
+    },
+    {
+     "date": "2025-12-11",
+     "stage": "立案调查",
+     "doc": "C/2025/6555",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202506555",
+     "note": ""
+    }
+   ],
+   "codes": [
+    "7229200010"
+   ],
+   "milestones": {
+    "provMeasures": "2026-08-10",
+    "defMeasures": "2027-02-06",
+    "measExpiryDate": "2031-12-18"
+   },
+   "detailDate": "2026-12-17"
+  },
+  {
+   "no": "R843",
+   "kind": "反倾销",
+   "cn": "不锈钢热轧板",
+   "industry": "钢铁工业",
+   "proc": "日落复审",
+   "status": "已结案",
+   "scope": "原产中国",
+   "en": "Stainless steel hot-rolled flat products",
+   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2817",
+   "events": [
+    {
+     "date": "2026-12-17",
+     "doc": "2026/2756",
+     "stage": "复审裁定",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602756",
+     "note": "COMMISSION IMPLEMENTING REGULATION (EU) 2026/2756 of 16 December 2026\nimposing a definitive anti-dumping duty on imports of certain hot rolled stainless steel sheets and coils originating in Indonesia, the People’s Republic of China and Taiwan as extended to imports of certain hot rolled stainless steel sheets and coils consigned from Türkiye, whether declared as originating in this country or not, following an expiry review pursuant to Article 11(2) of Regulation\n(EU) 2016/1036 of the European Parliament and of the Council",
+     "rate": {
+      "unit": "%",
+      "rows": [
+       [
+        "Shanxi Taigang Stainless Steel Co., Ltd",
+        19.0,
+        "C163"
+       ],
+       [
+        "Taiyuan Taigang Daming Metal Products",
+        19.0,
+        "C542"
+       ],
+       [
+        "Tisco Guangdong Stainless Steel Service Center Co., Ltd",
+        19.0,
+        "C543"
+       ],
+       [
+        "Tianjin TISCO & TPCO Stainless Steel Co. Ltd",
+        19.0,
+        "C025"
+       ],
+       [
+        "Fujian Fuxin Special Steel Co., Ltd",
+        14.6,
+        "C544"
+       ],
+       [
+        "Zhenshi Group Eastern Special Steel Co., Ltd",
+        9.2,
+        "C558"
+       ],
+       [
+        "Xiangshui Defeng Metals Co., Ltd",
+        17.5,
+        "C545"
+       ],
+       [
+        "Fujian Dingxin Technology Co., Ltd",
+        17.5,
+        "C546"
+       ],
+       [
+        "All other imports originating in the People’s Republic of China",
+        19.0,
+        "C999"
+       ]
+      ],
+      "section": "art_1"
+     },
+     "reviewed": true
+    },
+    {
+     "date": "2025-10-03",
+     "stage": "复审或重启立案",
+     "doc": "C/2025/5293",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202505293",
+     "note": ""
+    }
+   ],
+   "codes": [
+    "72191100",
+    "7219110010",
+    "7219110090",
+    "72191210",
+    "7219121010",
+    "7219121090",
+    "72191290",
+    "7219129010",
+    "7219129090",
+    "72191310",
+    "7219131010",
+    "7219131090",
+    "72191390",
+    "7219139010",
+    "7219139090",
+    "72191410",
+    "7219141010",
+    "7219141090",
+    "72191490",
+    "7219149010",
+    "7219149090",
+    "72192210",
+    "7219221010",
+    "7219221090",
+    "72192290",
+    "7219229010",
+    "7219229090",
+    "72192300",
+    "7219230010",
+    "7219230090",
+    "72192400",
+    "7219240010",
+    "7219240090",
+    "72201100",
+    "7220110010",
+    "7220110090",
+    "72201200",
+    "7220120010",
+    "7220120090"
+   ],
+   "milestones": {
+    "defMeasures": "2027-01-02",
+    "measExpiryDate": "2031-12-18"
+   },
+   "detailDate": "2026-12-17"
+  },
+  {
    "no": "R841",
    "kind": "反倾销",
    "cn": "部分聚乙烯醇",
@@ -90,8 +378,8 @@
     "3907292010"
    ],
    "milestones": {
-    "provMeasures": "2027-08-24",
-    "defMeasures": "2028-02-23"
+    "provMeasures": "2027-08-16",
+    "defMeasures": "2028-02-12"
    },
    "detailDate": "2026-12-16",
    "status": "在查"
@@ -669,58 +957,6 @@
    "codes": [],
    "milestones": {},
    "detailDate": "2026-12-01"
-  },
-  {
-   "no": "AD768",
-   "kind": "反倾销",
-   "cn": "可持续航空燃料",
-   "industry": "化学原料和制品工业",
-   "proc": "原始调查",
-   "status": "在查",
-   "scope": "原产中国",
-   "en": "Sustainable aviation fuel (SAF)",
-   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2927",
-   "events": [
-    {
-     "date": "2026-11-27",
-     "stage": "立案调查",
-     "doc": "C/2026/6262",
-     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202606262",
-     "note": ""
-    }
-   ],
-   "codes": [
-    "2710127030",
-    "2710191110",
-    "2710191130",
-    "2710191510",
-    "2710191530",
-    "2710192110",
-    "2710192130",
-    "2710192510",
-    "2710192530",
-    "2710192910",
-    "2710192930",
-    "2710193110",
-    "2710193510",
-    "2710194215",
-    "2710194229",
-    "2710194415",
-    "2710194429",
-    "2710194433",
-    "2710194615",
-    "2710194629",
-    "2710194633",
-    "2710194715",
-    "2710194729",
-    "2710194733",
-    "3824999209"
-   ],
-   "milestones": {
-    "provMeasures": "2027-07-27",
-    "defMeasures": "2028-01-26"
-   },
-   "detailDate": "2026-11-27"
   },
   {
    "no": "AD767",
@@ -2356,75 +2592,6 @@
    "detailDate": "2026-08-10"
   },
   {
-   "no": "AD746",
-   "kind": "反倾销",
-   "cn": "硅锰钢焊丝",
-   "industry": "钢铁工业",
-   "proc": "原始调查",
-   "status": "在查",
-   "scope": "原产中国",
-   "en": "Welding wire",
-   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2832",
-   "events": [
-    {
-     "date": "2026-08-10",
-     "stage": "初裁征税",
-     "doc": "2026/1929",
-     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601929",
-     "note": "",
-     "rate": {
-      "unit": "%",
-      "rows": [
-       [
-        "Changzhou City Yunhe Welding Material Co., Ltd.",
-        75.3,
-        "88FZ"
-       ],
-       [
-        "Juli group: — Juli New Material Technology (Rizhao) Co., Ltd — Shandong Juli Welding Co., Ltd",
-        102.4,
-        "88GA"
-       ],
-       [
-        "Other cooperating companies listed in Annex",
-        93.1,
-        "see Annex"
-       ],
-       [
-        "All other imports originating in country concerned",
-        102.4,
-        "8999"
-       ]
-      ],
-      "section": "art_1"
-     },
-     "reviewed": true
-    },
-    {
-     "date": "2026-02-10",
-     "stage": "进口登记",
-     "doc": "2026/297",
-     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202600297",
-     "note": "登记进口"
-    },
-    {
-     "date": "2025-12-11",
-     "stage": "立案调查",
-     "doc": "C/2025/6555",
-     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202506555",
-     "note": ""
-    }
-   ],
-   "codes": [
-    "7229200010"
-   ],
-   "milestones": {
-    "provMeasures": "2026-08-10",
-    "defMeasures": "2027-02-06"
-   },
-   "detailDate": "2026-08-10"
-  },
-  {
    "no": "R866",
    "kind": "反倾销",
    "cn": "开孔玻璃纤维网格织物",
@@ -3408,7 +3575,7 @@
    "milestones": {
     "defMeasures": "2027-04-17"
    },
-   "detailDate": "2026-05-13"
+   "detailDate": "2026-12-17"
   },
   {
    "no": "NEPT29-01",
@@ -5628,31 +5795,6 @@
     "measExpiryDate": "2030-10-09"
    },
    "detailDate": "2026-02-06"
-  },
-  {
-   "no": "R843",
-   "kind": "反倾销",
-   "cn": "不锈钢热轧板",
-   "industry": "钢铁工业",
-   "proc": "日落复审",
-   "status": "在查",
-   "scope": "原产中国",
-   "en": "Stainless steel hot-rolled flat products",
-   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2817",
-   "events": [
-    {
-     "date": "2025-10-03",
-     "stage": "复审或重启立案",
-     "doc": "C/2025/5293",
-     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202505293",
-     "note": ""
-    }
-   ],
-   "codes": [],
-   "milestones": {
-    "defMeasures": "2027-01-02"
-   },
-   "detailDate": "2025-10-03"
   },
   {
    "no": "AD714",
@@ -13092,8 +13234,8 @@
    "detailDate": "2023-12-01"
   }
  ],
- "checked": "2026-12-17",
- "sourceTimestamp": 1797460858000,
+ "checked": "2026-12-18",
+ "sourceTimestamp": 1797546896000,
  "warnings": [],
- "checkedAt": "2026-12-17 15:46"
+ "checkedAt": "2026-12-18 08:53"
 }
