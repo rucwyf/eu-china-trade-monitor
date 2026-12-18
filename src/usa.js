@@ -165,13 +165,17 @@ const usa=(()=>{
  const panels={us:products,changes,usorders:investigate,rates:plots,goods:goodsPanel};
  /*person.js*/
  /*laws.js*/
+ /*tech.js*/
  function render(id){
   const laws=id==='laws-us'||id==='laws-eu';
   $('lawArea').hidden=!laws;
   const profiles=id==='people-us'||id==='people-eu'||id==='holdings'||id==='trades'||id==='positions';
   $('personArea').hidden=!profiles;
-  if(laws||profiles){
+  const tech=['controls','hawk','pressure','gap'].includes(id);
+  $('techArea').hidden=!tech;
+  if(laws||profiles||tech){
    for(const key of ['views','euFoot','alert','usnav','usFoot','flowFoot','usWarning'])$(key).hidden=true;
+   if(tech){showTech(id);return}
    (profiles?directory:lawView).show(id);return;
   }
   const us=Object.hasOwn(panels,id);

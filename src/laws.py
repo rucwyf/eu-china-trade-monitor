@@ -61,27 +61,33 @@ def bill_record(xml,index=None,archive=None,cn=None):
     for s in b.findall("sponsors/item"):
         name = clean(" ".join(val(s,part) for part in ("firstName","middleName","lastName")))
         people.append([name or val(s,"fullName"),val(s,"party"),val(s,"state")]+([val(s,"bioguideId")] if val(s,"bioguideId") else []))
-    def close():
+    def close(status=None):
         if archive is not None:
-            status="已成法" if b.find("laws/item") is not None or re.search(r"^(Became |Signed by President)",latest,re.I) else "未通过或终止"
+            status=status or ("已成法" if b.find("laws/item") is not None or re.search(r"^(Became |Signed by President)",latest,re.I) else "未通过或终止")
             archive.append([KINDS[k]+" "+number,val(b,"title"),k,status,val(b,"latestAction/actionDate"),
                             val(b,"introducedDate"),people,latest,val(b,"policyArea/name")])
             if index is not None:votes.collect(b,KINDS[k]+" "+number,index)
-    if b.find("laws/item") is not None or re.search(r"^(Became (Public|Private) Law|Signed by President|Pocket Vetoed)", latest, re.I):
+    if b.find("laws/item") is not None or re.search(r"^(Became (Public|Private) Law|Signed by President)", latest, re.I):
         return close()
-    if re.search(r"^(Failed of passage|Failed to pass (House|Senate)|On passage Failed|Veto sustained|On (the )?motion to override .*Failed)", latest, re.I):
+    acts = "\n".join(val(i,"text") for i in b.findall("actions/item"))+"\n"+latest
+    if re.search(r"^(Became (?:Public|Private) Law|Signed by President)",acts,re.M|re.I):return close("已成法")
+    if re.search(r"^Pocket Veto",acts,re.M|re.I):return close("口袋否决")
+    if re.search(r"^Veto sustained",acts,re.M|re.I):return close("推翻否决未通过")
+    if re.search(r"^(Failed of passage|Failed to pass (House|Senate)|On passage Failed|Veto sustained|On (the )?motion to override .*Failed)", latest, re.I) and not re.search("veto|objections of the President",acts,re.I):
         return close()
     codes = {val(i,"actionCode") for i in b.findall("actions/item")}
-    acts = "\n".join(val(i,"text") for i in b.findall("actions/item"))
     versions = {val(i,"type").lower() for i in b.findall("textVersions/item")}
     house = "engrossed in house" in versions or re.search(r"^(Passed (?:the )?House|On passage Passed|Passed/agreed to in House|On agreeing to the resolution Agreed to)", acts, re.M|re.I)
     senate = "engrossed in senate" in versions or re.search(r"^(Passed (?:the )?Senate|Passed/agreed to in Senate|Resolution agreed to in Senate)", acts, re.M|re.I)
-    if "E30000" in codes or re.search(r"^(Became (?:Public|Private) Law|Signed by President|Pocket Vetoed|Veto sustained)", acts, re.M|re.I):
-        return close()
-    if re.search(r"^(On motion to suspend .*Failed|Motion to (?:discharge|proceed).*rejected|Rule H\. Res\. .*failed passage)", latest, re.I):
+    override={x.lower() for x in re.findall(r"^Passed (House|Senate) over veto",acts,re.M|re.I)}
+    if override:
+        stage="两院推翻否决" if len(override)>1 else ("众院推翻否决" if next(iter(override)).lower()=="house" else "参院推翻否决")
+    elif re.search(r"^Failed of passage in .* over veto|^On (the )?motion to override .*Failed",acts,re.M|re.I):
+        return close("推翻否决未通过")
+    elif "E30000" in codes or re.search(r"^Vetoed by (the )?President",acts,re.M|re.I):
+        stage="否决后审议"
+    elif re.search(r"^(On motion to suspend .*Failed|Motion to (?:discharge|proceed).*rejected|Rule H\. Res\. .*failed passage)", latest, re.I):
         stage = "程序受阻"
-    elif re.search("^Vetoed by President", acts, re.M|re.I):
-        stage = "否决后审议"
     elif "E20000" in codes or latest.startswith("Presented to President"):
         stage = "送交总统"
     elif (house and senate) or "enrolled bill" in versions:

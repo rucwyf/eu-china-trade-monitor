@@ -75,7 +75,7 @@ const directory=(()=>{
    (x.check?'<p>名册已变化，当前职务待复核。</p>':'')+
    (from?'<div class="nextCard"><b>与 '+esc(heading(from))+' 的联系</b><p>'+esc(connections(x,from).join(' / '))+'</p></div>':'')+
    '<div class="profileNav"><button data-jump=".network">关系图</button><button data-jump=".cnPanel">对华立场</button><button data-jump=".records">提案与表决</button><button data-jump=".career">履历</button></div>'+
-   (isCongress(x)?'<div class="portLinks"><button class="latestPortfolio">最新持仓推算</button><button class="recentPortfolio">近期买卖</button><button class="openPortfolio">年末持仓</button></div>':'')+
+   (isCongress(x)?'<div class="portLinks"><button class="latestPortfolio">最新持仓推算</button><button class="recentPortfolio">近期买卖</button><button class="openPortfolio">年末持仓</button>'+link('?person='+encodeURIComponent(x.id)+'#hawk','科技管制投票')+'</div>':'')+
    '<section class="network"></section><section class="cnPanel"><h3>对华立场</h3>核对涉华记录中…</section><section class="records"><h3>提案与表决</h3>正在核对立法记录…</section>'+
    comparePanel(x,from)+'<h3 class="career">履历</h3>'+history.map(s=>'<div class="bioLine">'+esc(s)+'</div>').join('')+(x.bio?'<p><b>经历摘要</b>　'+esc(x.bio)+'</p>':'')+'<p>'+esc(x.prior)+'</p>'+
    (x.edu?'<h3>教育经历</h3>'+(x.degrees?'<p>'+esc(x.degrees)+'</p>':'')+'<p>'+esc(x.edu)+'</p>':'')+(groups?'<h3>国会委员会</h3>'+groups:'')+

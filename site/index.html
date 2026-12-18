@@ -571,6 +571,28 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
  .portLinks button{padding:6px 3px}
 }
 
+.tech{min-width:0;color:#203b51;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.tech .panel{padding:20px;margin-bottom:16px}
+.tech h3{margin:0 0 10px;font-size:17px}
+.tech p,.tech details,#seriesDay{font-size:13px;line-height:1.8;margin:8px 0;color:#526779}
+.tech summary{cursor:pointer;color:#14695f}
+.tech .tool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.tech .tool>*{max-width:100%;min-width:0}
+.tech .tool input{min-width:min(240px,100%)}
+.tech .tool select{max-width:min(100%,365px)}
+.tech .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(122px,100%),1fr));gap:10px;margin:14px 0}
+.tech .nums div{padding:12px;border-left:3px solid #338e86;background:#f2f7f8;font-size:12px;color:#516979}
+.tech .nums b{display:block;font-size:22px;color:#193b51;line-height:1.4;font-variant-numeric:tabular-nums}
+.tech .chartScroll{overflow:auto;max-width:100%;scrollbar-width:thin;padding-bottom:6px}
+.tech svg{display:block;font:12px sans-serif;fill:#486073}
+.tech .hoverDay{cursor:pointer}
+.tech .hoverDay:hover,.tech .hoverDay:focus{fill:#338e861c}
+.tech .uTable td{white-space:normal;font-variant-numeric:tabular-nums}
+.tech .uTable td:first-child{min-width:95px}
+.tech a{color:#116a80}
+.tech .warn{background:#fff6e5;border-radius:6px;padding:10px;color:#80541e}
+#tradePlot{border-top:1px solid #e0e9ed;border-bottom:1px solid #e0e9ed;margin:12px 0;padding:10px 0}
+@media(max-width:650px){.tech .panel{padding:12px}.tech .tool{gap:6px}.tech .tool input{width:100%}}
 </style></head>
 <body>
 <header><div class="nav"><button id="directory" aria-controls="markets" aria-expanded="true" aria-label="隐藏目录"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16M5 9h1M5 12h1"/></svg><span>目录</span></button><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 10 16 3l14 7-14 7z" fill="#54d1bd"/><path d="m3 16 13 6.5L29 16M3 22l13 6.5L29 22" stroke="#d4fff8" stroke-width="2.6"/></svg>贸易防御观察<small>TRADE DEFENCE MONITOR</small></div><button id="help">ⓘ　数据说明</button></div></header>
@@ -578,8 +600,9 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
 <nav id="markets" aria-label="类别目录">
 <div class="dirTitle"><span>类别目录</span><button id="fold" title="隐藏目录" aria-label="隐藏目录">‹</button></div>
 <h2><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5m-9 5v9M7.5 5.5l9 5"/></svg>关税</h2><a href="#us">美国对华</a><a href="#cases">欧盟对华</a><a href="#goods">分商品</a><a href="#rates">税率</a>
-<h2><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM9 9h6m-6 4h6m-6 4h4"/></svg>法规</h2><a href="#laws-us">美国法规</a><a href="#laws-eu">欧盟法规</a>
+<h2><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM9 9h6m-6 4h6m-6 4h4"/></svg>法规</h2><a href="#laws-us">美国法规</a><a href="#laws-eu">欧盟法规</a><a href="#controls">美国科技管制</a>
 <h2><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 4a4 4 0 0 1 0 7m2 3q4 1 4 7"/></svg>政治人物</h2><a href="#people-us">美国人物</a><a href="#positions">最新持仓推算</a><a href="#trades">近期买卖</a><a href="#holdings">年末持仓</a><a href="#people-eu">欧洲人物</a>
+<h2><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 16l4-7 4 3 6-9"/></svg>指标</h2><a href="#hawk">议员科技立场</a><a href="#pressure">国会与行政压力</a><a href="#gap">政策分歧检验</a>
 </nav>
 <main><section class="title"><div><h1>欧盟对华双反进度表</h1><div class="sub" id="asof"></div></div>
 <button class="primary" id="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出<span class="desktop"> CSV</span></button></section>
@@ -597,7 +620,7 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
     <select id="lawKind" aria-label="法规类型"></select>
     <select id="lawStage" aria-label="法规进展"></select>
     <select id="lawParty" aria-label="党派或党团"></select>
-    <select id="lawVote" aria-label="表决记录"><option value="">全部表决情况</option><option value="yes">有表决记录</option><option value="roll">有票数</option><option value="rule">涉及审议规则</option><option value="stop">规则曾被否决</option></select>
+    <select id="lawVote" aria-label="表决记录"><option value="">全部表决情况</option><option value="yes">有表决记录</option><option value="roll">有票数</option><option value="rule">涉及审议规则</option><option value="veto">总统否决与复议（含结案）</option><option value="stop">规则曾被否决</option></select>
     <button id="lawReset">重置</button>
    </div>
    <div class="lawLegend"><span id="lawLegend"></span><span><i class="left"></i>左翼／中左　<i class="center"></i>中间　<i class="rightWing"></i>右翼／中右　<i class="none"></i>机构或未分类</span></div>
@@ -607,6 +630,7 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
  </div>
 </section>
 
+<section id="techArea" class="tech" hidden><div id="controls"></div><div id="hawk"></div><div id="pressure"></div><div id="gap"></div></section>
 <section id="personArea" hidden>
  <div id="people-us" hidden></div><div id="people-eu" hidden></div>
  <div id="positions" hidden></div><div id="trades" hidden></div>
@@ -627,7 +651,11 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
     <select id="tradeOwner" aria-label="持有人"></select>
     <button id="tradeReset">重置</button>
    </div>
-   <div id="tradeCaption"></div><div id="activityTable"></div>
+   <div id="tradePlot" class="tech" hidden>
+<div class="tool"><b>按交易日 · 买卖笔数</b><select id="tradeSymbol" aria-label="精确选择股票代码"></select><span style="color:#07847c">■ 买入</span><span style="color:#bd542f">■ 卖出</span><span style="color:#365cb6">● 收盘价（右轴）</span></div>
+<div id="seriesGraph" class="chartScroll"></div><b id="seriesDay"></b><p id="seriesNote"></p>
+<details><summary>导入本机 Choice 收盘价</summary><p>选择 quotes.py --choice 生成的 choice-close.json，仅保留在本页内存中，刷新后清除。</p><input id="localPrice" type="file" accept=".json"></details>
+</div><div id="tradeCaption"></div><div id="activityTable"></div>
   </div>
   <div id="tradeSources"></div>
  </div>
@@ -1871,6 +1899,65 @@ async function openActivity(x,ticker,recent=false){
 function activityHelp(){
  modal('交易与持仓推算 · 口径','<div class="uDetail"><h3>如何推算</h3><p>从 2025 年 12 月 31 日的股票记录和已核对的期权合约出发，按实际交易日纳入 2026 年以来的定期交易报告。按议员、持有人类别、股票代码分别匹配，期权再区分看涨或看跌、行权价及到期日。</p><p>最近买入、部分卖出和沿用年报归入推定持有。仅明确标注全部卖出的记录列为售清。普通卖出、交换、同日多方向交易或合约字段不足时列为待确认。已过到期日的合约单列。交易表可查看历史记录。</p><h3>金额与缺口</h3><p>披露有时间差与申报门槛。部分卖出不代表清仓，未注明的多笔记录可能来自不同账户。年报金额与交易金额都是当时披露值，不能还原准确股数或最新市值。仅对能匹配年报、收支方向明确的部分股票试算，点击行查看公式。</p><p>扫描件、未解析行、无代码证券及修订申报可能导致遗漏或重复。2025 年期权基准仅含人工核对的部分合约。期权的披露金额、方向及张数不代表标的股票的市值和股数。</p><p>'+link(stockPortal({}),'众议院')+'　'+link(stockPortal({role:'参议员'}),'参议院')+'　仅限非商业公开研究，遵守官方用途限制。</p></div>');
 }
+// Exact symbol filter; independent of member search. Never substitute a nearby date.
+let privateClose=window.LOCALCHOICE||{};
+const priceOf=(ticker,day)=>privateClose[ticker]?.[day]||window.CLOSES?.[ticker]?.[day];
+function setupSeries(recent){
+ $('tradePlot').hidden=!recent;
+ if(!recent)return;
+ const select=$('tradeSymbol');
+ select.replaceChildren();option('tradeSymbol','','全部股票 · 选择代码叠加收盘价');
+ for(const t of [...new Set(ledger.events.map(r=>r.ticker))].sort())option('tradeSymbol',t,t+' '+(cnStock[t]||''));
+ select.onchange=()=>{$('tradeTime').value='0';$('tradeClock').value='day';paintActivity()};
+ $('localPrice').onchange=async e=>{
+  try{
+   const obj=JSON.parse(await e.target.files[0].text());
+   if(!Object.values(obj).every(days=>Object.values(days).every(p=>Number.isFinite(p)&&p>0)))throw Error();
+   privateClose=obj;paintActivity();
+  }catch{$('seriesNote').textContent='收盘价文件格式错误，请使用本地 Choice 导出文件。'}
+ };
+ if(!window.CLOSES&&!document.getElementById('publicClose')){
+  const el=document.createElement('script');el.id='publicClose';el.src='quotes.js';el.onload=()=>{if(activityMode==='trades')paintActivity()};document.head.append(el)
+ }
+}
+function seriesPlot(rows){
+ const by={},box=$('seriesGraph'),readout=$('seriesDay');
+ for(const r of rows){
+  const d=by[r.day]??={b:0,s:0,x:0,list:[]};
+  d[isBuy(r)?'b':isSell(r)?'s':'x']++;d.list.push(r);
+ }
+ const dates=Object.keys(by).sort(),n=dates.length,t=$('tradeSymbol').value,prices=dates.map(day=>priceOf(t,day)).filter(Boolean);
+ $('seriesNote').textContent=($('tradeClock').value==='filed'?'先按披露日筛选，再按实际交易日绘制。':'按实际交易日绘制。')+'仅展示有披露交易的日期，等距排列。'+(t?'标的收盘价覆盖 '+prices.length+' / '+n+' 天，美元计，非期权价格。缺值不补。':'选择单只股票可叠加标的收盘价。')+' 优先使用本地 Choice，其余取 Yahoo Finance。';
+ readout.textContent='';
+ if(!n){box.textContent='暂无匹配交易';return}
+ const w=Math.max(720,n*17+100),dx=(w-112)/n,X=i=>56+dx*(i+.5),bw=Math.min(22,dx*.64),top=Math.max(1,...Object.values(by).flatMap(d=>[d.b,d.s])),h=88/top;
+ const lo=Math.min(...prices),hi=Math.max(...prices),Y=p=>hi===lo?117:205-176*(p-lo)/(hi-lo);
+ let svg='<svg role="img" aria-label="每日买卖笔数及收盘价" viewBox="0 0 '+w+' 258" style="min-width:'+w+'px;width:100%">';
+ for(const v of [top,0,-top])svg+='<path stroke="#d4dee5" d="M42 '+(117-v*h)+'H'+(w-52)+'"/><text x="14" y="'+(121-v*h)+'">'+Math.abs(v)+'</text>';
+ if(prices.length)for(const p of new Set([hi,lo]))svg+='<text x="'+(w-51)+'" y="'+(Y(p)+4)+'">'+p.toFixed(2)+'</text>';
+ let last;
+ dates.forEach((day,i)=>{
+  const x=X(i),{b,s}=by[day],p=priceOf(t,day);
+  svg+='<rect x="'+(x-bw/2)+'" y="'+(117-b*h)+'" width="'+bw+'" height="'+b*h+'" fill="#07847c"/><rect x="'+(x-bw/2)+'" y="117" width="'+bw+'" height="'+s*h+'" fill="#d0683f"/>';
+  if(i%Math.ceil(66/dx)===0)svg+='<text x="'+x+'" text-anchor="middle" y="238">'+day.slice(5)+'</text>';
+  if(p)svg+=(last?'<path d="M'+last+' L'+x+','+Y(p)+'" stroke="#365cb6" stroke-width="2"/>':'')+'<circle fill="#365cb6" stroke="white" cx="'+x+'" cy="'+Y(p)+'" r="4"/>';
+  last=p?[x,Y(p)]:null;
+ });
+ dates.forEach((day,i)=>svg+='<rect class="hoverDay" tabindex="0" data-day="'+day+'" fill="transparent" x="'+(X(i)-dx/2)+'" y="6" width="'+dx+'" height="240"><title>'+day+' · 买 '+by[day].b+' 卖 '+by[day].s+'</title></rect>');
+ box.innerHTML=svg+'</svg>';box.scrollLeft=box.scrollWidth;
+ function show(day){
+  const d=by[day],p=priceOf(t,day);
+  readout.textContent=day+'　买入 '+d.b+'　卖出 '+d.s+'　交换 '+d.x+(t?'　收盘 '+(p?'$'+p.toFixed(2)+(privateClose[t]?.[day]?' · Choice':' · Yahoo'):'暂无'):'')+'　点击日期查看明细';
+ }
+ show(dates.at(-1));
+ box.onpointerover=box.onfocusin=e=>{if(e.target.dataset.day)show(e.target.dataset.day)};
+ box.onclick=e=>{
+  const day=e.target.dataset.day;if(!day)return;show(day);
+  modal(day+' · 实际交易明细','<div class="uDetail">'+by[day].list.map(r=>'<p>'+tradeTag(r)+' '+esc(heading(r.x))+' · '+instrument(r)+' '+esc(r.amount)+'　'+sourceLine(r)+'</p>').join('')+'</div>');
+ };
+ box.onkeydown=e=>{if(e.key==='Enter')box.onclick(e)};
+}
+
 function paintActivity(){
  const recent=activityMode==='trades',q=normal($('tradeQ').value),kind=$('tradeKind').value,status=$('tradeAction').value,days=+$('tradeTime').value,clock=$('tradeClock').value;
  const chamber=$('tradeChamber').value,owner=$('tradeOwner').value;
@@ -1879,17 +1966,18 @@ function paintActivity(){
   const p=r.position||r;
   if(owner&&r.owner!==owner||chamber&&stockParty(r.x)!==chamber||q&&!p.search.includes(q))return false;
   if(kind&&!(kind==='stock'?!r.opt:kind==='option'?!!r.opt:kind===r.opt))return false;
-  if(recent)return r[clock]>=cutoff&&(!status||(status==='sales'?isSell(r):r.action===status));
+  if(recent)return (!$('tradeSymbol').value||r.ticker===$('tradeSymbol').value)&&r[clock]>=cutoff&&(!status||(status==='sales'?isSell(r):r.action===status));
   return !status||(status==='active'?activePosition(r):status==='change'?r.events.length>0:r.state===status);
  });
+ if(recent)seriesPlot(rows);
  if(recent)rows.sort((a,b)=>b[clock].localeCompare(a[clock])||b.day.localeCompare(a.day));
  const count=fn=>rows.filter(fn).length;
  const summary=recent?[['买入笔数',count(isBuy)],['卖出笔数',count(isSell)],['其中期权',count(r=>r.opt)],['涉及议员',distinct(rows,r=>r.x.id)]]:
   [['推定持有',count(activePosition)],['余量待确认',count(r=>r.state==='unknown')],['售清或到期',count(r=>['closed','expired'].includes(r.state))],['涉及议员',distinct(rows,r=>r.x.id)]];
  $('activityMetrics').innerHTML=summary.map(([label,n])=>'<span>'+label+'<b>'+fmt(n)+'</b></span>').join('');
  $('tradeCaption').textContent=recent?'按'+(clock==='filed'?'披露日':'交易日')+'倒序 · 另有 '+count(r=>r.action==='exchange')+' 笔交换。点击记录查看该标的年末基准和交易链。':'当前筛选 '+fmt(rows.length)+' 条，按议员、持有人与标的分别计算。点开可查看依据和金额试算。';
- if(recent)table('activityTable',['披露 / 交易日','议员','标的 / 合约','方向','持有人','交易金额（美元）'],rows,r=>[
-  '<b>'+esc(r.filed)+'</b><small>交易 '+esc(r.day)+'</small>',tradeMember(r),instrument(r),tradeTag(r)+(r.qty?'<small>'+esc(r.qty)+' 份合约</small>':''),esc(stockOwner[r.owner]),esc(r.amount)
+ if(recent)table('activityTable',['披露 / 交易日','议员','标的 / 合约','方向','持有人','交易金额（美元）','标的收盘价'],rows,r=>[
+  '<b>'+esc(r.filed)+'</b><small>交易 '+esc(r.day)+'</small>',tradeMember(r),instrument(r),tradeTag(r)+(r.qty?'<small>'+esc(r.qty)+' 份合约</small>':''),esc(stockOwner[r.owner]),esc(r.amount),priceOf(r.ticker,r.day)?'$'+priceOf(r.ticker,r.day).toFixed(2)+'<small>'+(privateClose[r.ticker]?.[r.day]?'Choice':'Yahoo')+'</small>':'—'
  ],r=>revealPosition(r.position));
  else table('activityTable',['标的 / 合约','议员','持有人','年末基准（美元）','最近交易','推算状态'],rows,p=>[
   instrument(p),tradeMember(p),esc(stockOwner[p.owner]),summaryAmount(p),p.events.length?esc(tradeLabel(p.events[0]))+'<small>'+esc(p.day)+' · '+p.events.length+' 笔</small>':'—',stateTag(p)+(p.gap?'<small>有未核对报告</small>':'')
@@ -1916,14 +2004,16 @@ async function showActivity(id){
  const entries=recent?{'':'全部方向',buy:'买入',sales:'全部卖出方向',partial:'部分卖出',full:'明确售清',sell:'一般卖出',exchange:'交换'}:{'':'全部状态',active:'推定持有',change:'有交易变动',...states};
  $('tradeAction').replaceChildren();for(const [k,label] of Object.entries(entries))option('tradeAction',k,label);
  $('tradeOwner').replaceChildren();option('tradeOwner','','全部持有人');for(const [k,label] of Object.entries(stockOwner))option('tradeOwner',k,label);
+ setupSeries(recent);
  const fields=['tradeQ','tradeKind','tradeAction','tradeChamber','tradeOwner','tradeTime','tradeClock'];
  for(const k of fields)$(k).oninput=paintActivity;
- $('tradeReset').onclick=()=>{for(const k of fields)$(k).value='';$('tradeTime').value='30';$('tradeClock').value='filed';paintActivity()};
+ $('tradeReset').onclick=()=>{$('tradeSymbol').value='';for(const k of fields)$(k).value='';$('tradeTime').value='30';$('tradeClock').value='filed';paintActivity()};
  $('tradeReset').onclick();
  for(const [k,v] of keep)$(k).value=v;
  const params=new URLSearchParams(location.search);
  const initial=params.get('ticker')||params.get('member');
- if(initial&&!keep.length){$('tradeQ').value=initial;$('tradeTime').value='0'}
+ if(recent&&params.has('ticker')&&[...$('tradeSymbol').options].some(o=>o.value===initial)&&!keep.length){$('tradeSymbol').value=initial;$('tradeTime').value='0';$('tradeClock').value='day'}
+ else if(initial&&!keep.length){$('tradeQ').value=initial;$('tradeTime').value='0'}
  if(!keep.length&&params.get('asset')==='option'){$('tradeKind').value='option';$('tradeTime').value='0'}
  paintActivity();
 }
@@ -1939,7 +2029,7 @@ async function showActivity(id){
    (x.check?'<p>名册已变化，当前职务待复核。</p>':'')+
    (from?'<div class="nextCard"><b>与 '+esc(heading(from))+' 的联系</b><p>'+esc(connections(x,from).join(' / '))+'</p></div>':'')+
    '<div class="profileNav"><button data-jump=".network">关系图</button><button data-jump=".cnPanel">对华立场</button><button data-jump=".records">提案与表决</button><button data-jump=".career">履历</button></div>'+
-   (isCongress(x)?'<div class="portLinks"><button class="latestPortfolio">最新持仓推算</button><button class="recentPortfolio">近期买卖</button><button class="openPortfolio">年末持仓</button></div>':'')+
+   (isCongress(x)?'<div class="portLinks"><button class="latestPortfolio">最新持仓推算</button><button class="recentPortfolio">近期买卖</button><button class="openPortfolio">年末持仓</button>'+link('?person='+encodeURIComponent(x.id)+'#hawk','科技管制投票')+'</div>':'')+
    '<section class="network"></section><section class="cnPanel"><h3>对华立场</h3>核对涉华记录中…</section><section class="records"><h3>提案与表决</h3>正在核对立法记录…</section>'+
    comparePanel(x,from)+'<h3 class="career">履历</h3>'+history.map(s=>'<div class="bioLine">'+esc(s)+'</div>').join('')+(x.bio?'<p><b>经历摘要</b>　'+esc(x.bio)+'</p>':'')+'<p>'+esc(x.prior)+'</p>'+
    (x.edu?'<h3>教育经历</h3>'+(x.degrees?'<p>'+esc(x.degrees)+'</p>':'')+'<p>'+esc(x.edu)+'</p>':'')+(groups?'<h3>国会委员会</h3>'+groups:'')+
@@ -2192,7 +2282,8 @@ function voteTitle(v){
  if(v.id)return '欧洲议会'+(v.stage==='OLP_FIRST_READING'?'一读':'')+' · '+epSubject(v);
  const chamber=v.key[0]==='H'?'众议院':'参议院',q=v.q;
  let tag=v.rule?'审议规则':'全院表决';
- if(/previous question/i.test(q))tag='结束辩论动议';
+ if(/overrid.*veto|objections of the president/i.test(q))tag='推翻总统否决';
+ else if(/previous question/i.test(q))tag='结束辩论动议';
  else if(/cloture/i.test(q))tag='终止辩论动议';
  else if(/motion to proceed/i.test(q))tag='启动审议动议';
  else if(/motion to discharge/i.test(q))tag='解除委员会审议动议';
@@ -2205,14 +2296,16 @@ function voteTitle(v){
 }
 function outcome(v){
  const s=v.result||'';
- if(/reject|fail|defeat|not agreed/i.test(s))return '未通过';
- if(/adopt|pass|agreed to/i.test(s))return '通过';
+ if(/reject|fail|defeat|not agreed|veto sustained/i.test(s))return '未通过';
+ if(/adopt|pass|agreed to|veto overridden/i.test(s))return '通过';
  return s||'未列结果';
 }
 function blockedRule(r){
  return rolls(r).find(v=>v.rule&&v.key&&/agreeing to the resolution/i.test(v.q)&&outcome(v)==='未通过');
 }
 function summaryVote(r){
+ const overrides=rolls(r).filter(v=>v.key&&/overrid.*veto|objections of the president/i.test(v.q));
+ if(overrides.length)return overrides.map(v=>'<span class="voteSummary">'+(v.key[0]==='H'?'众院':'参院')+'复议 '+(v.count?v.count.slice(0,2).join('∶')+' ':'')+esc(outcome(v))+'</span>').join('');
  const prior=blockedRule(r);
  const extra=prior&&prior!==rolls(r)[0]?'<span class="oldRule">规则曾被否决 '+(prior.count?prior.count.slice(0,2).join('∶'):'')+'</span>':'';
  return '<span class="voteSummary">'+esc(shortVote(r))+'</span>'+extra;
@@ -2279,9 +2372,11 @@ function forecast(r){
   const v=rolls(r)[0],q=v?.q||'',out=v&&outcome(v);
   const amendment=/proposing an amendment to the constitution/i.test(r[1]);
   const finish=amendment?'两院各以三分之二多数通过后，交各州批准，不送总统。':'两院文本一致后送交总统，若有差异须协调并重新表决。';
-  if(['已成法','未通过或终止','推翻否决未通过'].includes(s))return ['本案已结案','以官方终局记录为准。'];
-  if(s==='两院推翻否决')return ['核对成法登记','两院已推翻总统否决，等待成法编号。'];
-  if(['众院推翻否决','参院推翻否决'].includes(s))return ['等待另一院复议','本院已达到推翻否决门槛，另一院仍需三分之二多数通过。'];
+  if(s==='口袋否决')return ['无法复议','因休会阻碍退回，原案不能通过推翻否决程序成法。'];
+  if(s==='推翻否决未通过')return ['否决维持','复议未达到三分之二多数。'];
+  if(['已成法','未通过或终止'].includes(s))return ['本案已结案','以官方终局记录为准。'];
+  if(['两院推翻否决','推翻否决后成法'].includes(s))return ['核对成法登记','两院已推翻总统否决，等待成法编号。'];
+  if(['众院推翻否决','参院推翻否决'].includes(s))return ['等待'+(s.startsWith('众')?'参议院':'众议院')+'复议','本院已达到推翻否决门槛，另一院仍需三分之二多数通过。'];
   if(s==='否决后审议')return ['决定是否推翻否决','两院各需三分之二多数方能推翻总统否决，否则可能终止。'];
   if(s==='送交总统')return ['等待总统处理','总统可签署或否决。通常有十日处理期（周日除外），未签署的效力取决于国会是否休会并妨碍退回。'];
   if(s==='两院已表决')return [amendment?'核对批准条件':'核对两院文本',finish];
@@ -2350,11 +2445,12 @@ function planCard(r){
  function filterLaw(){
   const q=$('lawQ').value.trim().toLowerCase(),kind=$('lawKind').value,stage=$('lawStage').value,group=$('lawParty').value;
   const field=$('lawField').value,ballot=$('lawVote').value;
-  const matchVote=r=>!ballot||(ballot==='yes'?rolls(r).length||nonRoll(r).length:ballot==='roll'?rolls(r).some(v=>v.count):ballot==='rule'?rolls(r).some(v=>v.rule):blockedRule(r));
-  const extra=!europe&&q?(datasets().bills.archive||[]):[];
+  const matchVote=r=>!ballot||(ballot==='veto'?!!datasets().alerts?.items?.[r[0]]||r[3].includes('否决'):ballot==='yes'?rolls(r).length||nonRoll(r).length:ballot==='roll'?rolls(r).some(v=>v.count):ballot==='rule'?rolls(r).some(v=>v.rule):blockedRule(r));
+  const extra=!europe&&(q||ballot==='veto')?(datasets().bills.archive||[]):[];
   for(const r of extra)if(!searches.has(r))searches.set(r,searchTerms(r));
   const found=source.concat(extra).filter(r=>(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
    (!q||searches.get(r).includes(q)));
+  if(extra.length)found.sort((a,b)=>Number(b[0].toLowerCase()===q)-Number(a[0].toLowerCase()===q)||latestDate(b).localeCompare(latestDate(a)));
   $('lawStats').innerHTML=segments().map(([label,match],i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+label+'<b>'+fmt(found.filter(match).length)+'</b></button>').join('');
   filtered=found.filter(segments()[mode][1]);
   table('lawTable',['编号','法规名称','领域','进展 / 表决 / 预计下一步',europe?'提出机构':'提出人 / 机构',europe?'议会报告员 / 党团':'提出人党派'],filtered,r=>[
@@ -2386,16 +2482,16 @@ function planCard(r){
     '第 '+(bills.congress||'—')+' 届国会　·　法规检查（北京） '+(book.checkedBJ||bills.checked||'—')+'　·　监管议程快照 '+(agenda.published||'—');
   const alerts=book.alerts;
   if(!europe&&alerts){
-   $('asof').textContent+='　·　否决快讯检查（北京） 白宫 '+(alerts['白宫']||'—')+' / 众院 '+(alerts['众院']||'—');
+   $('asof').textContent+='　·　否决快讯检查（北京） 白宫 '+(alerts['白宫']||'—')+' / 众院 '+(alerts['众院']||'—')+' / 参院 '+(alerts['参院']||'—');
    if(alerts.failed?.length){$('lawWarn').hidden=false;$('lawWarn').textContent+=' '+alerts.failed.join('、')+'本轮快讯检查失败，保留已核实记录。'}
   }
-  $('lawLegend').textContent=europe?'颜色对应议会报告员党团，提出机构单列。':'默认显示在办事项，输入关键词可同时检索结案法案。监管议程含 '+fmt(agenda.rows.filter(r=>r[3]==='长期计划').length)+' 项长期计划。议程日期为快照生成日。';
+  $('lawLegend').textContent=europe?'颜色对应议会报告员党团，提出机构单列。':'默认显示在办事项，输入关键词可同时检索结案法案。总统退回否决后，分别跟踪两院复议。监管议程含 '+fmt(agenda.rows.filter(r=>r[3]==='长期计划').length)+' 项长期计划。议程日期为快照生成日。';
   $('lawFoot').innerHTML=europe?'来源　'+link(epUrl+'search?procedureStage=PROC_V','欧洲议会立法观察站')+'　·　'+epCredit()+'　·　表决数据按周更新。':
    '来源　'+link('https://www.govinfo.gov/bulkdata/BILLSTATUS','美国国会法案状态')+'　·　'+link('https://www.reginfo.gov/public/do/eAgendaXmlReport','统一监管议程')+'　·　'+link('https://clerk.house.gov/Votes','众议院')+'　·　'+link('https://rules.house.gov/legislation','规则委员会')+'　·　'+link('https://www.senate.gov/legislative/votes_new.htm','参议院');
   menu('lawKind','全部类型',source.map(r=>r[2]),k=>kinds[k]||k);
   menu('lawField','全部领域',source.flatMap(domains),k=>k);
   $('lawVote').value='';
-  for(const o of $('lawVote').options)if(['rule','stop'].includes(o.value))o.hidden=europe;
+  for(const o of $('lawVote').options)if(['rule','stop','veto'].includes(o.value))o.hidden=europe;
   menu('lawStage','全部进展',source.map(r=>r[3]),s=>s);
   menu('lawParty',europe?'全部报告员党团':'全部党派',source.flatMap(affiliations),p=>p==='org'?'机构':p==='unknown'?'未列明':party(p));
   $('lawQ').value=!europe&&!directUsed?direct:'';directUsed=true;mode=0;filterLaw();
@@ -2423,13 +2519,167 @@ function planCard(r){
  return {show,openRecord,official,voteURL,voteTitle,outcome,rolls,epCredit};
 })();
 
+ const techTitle={controls:'美国对华科技管制',hawk:'对华科技管制鹰派指数',pressure:'国会压力与行政管制强度',gap:'国会与行政部门政策分歧'};
+const listNames={EL:'实体清单',UVL:'未经核实名单',MEU:'军事最终用户',CMIC:'涉军工复合体企业',DPL:'被拒绝人员'};
+const partyText={R:'共和党',D:'民主党',RD:'两党',I:'独立人士','':'归属未核实'};
+const nums=items=>'<div class="nums">'+items.map(([a,b])=>'<div>'+esc(a)+'<b>'+esc(String(b))+'</b></div>').join('')+'</div>';
+const techLink=(url,label)=>/^https:\/\//.test(url)?link(url,label):'';
+const committeeUrl='https://chinaselectcommittee.house.gov/media/letters',screenUrl='https://www.trade.gov/consolidated-screening-list';
+const howTech='<h3>口径与来源</h3><p>行政端使用 '+link(screenUrl,'商务部 CSL')+' 当前名录和 '+link('https://www.federalregister.gov/agencies/industry-and-security-bureau','BIS 联邦公报')+'。名单以地址国家代码筛选，包含港澳，按记录计数。名单用途不同，许可、证券投资和最终用途限制须分别核对。</p><p>国会端从 '+link(committeeUrl,'众院中国问题特别委员会')+' 的函件、调查报告和听证目录按科技词筛选，另补录部分参院银行委员会函件及传票。按发布网址去重，采用目录日期。党派按标题、摘要中的议员名、党籍或 bipartisan 字样归类，未核实归属只计入总压力。跨机构重复、漏抓及委员会选样偏差均可能影响结果。</p><p>样本计量监督活动和清单扩张。行政清单存量、放松措施和许可个案不计入扩张分数。议员投票样本与新增规则方向须人工复核。所有指数均为本站研究口径。</p>';
+let tReady;
+async function showTech(id){
+ const title=techTitle[id];document.querySelector('h1').textContent=title;document.title=title+' · 贸易防御观察';
+ $('export').hidden=true;$('help').onclick=()=>modal('科技管制 · 数据说明','<div class="uDetail">'+howTech+'</div>');
+ $('asof').textContent='正在读取官方记录与样本…';
+ if(!tReady)tReady=Promise.all(['techdata','people','laws'].map((s,i)=>new Promise((resolve,reject)=>{
+  if(window[['TECH','PEOPLE','LAWBOOK'][i]])return resolve();
+  const el=document.createElement('script');el.src=s+'.js';el.onload=resolve;el.onerror=reject;document.head.append(el)
+ })));
+ try{await tReady}catch{tReady=null;$('asof').textContent='数据加载失败，请重试';return}
+ if($(id).hidden||$('techArea').hidden)return;
+ const a=window.TECH;
+ $('asof').textContent='北京核对时间　清单 '+a.cslTime+' · 公报 '+a.frTime+' · 监督目录 '+a.eventsTime+(a.failed.length?' · 部分源沿用上次记录 '+a.failed.join(' / '):'');
+ for(const k in techTitle)$(k).replaceChildren();
+ if(id==='controls')return controlView(a);
+ const book=window.LAWBOOK.bills;
+ const bills=[...book.rows,...book.archive].filter(r=>book.china?.[r[0]]?.code.startsWith('科技')).map(r=>({r,code:book.china[r[0]].code.split('|'),sign:book.china[r[0]].cosign}));
+ if(id==='hawk')return hawkView(a,bills);
+ panelView(id,a,bills);
+}
+function controlView(a){
+ $('controls').innerHTML='<div class="panel"><h3>限制名单 · 中国内地及港澳</h3>'+nums(Object.entries(listNames).map(([k,v])=>[v,a.csl.filter(r=>r[1]===k).length]))+
+ '<p>按地址代码筛选，已剔除列有截止日且到期的记录。可能有多条记录对应同一主体。EL、UVL、MEU 与 DPL 涉及出口合规，CMIC 涉及证券投资。列名不代表全面禁止交易。'+link(screenUrl,'下载官方清单')+'</p><details><summary>其他行政部门与管制范围</summary><p>'+link('https://home.treasury.gov/policy-issues/international/outbound-investment-program/','财政部 · 对外投资安全')+'　关注半导体、微电子、量子与人工智能领域的投资禁止及申报要求。</p><p>'+link('https://www.justice.gov/nsd/data-security','司法部 · 数据安全计划')+'　关注大规模敏感个人数据和政府相关数据交易限制。</p><p>'+link('https://www.fcc.gov/supplychain/coveredlist','联邦通信委员会 · Covered List')+'　关注通信及视频监控设备与服务。上述专题链接供查阅，未计入 BIS 强度指数。</p></details></div>'+
+ '<div class="panel"><div class="tool"><select id="ctView"><option>当前清单</option><option>规则与变动</option></select><input type="search" id="ctQ" placeholder="英文名称、别名、公告号或摘要"><select id="ctKind"></select><select id="ctRegion"><option value="">所有地区</option><option value="CN">中国内地</option><option value="HK">香港</option><option value="MO">澳门</option></select></div><p id="ctInfo"></p><div id="ctRows"></div></div>';
+ function render(reset=false){
+  const list=!$('ctView').selectedIndex,raw=list?a.csl:a.fr;
+  if(reset){$('ctKind').replaceChildren();option('ctKind','','全部类型');for(const k of new Set(raw.map(r=>r[1])))option('ctKind',k,list?listNames[k]:k)}
+  $('ctRegion').hidden=!list;
+  const q=$('ctQ').value.toLowerCase().trim(),kind=$('ctKind').value;
+  const rows=raw.filter(r=>(!kind||r[1]===kind)&&(!list||r[3].includes($('ctRegion').value))&&r.join(' ').toLowerCase().includes(q));
+  $('ctInfo').textContent=rows.length+' 条 · '+(list?'日期取清单起始字段。点开查看别名和许可条款。':'2023 年以来 BIS 对华科技规则样本，另列部分半导体、车联网和关联实体规则，适用范围以原文为准。日期为公布日，含调整及移除。');
+  table('ctRows',list?['清单起始日','类别','名称','地区','公报引文']:['公布日','类别','规则','公报编号'],rows,r=>[r[0]||'—',list?listNames[r[1]]:r[1],esc(r[2]),esc(r[3]),...(list?[esc(r[5]||'—')]:[])],r=>modal(list?listNames[r[1]]:r[1],'<div class="uDetail"><h2>'+esc(r[2])+'</h2><p>'+esc((r[0]||'未列日期')+' · '+r[3])+'</p>'+(list?['别名','公报引文','许可要求','许可政策','截止日'].map((s,i)=>'<h3>'+s+'</h3><p>'+esc(r[i+4]||'请核对原清单')+'</p>').join('')+link(screenUrl,'官方清单与检索入口'):'<p>'+esc(r[4])+'</p>'+techLink(r[5],'联邦公报原文'))+'</div>'));
+ }
+ $('ctView').onchange=()=>{$('ctQ').value='';render(true)};
+ for(const k of ['ctQ','ctKind','ctRegion'])$(k).oninput=()=>render();render(true);
+}
+function hawkView(a,bills){
+ const members=window.PEOPLE.rows.filter(x=>['众议员','参议员'].includes(x.role));
+ const plans=bills.filter(b=>b.code.length===2&&!['已成法','未通过或终止'].includes(b.r[3]));
+ $('hawk').innerHTML='<div class="panel"><h3>过往表决与潜在政策支持</h3><div class="tool"><select id="hPlan" aria-label="拟议政策"><option value="">全部科技管制政策</option></select></div><p id="hExplain"></p><div id="hStats"></div><details><summary>查看投票样本及算法</summary><p>鹰派指数 = 100 × 赞成票 / 有效票。仅取经核对的单项点名表决，含以外国对手或高风险供应商为对象的政策代理。缺席和未表态不计。倾向分使用加一平滑，同领域票权重 2，其他票权重 1，即 100 ×（加权赞成 + 1）/（加权有效 + 2）。无票不估计。主提、联署另列，不重复加分。跨届按议员身份合并，样本少，不能解读为通过概率。</p>'+a.samples.map(s=>'<p>'+s[0]+'　'+link(s[3],s[1])+'</p>').join('')+'</details></div>'+
+ '<div class="panel"><div class="tool"><input id="hQ" placeholder="议员姓名、州或选区"><select id="hRole"><option value="">两院</option><option>众议员</option><option>参议员</option></select><select id="hParty"><option value="">全部党派</option><option value="D">民主党</option><option value="R">共和党</option><option value="I">独立人士</option></select><select id="hMin"><option value="0">全部样本</option><option value="1">至少 1 票</option><option value="2">至少 2 票</option><option value="3">至少 3 票</option></select></div><div id="hRows"></div></div>';
+ for(const b of plans)option('hPlan',b.r[0],b.r[0]+' · '+b.code[1]);
+ function draw(){
+  const plan=plans.find(b=>b.r[0]===$('hPlan').value),q=$('hQ').value.trim().toLowerCase();
+  const domain=!plan?'':/软件|应用程序/.test(plan.code[1])?'软件':/采购|光收发器|电脑/.test(plan.code[1])?'设备':'';
+  $('hExplain').textContent=plan?plan.code[1]+'。'+(domain?'提高'+domain+'类表决的权重。':'无同领域直接投票，沿用一般科技管制倾向。'):'选择一项拟议政策查看议员支持倾向。点开议员可核对每张票。';
+  const rows=[];
+  for(const x of members){
+   if($('hRole').value&&x.role!==$('hRole').value||$('hParty').value&&x.party!==$('hParty').value||![x.name,x.zh,x.alias,x.code,x.area].join(' ').toLowerCase().includes(q))continue;
+   const votes=a.samples.filter(v=>v[4][x.id]!=null),n=votes.length;
+   if(n<+$('hMin').value)continue;
+   let y=0,w=0,s=0;
+   for(const v of votes){const t=v[2]===domain?2:1;y+=v[4][x.id];w+=t;s+=t*v[4][x.id]}
+   rows.push({x,n,y,votes,hawk:n?Math.round(100*y/n):null,score:n?Math.round(100*(s+1)/(w+2)):null,role:plan?.r[6].some(p=>p[3]===x.id)?'主提':plan?.sign[x.id]?'联署':'—'});
+  }
+  rows.sort((a,b)=>(b.score??-1)-(a.score??-1)||b.n-a.n);
+  $('hStats').innerHTML=nums([['当前议员',rows.length],['有投票样本',rows.filter(r=>r.n).length],['仅一票',rows.filter(r=>r.n===1).length],['无可比票',rows.filter(r=>!r.n).length]]);
+  table('hRows',['议员','党派 / 选区','赞成 / 反对','鹰派指数','支持倾向分','所选提案'],rows,r=>['<b>'+esc(r.x.zh||r.x.name)+'</b><small>'+esc(r.x.name)+'</small>',esc((partyText[r.x.party]||r.x.party)+' · '+r.x.code),r.n?r.y+' / '+(r.n-r.y):'无样本',r.hawk??'—',r.score??'—',r.role],r=>modal(r.x.zh||r.x.name,'<div class="uDetail"><h3>逐票依据</h3>'+a.samples.map(v=>'<p>'+v[0]+' · '+(['反对','赞成'][v[4][r.x.id]]||'无有效票')+'　'+link(v[3],v[1])+'</p>').join('')+(plan?'<p>'+link('?bill='+encodeURIComponent(plan.r[0])+'#laws-us',plan.r[0]+' '+plan.code[1])+' · '+r.role+'</p>':'')+'</div>'));
+ }
+ const directMember=members.find(x=>x.id===new URLSearchParams(location.search).get('person'));if(directMember)$('hQ').value=directMember.name;
+ for(const k of ['hPlan','hQ','hParty','hMin','hRole'])$(k).oninput=draw;draw();
+}
+function monthsTech(a,bills,span){
+ const series=[],stop=[a.eventsTime,a.frTime,window.LAWBOOK.checkedBJ].sort()[0].slice(0,7);
+ const weights={'听证会':1,'调查函':1,'调查报告':2,'立法监督':2,'传票':3};
+ const events=a.events.map(([day,kind,title,p,url])=>({day,kind,title,p,url,w:weights[kind]}));
+ for(const r of a.fr)events.push({day:r[0],kind:r[1],title:r[2],url:r[5],w:r[1]==='清单新增'?1:0});
+ for(const b of bills.filter(b=>b.code.length===2))events.push({day:b.r[5],kind:'限制性提案',title:b.r[0]+' '+b.code[1],url:'?bill='+encodeURIComponent(b.r[0])+'#laws-us',w:0});
+ for(let i=0;i<600;i++){
+  const month=new Date(Date.UTC(2023,i,1)).toISOString().slice(0,7);if(month>stop)break;
+  const raw=events.filter(e=>e.day.startsWith(month)),all=series.slice(Math.max(0,i-span+1)).flatMap(r=>r.raw).concat(raw);
+  const sum=fn=>all.reduce((n,e)=>n+(fn(e)?e.w:0),0),x=sum(e=>e.p!==undefined),r=sum(e=>e.p?.includes('R')),d=sum(e=>e.p?.includes('D')),j=sum(e=>e.p==='RD'),admin=sum(e=>e.kind==='清单新增');
+  const score=(v,base)=>Math.round(1000*v/(v+base*span))/10,C=score(x,2),A=score(admin,2/3),gap=+(C-A).toFixed(1);
+  series.push({month,raw,all,C,A,gap,R:score(r,2),D:score(d,2),joint:r+d-j?Math.round(100*j/(r+d-j)):null,x,admin,partial:month===stop,first:i<span-1});
+ }
+ return series.filter(r=>!r.first);
+}
+function compareFuture(series,h,abs,kind){
+ const delta=(r,p)=>abs?Math.abs(r.gap)-Math.abs(p.gap):r.gap-p.gap;
+ const groups=[[],[]];
+ for(let i=1;i+h<series.length;i++){
+  const r=series[i],future=series.slice(i+1,i+1+h);
+  if(r.partial||future.some(u=>u.partial)||kind==='限制性提案'&&future[0].month<'2025-01')continue;
+  const n=future.flatMap(u=>u.raw).filter(e=>e.kind===kind).length;
+  groups[+(delta(r,series[i-1])>0)].push(n);
+ }
+ return groups.map(v=>({n:v.length,hits:v.filter(Boolean).length,p:v.length?100*v.filter(Boolean).length/v.length:null}));
+}
+function policyChart(series,keys){
+ const palette={C:['国会','#137f78'],R:['共和党','#b64b37'],D:['民主党','#3469bb'],joint:['共识','#8a67ab'],A:['行政','#bb7e18'],gap:['分歧','#215978']};
+ const w=Math.max(740,series.length*24+60),dx=(w-80)/(series.length-1||1),x=i=>42+i*dx,isGap=keys.length===1,y=v=>isGap?134-v*1.1:236-v*2.14;
+ let out='<div class="tool">'+keys.map(k=>'<b style="color:'+palette[k][1]+'">━ '+palette[k][0]+'</b>').join('')+'</div><div id="policyScroll" class="chartScroll"><svg role="img" aria-label="按月指标" style="min-width:'+w+'px;width:100%" viewBox="0 0 '+w+' 277">';
+ for(const v of (isGap?[-100,-50,0,50,100]:[0,25,50,75,100]))out+='<path stroke="'+(v?'#dce6eb':'#869aa9')+'" d="M40 '+y(v)+'H'+(w-22)+'"/><text x="7" y="'+(y(v)+4)+'">'+v+'</text>';
+ for(const k of keys){
+  let last;
+  series.forEach((r,i)=>{
+   const v=r[k],p=[x(i),y(v)],color=palette[k][1];
+   if(v==null){last=null;return}
+   if(last)out+='<path d="M'+last+' L'+p+'" stroke="'+color+'" stroke-width="2.3"/>';
+   out+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.4" fill="'+color+'"/>';last=p;
+  })
+ }
+ series.forEach((r,i)=>{if(i%4===0)out+='<text x="'+x(i)+'" text-anchor="middle" y="264">'+r.month+'</text>';
+  out+='<rect tabindex="0" class="hoverDay" x="'+(x(i)-dx/2)+'" y="15" width="'+dx+'" height="232" data-i="'+i+'" fill="transparent"><title>'+r.month+' '+keys.map(k=>palette[k][0]+' '+(r[k]??'—')).join(' · ')+'</title></rect>'});
+ return out+'</svg></div>';
+}
+function panelView(id,a,bills){
+ const gap=id==='gap';
+ $(id).innerHTML='<div class="panel"><div class="tool"><b>月度观察</b><select id="tSpan"><option value="3">滚动 3 个月</option><option value="1">当月</option><option value="6">滚动 6 个月</option></select><select id="tMonth" aria-label="观察月"></select>'+(gap?'':'<select id="tLines"><option>总体与行政</option><option>两党与共识</option></select>')+'</div><div id="tNumbers"></div><div id="policyChart"></div><p>点击图中月份查阅窗口内的原始事件。最后一个月可能不完整。</p><details><summary>计分公式与样本范围</summary><p>国会压力 C 按听证、调查函各 1，调查报告、法定监督各 2，传票 3 加总。共和党、民主党分别计入可识别的本党和联名事件。共识 = 两党共同事件权重 / 可辨党派事件权重 × 100，无分母留空。只反映样本内共同参与度。</p><p>行政强度 A 取 BIS 公报中确认有对华 EL 或 UVL 新增的文件数，同一文件多主体只计 1。含增删并行文件，不计撤销、纯修订及待核候选，零分表示未识别到新增。两侧均按 100 × 月均值 /（月均值 + 基准）缩放，国会基准 2，行政基准 2/3，属人为设定，分数对权重敏感。分歧 G = C − A，正值表示国会分数更高。</p>'+howTech+'</details></div>'+
+ (gap?'<div class="panel"><h3>分歧上升后，收紧事件是否更常见？</h3><div class="tool"><select id="gapType"><option>绝对分歧 |G| 扩大</option><option>有向差值 G 上升</option></select><select id="gapH"><option value="1">未来 1 个月</option><option value="3">未来 3 个月</option><option value="6">未来 6 个月</option></select></div><div id="gapCompare"></div><p>按月对比上月，分别计算两组在随后完整窗口内至少出现一次指定事件的月份比例。国会端只统计第 119 届人工核对的限制性科技提案，样本从 2025 年开始，代表立法动向。行政端统计对华清单新增公告。排除未完月份及右侧观察期不足的月份。</p><p class="warn">样本有限，滚动窗口可能重叠，且存在共同冲击和均值回归。组间差不能证明分歧引起收紧，也未验证预测能力。</p></div>':'')+
+ '<div class="panel"><div class="tool"><b id="eTitle"></b><select id="eKind"><option value="">全部事件</option></select><select id="eParty"><option value="">全部归属</option><option value="R">共和党参与</option><option value="D">民主党参与</option><option value="RD">两党共同</option></select></div><div id="eventRows"></div></div>';
+ let series;
+ function detail(){
+  const r=series[$('tMonth').selectedIndex];if(!r)return;
+  $('tNumbers').innerHTML=nums([['国会压力',r.C],['共和党',r.R],['民主党',r.D],['两党共识',r.joint??'—'],['行政强度',r.A],['政策分歧',r.gap]]);
+  const events=r.all.filter(e=>(!$('eKind').value||e.kind===$('eKind').value)&&(!$('eParty').value||e.p?.includes($('eParty').value))).sort((a,b)=>b.day.localeCompare(a.day));
+  $('eTitle').textContent=r.month+' 窗口 · 监督权重 '+r.x+' / 新增公告 '+r.admin;
+  table('eventRows',['日期','事件','归属','内容','计入指标'],events,e=>[esc(e.day),esc(e.kind),partyText[e.p]||'—',esc(e.title),e.w?(e.p===undefined?'行政 +':'国会 +')+e.w:'仅展示'],e=>modal(e.kind,'<div class="uDetail"><h2>'+esc(e.title)+'</h2><p>'+e.day+' · '+(partyText[e.p]||e.kind)+'</p>'+link(e.url,'查看记录')+'</div>'));
+ }
+ function test(){
+  if(!gap)return;
+  $('gapCompare').innerHTML=['限制性提案','清单新增'].map(k=>{
+   const [b,u]=compareFuture(series,+$('gapH').value,!$('gapType').selectedIndex,k);
+   const rate=g=>g.n?g.hits+' / '+g.n+'（'+g.p.toFixed(1)+'%）':'样本不足';
+   const diff=u.n&&b.n?u.p-b.p:null;
+   return '<h3>'+(k==='清单新增'?'行政':'国会')+' · '+k+'</h3>'+nums([['分歧上升月',rate(u)],['其余月份',rate(b)],['差异 · 百分点',diff==null?'—':(diff>0?'+':'')+diff.toFixed(1)]]);
+  }).join('');
+ }
+ function draw(){
+  const sel=$('tMonth'),prev=sel.value;sel.replaceChildren();
+  series=monthsTech(a,bills,+$('tSpan').value);
+  series.forEach(r=>option('tMonth',r.month,r.month+(r.partial?' · 未完':'')));
+  sel.value=series.some(r=>r.month===prev)?prev:series.at(-2).month;
+  $('policyChart').innerHTML=policyChart(series,gap?['gap']:$('tLines').selectedIndex?['R','D','joint']:['C','A']);
+  const box=$('policyScroll');box.scrollLeft=box.scrollWidth;
+  box.onclick=e=>{if(e.target.dataset.i!=null){sel.selectedIndex=+e.target.dataset.i;detail()}};
+  box.onkeydown=e=>{if(e.key==='Enter')box.onclick(e)};
+  if($('eKind').options.length===1)for(const k of new Set(series.flatMap(r=>r.all.map(e=>e.kind))))option('eKind',k,k);
+  detail();test()
+ }
+ $('tSpan').onchange=draw;if(!gap)$('tLines').onchange=draw;else $('gapH').onchange=$('gapType').onchange=test;
+ $('tMonth').onchange=$('eKind').onchange=$('eParty').onchange=detail;draw();
+}
+
  function render(id){
   const laws=id==='laws-us'||id==='laws-eu';
   $('lawArea').hidden=!laws;
   const profiles=id==='people-us'||id==='people-eu'||id==='holdings'||id==='trades'||id==='positions';
   $('personArea').hidden=!profiles;
-  if(laws||profiles){
+  const tech=['controls','hawk','pressure','gap'].includes(id);
+  $('techArea').hidden=!tech;
+  if(laws||profiles||tech){
    for(const key of ['views','euFoot','alert','usnav','usFoot','flowFoot','usWarning'])$(key).hidden=true;
+   if(tech){showTech(id);return}
    (profiles?directory:lawView).show(id);return;
   }
   const us=Object.hasOwn(panels,id);

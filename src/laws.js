@@ -74,11 +74,12 @@ const lawView=(()=>{
  function filterLaw(){
   const q=$('lawQ').value.trim().toLowerCase(),kind=$('lawKind').value,stage=$('lawStage').value,group=$('lawParty').value;
   const field=$('lawField').value,ballot=$('lawVote').value;
-  const matchVote=r=>!ballot||(ballot==='yes'?rolls(r).length||nonRoll(r).length:ballot==='roll'?rolls(r).some(v=>v.count):ballot==='rule'?rolls(r).some(v=>v.rule):blockedRule(r));
-  const extra=!europe&&q?(datasets().bills.archive||[]):[];
+  const matchVote=r=>!ballot||(ballot==='veto'?!!datasets().alerts?.items?.[r[0]]||r[3].includes('否决'):ballot==='yes'?rolls(r).length||nonRoll(r).length:ballot==='roll'?rolls(r).some(v=>v.count):ballot==='rule'?rolls(r).some(v=>v.rule):blockedRule(r));
+  const extra=!europe&&(q||ballot==='veto')?(datasets().bills.archive||[]):[];
   for(const r of extra)if(!searches.has(r))searches.set(r,searchTerms(r));
   const found=source.concat(extra).filter(r=>(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
    (!q||searches.get(r).includes(q)));
+  if(extra.length)found.sort((a,b)=>Number(b[0].toLowerCase()===q)-Number(a[0].toLowerCase()===q)||latestDate(b).localeCompare(latestDate(a)));
   $('lawStats').innerHTML=segments().map(([label,match],i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+label+'<b>'+fmt(found.filter(match).length)+'</b></button>').join('');
   filtered=found.filter(segments()[mode][1]);
   table('lawTable',['编号','法规名称','领域','进展 / 表决 / 预计下一步',europe?'提出机构':'提出人 / 机构',europe?'议会报告员 / 党团':'提出人党派'],filtered,r=>[
@@ -110,16 +111,16 @@ const lawView=(()=>{
     '第 '+(bills.congress||'—')+' 届国会　·　法规检查（北京） '+(book.checkedBJ||bills.checked||'—')+'　·　监管议程快照 '+(agenda.published||'—');
   const alerts=book.alerts;
   if(!europe&&alerts){
-   $('asof').textContent+='　·　否决快讯检查（北京） 白宫 '+(alerts['白宫']||'—')+' / 众院 '+(alerts['众院']||'—');
+   $('asof').textContent+='　·　否决快讯检查（北京） 白宫 '+(alerts['白宫']||'—')+' / 众院 '+(alerts['众院']||'—')+' / 参院 '+(alerts['参院']||'—');
    if(alerts.failed?.length){$('lawWarn').hidden=false;$('lawWarn').textContent+=' '+alerts.failed.join('、')+'本轮快讯检查失败，保留已核实记录。'}
   }
-  $('lawLegend').textContent=europe?'颜色对应议会报告员党团，提出机构单列。':'默认显示在办事项，输入关键词可同时检索结案法案。监管议程含 '+fmt(agenda.rows.filter(r=>r[3]==='长期计划').length)+' 项长期计划。议程日期为快照生成日。';
+  $('lawLegend').textContent=europe?'颜色对应议会报告员党团，提出机构单列。':'默认显示在办事项，输入关键词可同时检索结案法案。总统退回否决后，分别跟踪两院复议。监管议程含 '+fmt(agenda.rows.filter(r=>r[3]==='长期计划').length)+' 项长期计划。议程日期为快照生成日。';
   $('lawFoot').innerHTML=europe?'来源　'+link(epUrl+'search?procedureStage=PROC_V','欧洲议会立法观察站')+'　·　'+epCredit()+'　·　表决数据按周更新。':
    '来源　'+link('https://www.govinfo.gov/bulkdata/BILLSTATUS','美国国会法案状态')+'　·　'+link('https://www.reginfo.gov/public/do/eAgendaXmlReport','统一监管议程')+'　·　'+link('https://clerk.house.gov/Votes','众议院')+'　·　'+link('https://rules.house.gov/legislation','规则委员会')+'　·　'+link('https://www.senate.gov/legislative/votes_new.htm','参议院');
   menu('lawKind','全部类型',source.map(r=>r[2]),k=>kinds[k]||k);
   menu('lawField','全部领域',source.flatMap(domains),k=>k);
   $('lawVote').value='';
-  for(const o of $('lawVote').options)if(['rule','stop'].includes(o.value))o.hidden=europe;
+  for(const o of $('lawVote').options)if(['rule','stop','veto'].includes(o.value))o.hidden=europe;
   menu('lawStage','全部进展',source.map(r=>r[3]),s=>s);
   menu('lawParty',europe?'全部报告员党团':'全部党派',source.flatMap(affiliations),p=>p==='org'?'机构':p==='unknown'?'未列明':party(p));
   $('lawQ').value=!europe&&!directUsed?direct:'';directUsed=true;mode=0;filterLaw();

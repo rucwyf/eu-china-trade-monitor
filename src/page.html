@@ -18,6 +18,7 @@ table,tbody{display:block}thead{display:none}tbody tr{position:relative;display:
 /*person.css*/
 /*stocks.css*/
 /*ledger.css*/
+/*tech.css*/
 </style></head>
 <body>
 <header><div class="nav"><button id="directory" aria-controls="markets" aria-expanded="true" aria-label="隐藏目录"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16M5 9h1M5 12h1"/></svg><span>目录</span></button><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M2 10 16 3l14 7-14 7z" fill="#54d1bd"/><path d="m3 16 13 6.5L29 16M3 22l13 6.5L29 22" stroke="#d4fff8" stroke-width="2.6"/></svg>贸易防御观察<small>TRADE DEFENCE MONITOR</small></div><button id="help">ⓘ　数据说明</button></div></header>
@@ -25,14 +26,16 @@ table,tbody{display:block}thead{display:none}tbody tr{position:relative;display:
 <nav id="markets" aria-label="类别目录">
 <div class="dirTitle"><span>类别目录</span><button id="fold" title="隐藏目录" aria-label="隐藏目录">‹</button></div>
 <h2><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5m-9 5v9M7.5 5.5l9 5"/></svg>关税</h2><a href="#us">美国对华</a><a href="#cases">欧盟对华</a><a href="#goods">分商品</a><a href="#rates">税率</a>
-<h2><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM9 9h6m-6 4h6m-6 4h4"/></svg>法规</h2><a href="#laws-us">美国法规</a><a href="#laws-eu">欧盟法规</a>
+<h2><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM9 9h6m-6 4h6m-6 4h4"/></svg>法规</h2><a href="#laws-us">美国法规</a><a href="#laws-eu">欧盟法规</a><a href="#controls">美国科技管制</a>
 <h2><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 4a4 4 0 0 1 0 7m2 3q4 1 4 7"/></svg>政治人物</h2><a href="#people-us">美国人物</a><a href="#positions">最新持仓推算</a><a href="#trades">近期买卖</a><a href="#holdings">年末持仓</a><a href="#people-eu">欧洲人物</a>
+<h2><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 16l4-7 4 3 6-9"/></svg>指标</h2><a href="#hawk">议员科技立场</a><a href="#pressure">国会与行政压力</a><a href="#gap">政策分歧检验</a>
 </nav>
 <main><section class="title"><div><h1>欧盟对华双反进度表</h1><div class="sub" id="asof"></div></div>
 <button class="primary" id="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出<span class="desktop"> CSV</span></button></section>
 <div id="alert"></div>
 <nav id="views" aria-label="页面导航"><a href="#cases">案件进度</a><a href="#analysis">统计分析</a><a href="#guide">双反流程</a></nav>
 /*laws.html*/
+<section id="techArea" class="tech" hidden><div id="controls"></div><div id="hawk"></div><div id="pressure"></div><div id="gap"></div></section>
 /*person.html*/
 /*usa.html*/
 /*views.html*/

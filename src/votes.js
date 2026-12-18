@@ -40,7 +40,8 @@ function voteTitle(v){
  if(v.id)return '欧洲议会'+(v.stage==='OLP_FIRST_READING'?'一读':'')+' · '+epSubject(v);
  const chamber=v.key[0]==='H'?'众议院':'参议院',q=v.q;
  let tag=v.rule?'审议规则':'全院表决';
- if(/previous question/i.test(q))tag='结束辩论动议';
+ if(/overrid.*veto|objections of the president/i.test(q))tag='推翻总统否决';
+ else if(/previous question/i.test(q))tag='结束辩论动议';
  else if(/cloture/i.test(q))tag='终止辩论动议';
  else if(/motion to proceed/i.test(q))tag='启动审议动议';
  else if(/motion to discharge/i.test(q))tag='解除委员会审议动议';
@@ -53,14 +54,16 @@ function voteTitle(v){
 }
 function outcome(v){
  const s=v.result||'';
- if(/reject|fail|defeat|not agreed/i.test(s))return '未通过';
- if(/adopt|pass|agreed to/i.test(s))return '通过';
+ if(/reject|fail|defeat|not agreed|veto sustained/i.test(s))return '未通过';
+ if(/adopt|pass|agreed to|veto overridden/i.test(s))return '通过';
  return s||'未列结果';
 }
 function blockedRule(r){
  return rolls(r).find(v=>v.rule&&v.key&&/agreeing to the resolution/i.test(v.q)&&outcome(v)==='未通过');
 }
 function summaryVote(r){
+ const overrides=rolls(r).filter(v=>v.key&&/overrid.*veto|objections of the president/i.test(v.q));
+ if(overrides.length)return overrides.map(v=>'<span class="voteSummary">'+(v.key[0]==='H'?'众院':'参院')+'复议 '+(v.count?v.count.slice(0,2).join('∶')+' ':'')+esc(outcome(v))+'</span>').join('');
  const prior=blockedRule(r);
  const extra=prior&&prior!==rolls(r)[0]?'<span class="oldRule">规则曾被否决 '+(prior.count?prior.count.slice(0,2).join('∶'):'')+'</span>':'';
  return '<span class="voteSummary">'+esc(shortVote(r))+'</span>'+extra;

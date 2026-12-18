@@ -18,7 +18,11 @@
     <select id="tradeOwner" aria-label="持有人"></select>
     <button id="tradeReset">重置</button>
    </div>
-   <div id="tradeCaption"></div><div id="activityTable"></div>
+   <div id="tradePlot" class="tech" hidden>
+<div class="tool"><b>按交易日 · 买卖笔数</b><select id="tradeSymbol" aria-label="精确选择股票代码"></select><span style="color:#07847c">■ 买入</span><span style="color:#bd542f">■ 卖出</span><span style="color:#365cb6">● 收盘价（右轴）</span></div>
+<div id="seriesGraph" class="chartScroll"></div><b id="seriesDay"></b><p id="seriesNote"></p>
+<details><summary>导入本机 Choice 收盘价</summary><p>选择 quotes.py --choice 生成的 choice-close.json，仅保留在本页内存中，刷新后清除。</p><input id="localPrice" type="file" accept=".json"></details>
+</div><div id="tradeCaption"></div><div id="activityTable"></div>
   </div>
   <div id="tradeSources"></div>
  </div>

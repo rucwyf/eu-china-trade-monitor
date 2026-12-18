@@ -39,10 +39,42 @@ def reconsideration(row,us):
         v=us["rolls"][key]
         if v.get("rule") or not re.search("over.*rid.*veto|objections of the president|notwithstanding the veto",v["q"],re.I):continue
         result=v.get("result","")
-        if result not in ("Passed","Failed","Agreed to","Rejected"):continue
-        passed=result in ("Passed","Agreed to")
+        if not re.search(r"passed|failed|agreed to|rejected|sustained|overridden",result,re.I):continue
+        passed=not re.search(r"failed|rejected|not agreed|sustained",result,re.I)
         stage="推翻否决未通过" if not passed else ("众院推翻否决" if key[0]=="H" else "参院推翻否决")
         yield dict(date=v["date"],label=stage,stage=stage,kind="override",key=key)
+
+def senate(data,fetch,year):
+    congress=data['bills']['congress']
+    session=year-(1789+2*(congress-1))+1
+    if session not in (1,2):return
+    us=data['usVotes']
+    root=ET.fromstring(fetch(f'https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_{congress}_{session}.xml',2))
+    if root.findtext('congress')!=str(congress) or root.findtext('congress_year')!=str(year):raise ValueError('Senate menu mismatch')
+    for node in root.findall('votes/vote'):
+        if not re.search(r'overrid.*veto|objections of the president',votes.value(node,'question')+' '+votes.value(node,'title'),re.I):continue
+        match=re.fullmatch(r'([A-Za-z.\s]+)\s*(\d+)',votes.value(node,'issue'))
+        if not match:continue
+        ref=votes.identifier(*match.groups())
+        if not ref:continue
+        key=f"S{year}-{int(node.findtext('vote_number')):04d}"
+        links=us['links'].setdefault(ref,[])
+        if not us['rolls'].get(key,{}).get('ballots'):
+            date=datetime.strptime(node.findtext('vote_date')+'-'+str(year),'%d-%b-%Y').date().isoformat()
+            rec=dict(date=date,q=votes.value(node,'question'),result=votes.value(node,'result'),
+                     count=[int(node.findtext('vote_tally/'+x)) for x in ['yeas','nays']]+[None,None])
+            us['rolls'][key]=rec
+            if key not in links:links.insert(0,key)
+            detail=votes.parse_roll(key,fetch(votes.url(key,congress),2))
+            if rec['count'][:2]!=detail['count'][:2]:raise ValueError('Senate tally changed')
+            codes={tuple(v):i for i,v in enumerate(us['members'])}
+            for bucket in detail['ballots']:
+                for i,m in enumerate(bucket):
+                    if m not in codes:
+                        codes[m]=len(us['members']);us['members'].append(m)
+                    bucket[i]=codes[m]
+            rec.update(detail)
+        if key not in links:links.insert(0,key)
 
 def refresh(data,fetch):
     bills=data["bills"]
@@ -65,6 +97,12 @@ def refresh(data,fetch):
             signals[name]=now
         except Exception as exc:
             print(name,"notice unavailable",str(exc)[:110]);failures.append(name)
+    if data.get('usVotes',{}).get('members'):
+        try:
+            senate(data,fetch,datetime.now(timezone(timedelta(hours=-5))).year)
+            signals['参院']=now
+        except Exception as exc:
+            print('Senate veto menu',str(exc)[:100]);failures.append('参院')
     signals["failed"]=failures
     for ref,row in rows.items():
         for event in reconsideration(row,data.get("usVotes",{})):
@@ -72,15 +110,21 @@ def refresh(data,fetch):
     for ref,events in items.items():
         if ref not in rows:continue
         row=rows[ref]
-        if row[3] in ("已成法","未通过或终止"):continue
+        if row[3] in ("已成法","口袋否决","推翻否决后成法") or "pocket veto" in row[7].lower():continue
         ordered=sorted(events.values(),key=lambda e:(e["date"],["veto","message","debate","override"].index(e["kind"])))
         event=ordered[-1]
-        if row[4]>event["date"] and row[3] not in ("送交总统","两院已表决"):continue
-        if event["kind"]!="override" and row[3] in ("推翻否决未通过","众院推翻否决","参院推翻否决"):continue
+        if row[3]=="推翻否决未通过" and row[4]>event["date"]:continue
+        if event["kind"]!="override" and row[4]>event["date"] and row[3] not in ("送交总统","两院已表决"):continue
+        if event["kind"]!="override" and row[3] in ("推翻否决未通过","众院推翻否决","参院推翻否决","两院推翻否决"):continue
         stage=event["stage"]
         if {"众院推翻否决","参院推翻否决"}<={e["stage"] for e in ordered}:stage="两院推翻否决"
-        row[3:5]=[stage,event["date"]]
-        row[7]="最新核验："+event["label"]+"。"
+        if row[3]=="两院推翻否决" and stage!="推翻否决未通过":stage=row[3]
+        if stage=="两院推翻否决":stage="推翻否决后成法"
+        row[3:5]=[stage,max(row[4],event["date"])]
+        row[7]="最新核验："+("两院推翻总统否决，法案已成法" if stage=="推翻否决后成法" else event["label"])+"。"
+    closed={"推翻否决后成法","已成法","口袋否决","未通过或终止","推翻否决未通过","两院推翻否决"}
+    bills["rows"]=sorted((r for r in rows.values() if r[3] not in closed),key=lambda r:r[4],reverse=True)
+    bills["archive"]=sorted((r for r in rows.values() if r[3] in closed),key=lambda r:r[0])
     print("Veto records",len(items),"failed",failures)
 
 if __name__=="__main__":
