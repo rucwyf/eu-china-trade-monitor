@@ -1,0 +1,35 @@
+#positions,#trades,#activityPanel[hidden],#activityFilters [hidden]{display:none!important}
+#activityMetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:17px 0}
+#activityMetrics span{padding-left:16px;border-left:1px solid var(--line);color:#536a7e;font-size:13px}
+#activityMetrics span:first-child{padding:0;border:none}
+#activityMetrics b{display:block;color:#173b56;font:600 28px/1.45 Arial}
+#activityMetrics span:first-child b{color:#006c60}
+#activityMetrics span:nth-child(2) b{color:#a14a24}
+#activityFilters,.portLinks{display:flex;flex-wrap:wrap;gap:8px;padding:15px}
+#activityFilters input{flex:1;min-width:210px}
+#tradeCaption,#tradeSources{font-size:13px;color:#546b7e;padding:0 16px 14px}
+#tradeSources{padding:15px 5px}
+#activityTable small,.txDetail small{display:block;color:#526b7c;font-size:12px;line-height:1.7}
+#activityTable td{white-space:normal;overflow-wrap:anywhere}
+#activityTable td:first-child{min-width:120px}
+.tradeBadge{display:inline-block;padding:4px 7px;border-radius:6px;background:#eaf1f6;color:#40586f;font-size:13px;font-weight:600;line-height:1.45}
+.tradeBadge.purchase{background:#def4ec;color:#006559}
+.tradeBadge.sold{background:#fce9e5;color:#a13723}
+.tradeBadge.review{background:#fcf0d9;color:#8c501b}
+.portLinks{padding:0;margin:10px 0}
+.portLinks button,#activityAlt{color:#006c60;background:#eff8f6;border:1px solid #c7e5df;padding:7px 9px}
+.portLinks button{flex:1;width:auto;white-space:normal;text-align:center;font-size:13px}
+.txDetail article{margin:12px 0;border-top:1px solid #dce6ea;padding:12px 0 0}
+.txDetail input{width:100%}
+.txDetail .stockJump{flex-wrap:wrap}
+.txDetail article p{font-size:13px}
+.txDetail h2 small{font-size:15px}
+@media(max-width:760px){
+ #activityFilters,#activityMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #activityMetrics span:nth-child(3){padding:0;border:none}
+ #activityFilters input{grid-column:1/-1;min-width:0}
+ #activityFilters select{max-width:100%}
+ #activityTable td:nth-child(3){grid-column:auto}
+ #activityAlt{white-space:nowrap;font-size:12px}
+ .portLinks button{padding:6px 3px}
+}

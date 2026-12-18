@@ -181,10 +181,10 @@ class Senate:
             req.add_header("X-Requested-With","XMLHttpRequest")
         with self.opener.open(req,timeout=45) as f:return f.geturl(),f.read()
 
-    def search(self,year):
+    def search(self,year,types='[7]'):
         entries=[]
-        for offset in range(0,600,100):
-            fields=dict(start=offset,length=100,draw=1,report_types='[7]',filer_types='[1]',submitted_start_date=f'01/01/{year+1} 00:00:00',submitted_end_date='',candidate_state='',senator_state='',office_id='',first_name='',last_name='')
+        for offset in range(0,1500,100):
+            fields=dict(start=offset,length=100,draw=1,report_types=types,filer_types='[1]',submitted_start_date=f'01/01/{year+1} 00:00:00',submitted_end_date='',candidate_state='',senator_state='',office_id='',first_name='',last_name='')
             fields.update({'search[value]':'','search[regex]':'false','order[0][column]':4,'order[0][dir]':'desc'})
             result=json.loads(self.request(HOME+'report/data/',fields)[1])
             entries+=result['data']

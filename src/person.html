@@ -1,5 +1,27 @@
 <section id="personArea" hidden>
  <div id="people-us" hidden></div><div id="people-eu" hidden></div>
+ <div id="positions" hidden></div><div id="trades" hidden></div>
+ <div id="activityPanel" hidden>
+  <div class="panel stockOverview">
+   <div class="stockHeading"><div><strong id="activityLead"></strong><small id="activityDates"></small></div><button id="activityAlt"></button></div>
+   <div id="activityMetrics"></div>
+   <div class="stockNote" id="activityNote"></div>
+  </div>
+  <div class="panel">
+   <div id="activityFilters">
+    <input type="search" id="tradeQ" aria-label="股票、姓名或选区" placeholder="股票代码、公司、议员姓名或选区">
+    <select id="tradeKind" aria-label="资产类型"><option value="">股票及期权</option><option value="stock">股票</option><option value="option">全部期权</option><option value="C">看涨期权</option><option value="P">看跌期权</option></select>
+    <select id="tradeAction" aria-label="买卖或持仓状态"></select>
+    <select id="tradeTime" aria-label="时间范围"><option value="30">近 30 天</option><option value="7">近 7 天</option><option value="90">近 90 天</option><option value="0">全部日期</option></select>
+    <select id="tradeClock" aria-label="日期口径"><option value="filed">按披露日</option><option value="day">按交易日</option></select>
+    <select id="tradeChamber" aria-label="院别"><option value="">两院</option><option>众议院</option><option>参议院</option></select>
+    <select id="tradeOwner" aria-label="持有人"></select>
+    <button id="tradeReset">重置</button>
+   </div>
+   <div id="tradeCaption"></div><div id="activityTable"></div>
+  </div>
+  <div id="tradeSources"></div>
+ </div>
  <div id="holdings" hidden>
   <div class="panel stockOverview">
    <div class="stockHeading"><div><strong>年度股票披露</strong><small id="stockScope"></small></div><select aria-label="报告年度" id="stockYear"></select></div>

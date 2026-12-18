@@ -63,6 +63,7 @@ function memberStocks(x,idx){
   (!groups.length?'<p>'+(report?'该报告未提取到符合条件的股票。':'当前数据没有匹配到本年度报告。')+'不能据此认定没有持股。</p>':'')+'</div>';
  const root=stockCard(heading(x)+' · 股票持仓',content,groups,'查找持仓中的股票',positionList,g=>ownersOf(g.list[0].ticker,idx));
  root.querySelector('.toBio').onclick=()=>profile(x);
+ addActivityLinks(root,x);
 }
 async function openPortfolio(x){
  try{await readStocks()}catch{modal('年度股票持仓','数据暂未加载。'+link(stockPortal(x),'前往官方披露系统'));return}
@@ -75,7 +76,8 @@ function ownersOf(ticker,idx,subset=null){
   return {list,x,search:normal([heading(x),x.name,x.alias,x.area,x.code,party(x)].join(' ')),label:'<strong>'+esc(heading(x))+'</strong> '+esc(x.name)};
  }).sort((a,b)=>a.x.name.localeCompare(b.x.name));
  const content='<h2>'+esc(cnStock[ticker]||ticker)+'</h2><p>'+esc(rows[0].name)+'</p><div class="stockStrip"><b>'+idx.year+' 年末 · '+groups.length+' 名议员披露</b><p>众议院 '+groups.filter(g=>stockParty(g.x)==='众议院').length+' 人　参议院 '+groups.filter(g=>stockParty(g.x)==='参议院').length+' 人</p>'+(subset?'<small>沿用列表中的院别、党派及持有人筛选。</small>':'')+'</div>';
- stockCard(tickerName(ticker)+' · 申报议员',content,groups,'在持有人中查找议员',g=>'<small>'+esc([g.x.role,g.x.area,party(g.x),g.list[0].report.filed+' 申报'].join(' · '))+'</small>'+positionList(g),g=>memberStocks(g.x,idx));
+ const root=stockCard(tickerName(ticker)+' · 申报议员',content,groups,'在持有人中查找议员',g=>'<small>'+esc([g.x.role,g.x.area,party(g.x),g.list[0].report.filed+' 申报'].join(' · '))+'</small>'+positionList(g),g=>memberStocks(g.x,idx));
+ addActivityLinks(root,null,ticker);
 }
 function stocksHelp(){
  modal('议员持仓 · 统计口径','<div class="uDetail"><h3>如何解读</h3><p>'+stockNote+'</p><p>众议院读取 Schedule A，参议院读取 Part 3。采用匹配到的最新年度报告或修订本，只计有正值区间的股票。代码按申报原文保留，少量按公司名匹配的股票会注明，Alphabet 未区分类别的记录单列。众议院持有人栏为选填，留空归入“未注明”。基金、期权、债券、无法明确识别的条目不纳入。交易披露不能单独证明期末仍持有。</p><h3>覆盖与缺失</h3><p>使用当前名册，部分历史任职、纸质申报、修正申报及缺失字段可能未覆盖。申报或识别不完整的议员可能出现在“按议员查”，但未必能出现在反向持有人名单。详情可核对来源。</p><p>披露报告使用受限，请遵守官方规定，勿用于商业用途、个人信用评级或募资。</p></div>');
@@ -106,6 +108,7 @@ function stockList(){
   table('stockTable',['议员姓名','院别 / 选区','党派','披露股票数','股票代码示例','申报日期'],groups,({x,list,n,report})=>[
    '<strong>'+esc(heading(x))+'</strong><small>'+esc(x.name)+'</small>',esc(x.role)+'<small>'+esc(district(x))+'</small>',mark(x),n?n+' 只':report?.paper?'扫描件':report?.pending?'待提取':report?'未提取到':'未匹配报告',esc([...new Set(list.map(a=>tickerName(a.ticker)))].slice(0,4).join(' · '))||'—',esc(report?.filed||'—')
   ],g=>memberStocks(g.x,idx));
+ addActivityLinks(root,null,ticker);
  }
 }
 function stockOverview(){
