@@ -1,0 +1,27 @@
+name: Historical disclosure backfill
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [rep-2013-2018, rep-2019-2020, rep-2021-2022, rep-2023-2023, rep-2024-2024, rep-2025-2026, sen-2012-2018, sen-2019-2022, sen-2023-2024, sen-2025-2026]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt 'pdfplumber>=0.11.7,<0.12' 'pypdfium2>=4.30,<6'
+      - run: python -u src/disclosure_archive.py ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: disclosures-${{ matrix.group }}
+          path: archive-output/*.json
+          if-no-files-found: error
+          retention-days: 3

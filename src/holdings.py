@@ -81,8 +81,8 @@ def house_rows(raw,year):
             page.close()
             if page.page_number==1:
                 head=' '.join(t['text'] for t in w[:150])
-                if f'Filing Year: {year}' not in head or 'Status: Member' not in head:raise ValueError("unrecognized report")
-            header=next((i for i,t in enumerate(w) if t['text']=='Owner' and i+4<len(w) and w[i+1]['text']=='Value' and w[i+2]['text']=='of' and w[i+3]['text']=='Asset'),None)
+                if f'filing year: {year}' not in head.lower() or 'status: member' not in head.lower():raise ValueError("unrecognized report")
+            header=next((i for i,t in enumerate(w) if t['text'].lower()=='owner' and i+4<len(w) and w[i+1]['text'].lower()=='value' and w[i+2]['text'].lower()=='of' and w[i+3]['text'].lower()=='asset'),None)
             if header is None:
                 if seen or page.page_number>1:break
                 if 'None disclosed.' in head:seen=True
@@ -110,7 +110,7 @@ def house_rows(raw,year):
                     current=['',{'SP':'P','DC':'C','JT':'J','':'S'}.get(tag,'U'),value]
                 if not current:continue
                 current[0]+=' '+left
-                if '[ST]' in current[0] and money(current[2]):
+                if (('[ST]' in current[0]) or (year<=2017 and re.search(r'\([A-Z.\-]{1,6}\)$',current[0]) and not re.search(r'\b(?:bonds?|options?|trust|notes?|fund|ETF|call|put|LP)\b',current[0],re.I))) and money(current[2]):
                     asset=current[0].split('[ST]')[0].split('⇒')[-1].strip()
                     result=re.search(r'\(([A-Za-z.-]{1,9})\)\s*$',asset)
                     if result:
