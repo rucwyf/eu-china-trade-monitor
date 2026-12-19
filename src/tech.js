@@ -4,7 +4,7 @@ const partyText={R:'共和党',D:'民主党',RD:'两党',I:'独立人士','':'�
 const nums=items=>'<div class="nums">'+items.map(([a,b])=>'<div>'+esc(a)+'<b>'+esc(String(b))+'</b></div>').join('')+'</div>';
 const techLink=(url,label)=>/^https:\/\//.test(url)?link(url,label):'';
 const committeeUrl='https://chinaselectcommittee.house.gov/media/letters',screenUrl='https://www.trade.gov/consolidated-screening-list';
-const howTech='<h3>口径与来源</h3><p>行政端使用 '+link(screenUrl,'商务部 CSL')+' 当前名录和 '+link('https://www.federalregister.gov/agencies/industry-and-security-bureau','BIS 联邦公报')+'。名单以地址国家代码筛选，包含港澳，按记录计数。名单用途不同，许可、证券投资和最终用途限制须分别核对。</p><p>国会端汇总 2018 年以来的 '+link('https://www.govinfo.gov/app/collection/CHRG','GovInfo 听证记录')+'、议员与委员会公开信，并从 '+link(committeeUrl,'众院中国问题特别委员会')+' 的函件、调查报告和听证目录按科技词筛选，另补录部分参院银行委员会函件及传票。按网址去重，听证采用召开日，函件优先使用公开日。部分更早听证在事后才公布全文。党派按标题、摘要中的议员名、党籍或 bipartisan 字样归类，未核实归属只计入总压力。跨机构重复、漏抓及委员会选样偏差均可能影响结果。</p><p>样本计量监督活动和清单扩张。行政清单存量、放松措施和许可个案不计入扩张分数。议员投票样本与新增规则方向须人工复核。所有指数均为本站研究口径。</p>';
+const howTech='<h3>口径与来源</h3><p>行政端使用 '+link(screenUrl,'商务部 CSL')+' 当前名录和 '+link('https://www.federalregister.gov/agencies/industry-and-security-bureau','BIS 联邦公报')+'。名单以地址国家代码筛选，包含港澳，按记录计数。名单用途不同，许可、证券投资和最终用途限制须分别核对。</p><p>国会端汇总 2018 年以来的 '+link('https://www.govinfo.gov/app/collection/CHRG','GovInfo 听证记录')+'、议员与委员会公开信，并从 '+link(committeeUrl,'众院中国问题特别委员会')+' 的函件、调查报告和听证目录按科技词筛选，补查参院银行、商务、国土安全与政府事务等委员会、议员公开信和听证全文。新增参院银行、商务委员会听证和银行委员会两党新闻页按日筛查，其他参院来源为历史补录。含涉及出口管制、投资审查和技术安全的综合听证。按网址去重，听证采用召开日，函件优先使用公开日。部分更早听证在事后才公布全文。党派按标题、摘要中的议员名、党籍或 bipartisan 字样归类，未核实归属只计入总压力。跨机构重复、漏抓及委员会选样偏差均可能影响结果。</p><p>样本计量监督活动和清单扩张。行政清单存量、放松措施和许可个案不计入扩张分数。议员投票样本与新增规则方向须人工复核。所有指数均为本站研究口径。</p>';
 let tReady;
 async function showTech(id){
  const title=techTitle[id];document.querySelector('h1').textContent=title;document.title=title+' · 贸易防御观察';
@@ -17,7 +17,7 @@ async function showTech(id){
  try{await tReady}catch{tReady=null;$('asof').textContent='数据加载失败，请重试';return}
  if($(id).hidden||$('techArea').hidden)return;
  const a=window.TECH;
- $('asof').textContent='北京核对时间　清单 '+a.cslTime+' · 公报 '+a.frTime+' · 监督目录 '+a.eventsTime+(a.failed.length?' · 部分源沿用上次记录 '+a.failed.join(' / '):'');
+ $('asof').textContent='北京核对时间　清单 '+a.cslTime+' · 公报 '+a.frTime+' · 监督目录 '+a.eventsTime+' · 参院目录 '+(a.senateTime||'2026-12-19')+(a.failed.length?' · 部分源沿用上次记录 '+a.failed.join(' / '):'');
  for(const k in techTitle)$(k).replaceChildren();
  if(id==='controls')return controlView(a);
  const book=window.LAWBOOK.bills;
@@ -41,35 +41,40 @@ function controlView(a){
  $('ctView').onchange=()=>{$('ctQ').value='';render(true)};
  for(const k of ['ctQ','ctKind','ctRegion'])$(k).oninput=()=>render();render(true);
 }
+/*ballots.js*/
 function hawkView(a,bills){
  const members=window.PEOPLE.rows.filter(x=>['众议员','参议员'].includes(x.role));
  const plans=bills.filter(b=>b.code.length===2&&!['已成法','未通过或终止'].includes(b.r[3]));
- $('hawk').innerHTML='<div class="panel"><h3>过往表决与潜在政策支持</h3><div class="tool"><select id="hPlan" aria-label="拟议政策"><option value="">全部科技管制政策</option></select></div><p id="hExplain"></p><div id="hStats"></div><p>2018 年以来纳入 '+a.samples.filter(v=>v[3].includes('house.gov')).length+' 次众院、'+a.samples.filter(v=>v[3].includes('senate.gov')).length+' 次参院点名投票。票数较少，尤其是参院，请结合逐票明细阅读。历史点名票经过筛选，新表决需核实方向后补入。</p><details><summary>查看投票样本及算法</summary><p>鹰派指数 = 100 × 赞成票 / 有效票。仅取经核对的单项点名表决，含以外国对手或高风险供应商为对象的政策代理，以及外资审查、高校拨款、汽车供应链、谈判指示和预算修正案等间接指标。缺席和未表态不计。倾向分使用加一平滑，同领域票权重 2，其他票权重 1，即 100 ×（加权赞成 + 1）/（加权有效 + 2）。无票不估计。主提、联署另列，不重复加分。跨届按议员身份合并，样本少，不能解读为通过概率。</p>'+a.samples.map(s=>'<p>'+s[0]+'　'+link(s[3],s[1])+'</p>').join('')+'</details></div>'+
- '<div class="panel"><div class="tool"><input id="hQ" placeholder="议员姓名、州或选区"><select id="hRole"><option value="">两院</option><option>众议员</option><option>参议员</option></select><select id="hParty"><option value="">全部党派</option><option value="D">民主党</option><option value="R">共和党</option><option value="I">独立人士</option></select><select id="hMin"><option value="0">全部样本</option><option value="1">至少 1 票</option><option value="2">至少 2 票</option><option value="3">至少 3 票</option></select></div><div id="hRows"></div></div>';
+ $('hawk').innerHTML='<div class="panel"><h3>过往表决与潜在政策支持</h3><div class="tool"><select id="hMode" aria-label="计分范围"><option value="base">默认 · 全院与委员会</option><option value="floor">仅全院政策表决</option><option value="wide">扩展 · 含间接与程序信号</option></select><select id="hPlan"  aria-label="拟议政策"><option value="">全部科技管制政策</option></select></div><p id="hExplain"></p><div id="hStats"></div><p id="vNote"></p><details><summary>查看投票样本及算法</summary><p>鹰派指数 = 100 × 支持票 / 有效票。默认计入政策方向可判读的全院表决，以及委员会是否报出法案的点名表决。包含以外国对手为对象的限制、外资审查、拨款条件、谈判指示和预算修正案等代理指标。同人同案优先全院票。扩展模式加入间接和程序信号，搁置动议按反向计分。缺席、未表态、仅供记录的代理票和口头表决不计分。</p><p>倾向分 = 100 ×（加权支持 + 1）/（加权有效 + 2），同领域权重 2，其他为 1。无票不估计。跨届按议员身份合并，不能解读为通过概率。参院样本仍少，尤其是未参加相关委员会的议员。</p></details></div>'+
+ '<div class="panel"><div class="tool"><input id="hQ" placeholder="议员姓名、州或选区"><select id="hRole"><option value="">两院</option><option>众议员</option><option>参议员</option></select><select id="hParty"><option value="">全部党派</option><option value="D">民主党</option><option value="R">共和党</option><option value="I">独立人士</option></select><select id="hMin"><option value="0">全部样本</option><option value="1">至少 1 票</option><option value="2">至少 2 票</option><option value="3">至少 3 票</option></select></div><div id="hRows"></div></div>'+
+ '<div class="panel"><h3>逐票核对 · 哪些表决进入指数？</h3><p>原 83 次关联记名表决由法案号匹配。复核后，12 次计入默认指数，39 次是程序表决，20 次是综合法案，9 次非专项，3 次仅作间接信号。原指数的 13 次中有 10 次来自此表，其余 3 次是另查的参院决议和修正案。复核新增两项众院政策票，涉及中国物流平台和电信设备。另补查委员会、修正案及综合法案。新票需核实方向后计分。</p><div class="tool"><select id="vScope"><option value="">全部核对记录</option><option value="old">原 83 次关联表决</option><option value="prev">原指数 13 次</option><option value="core">现默认计分</option><option value="out">默认排除</option></select><select id="vHouse"><option value="">两院</option><option>参院</option><option>众院</option></select><select id="vGroup"><option value="">全部分类</option></select><input type="search" id="vSearch" placeholder="年份、法案号或表决事项"></div><p id="vSize"></p><div id="vRows"></div></div>';
+ voteAudit(a);
  for(const b of plans)option('hPlan',b.r[0],b.r[0]+' · '+b.code[1]);
  function draw(){
+  const pool=ballotPool(a,$('hMode').value),sen=pool.filter(v=>v[6]==='参院').length;
+  $('vNote').textContent='计分范围共 '+pool.length+' 次 · 参院 '+sen+' 次 · 众院 '+(pool.length-sen)+' 次。参院委员会表决只覆盖委员。页面下方可核对完整表决库。';
   const plan=plans.find(b=>b.r[0]===$('hPlan').value),q=$('hQ').value.trim().toLowerCase();
   const domain=!plan?'':/软件|应用程序/.test(plan.code[1])?'软件':/采购|光收发器|电脑/.test(plan.code[1])?'设备':'';
   $('hExplain').textContent=plan?plan.code[1]+'。'+(domain?'提高'+domain+'类表决的权重。':'无同领域直接投票，沿用一般科技管制倾向。'):'选择一项拟议政策查看议员支持倾向。点开议员可核对每张票。';
   const rows=[];
   for(const x of members){
    if($('hRole').value&&x.role!==$('hRole').value||$('hParty').value&&x.party!==$('hParty').value||![x.name,x.zh,x.alias,x.code,x.area].join(' ').toLowerCase().includes(q))continue;
-   const votes=a.samples.filter(v=>v[4][x.id]!=null),n=votes.length;
+   const votes=scoredVotes(pool,x.id),n=votes.length;
    if(n<+$('hMin').value)continue;
    let y=0,w=0,s=0;
-   for(const v of votes){const t=v[2]===domain?2:1;y+=v[4][x.id];w+=t;s+=t*v[4][x.id]}
+   for(const v of votes){const t=v[2]===domain?2:1;const support=v[9]<0?1-v[4][x.id]:v[4][x.id];y+=support;w+=t;s+=t*support}
    rows.push({x,n,y,votes,hawk:n?Math.round(100*y/n):null,score:n?Math.round(100*(s+1)/(w+2)):null,role:plan?.r[6].some(p=>p[3]===x.id)?'主提':plan?.sign[x.id]?'联署':'—'});
   }
   rows.sort((a,b)=>(b.score??-1)-(a.score??-1)||b.n-a.n);
   $('hStats').innerHTML=nums([['当前议员',rows.length],['有投票样本',rows.filter(r=>r.n).length],['仅一票',rows.filter(r=>r.n===1).length],['无可比票',rows.filter(r=>!r.n).length]]);
-  table('hRows',['议员','党派 / 选区','赞成 / 反对','鹰派指数','支持倾向分','所选提案'],rows,r=>['<b>'+esc(r.x.zh||r.x.name)+'</b><small>'+esc(r.x.name)+'</small>',esc((partyText[r.x.party]||r.x.party)+' · '+r.x.code),r.n?r.y+' / '+(r.n-r.y):'无样本',r.hawk??'—',r.score??'—',r.role],r=>modal(r.x.zh||r.x.name,'<div class="uDetail"><h3>逐票依据</h3>'+a.samples.map(v=>'<p>'+v[0]+' · '+(['反对','赞成'][v[4][r.x.id]]||'无有效票')+'　'+link(v[3],v[1])+'</p>').join('')+(plan?'<p>'+link('?bill='+encodeURIComponent(plan.r[0])+'#laws-us',plan.r[0]+' '+plan.code[1])+' · '+r.role+'</p>':'')+'</div>'));
+  table('hRows',['议员','党派 / 选区','支持 / 反对','鹰派指数','支持倾向分','所选提案'],rows,r=>['<b>'+esc(r.x.zh||r.x.name)+'</b><small>'+esc(r.x.name)+'</small>',esc((partyText[r.x.party]||r.x.party)+' · '+r.x.code),r.n?r.y+' / '+(r.n-r.y):'无样本',r.hawk??'—',r.score??'—',r.role],r=>modal(r.x.zh||r.x.name,'<div class="uDetail"><h3>逐票依据</h3>'+pool.map(v=>'<p>'+v[0]+' · '+v[6]+' · '+v[5]+' · '+(['反对','赞成'][v[4][r.x.id]]||(v[10].includes(r.x.id)?'代理票 · 不计':'无有效票'))+(v[4][r.x.id]!=null&&!r.votes.includes(v)?' · 已采用全院票':'')+'　'+link(v[3],v[1])+'</p>').join('')+(plan?'<p>'+link('?bill='+encodeURIComponent(plan.r[0])+'#laws-us',plan.r[0]+' '+plan.code[1])+' · '+r.role+'</p>':'')+'</div>'));
  }
  const directMember=members.find(x=>x.id===new URLSearchParams(location.search).get('person'));if(directMember)$('hQ').value=directMember.name;
- for(const k of ['hPlan','hQ','hParty','hMin','hRole'])$(k).oninput=draw;draw();
+ for(const k of ['hMode','hPlan','hQ','hParty','hMin','hRole'])$(k).oninput=draw;draw();
 }
 function techEvents(a){
  const weights={'听证会':1,'调查函':1,'调查报告':2,'立法监督':2,'传票':3};
- const oversight=new Map([...a.historyEvents,...a.events].map(r=>[r[4].replace(/\/$/,''),r]));
+ const oversight=new Map([...a.historyEvents,...a.events,...(a.senateEvents||[])].map(r=>[r[4].replace(/\/$/,''),r]));
  const events=[...oversight.values()].map(([day,kind,title,p,url])=>({day,kind,title,p,url,w:weights[kind]}));
  for(const r of a.fr.concat(a.frHistory))events.push({day:r[0],kind:r[1],title:r[2],url:r[5],w:r[1]==='清单新增'?1:0});
  const bills=new Map(a.bills.map(r=>[r[5],r]));
@@ -79,12 +84,13 @@ function techEvents(a){
   events.push({day,kind:restrict?'限制性提案':'法案候选',title:ref+' · '+title,url,note,p,w:0});
  }
  for(const [day,kind,title,url] of a.actions)events.push({day,kind,title,url,w:0});
- for(const [day,title,,url] of a.samples)events.push({day,kind:'鹰派指数表决',title,url,w:0});
+ for(const v of [...a.samples,...(a.otherVotes||[])])events.push({day:v[0],kind:a.samples.includes(v)?'鹰派指数表决':'其他记名表决',title:v[1],url:v[3],note:v[5]+' · '+voteWhy(v),w:0});
+ for(const e of events)e.chamber=voteSource(e.url);
  return events;
 }
-function monthsTech(a,span){
+function monthsTech(a,span,chamber=""){
  const series=[],stop=[a.eventsTime,a.frTime,window.LAWBOOK.checkedBJ].sort()[0].slice(0,7);
- const events=techEvents(a);
+ const events=techEvents(a).filter(e=>!chamber||!e.w||e.p===undefined||e.chamber===chamber);
  for(let i=0;i<600;i++){
   const month=new Date(Date.UTC(2018,i,1)).toISOString().slice(0,7);if(month>stop)break;
   const raw=events.filter(e=>e.day.startsWith(month)),all=series.slice(Math.max(0,i-span+1)).flatMap(r=>r.raw).concat(raw);
@@ -114,25 +120,25 @@ function policyChart(series,keys){
  return out+'</svg></div>';
 }
 function coverageTable(events){
- const columns=['限制性提案','法案候选','鹰派指数表决','听证会','调查函','调查报告','立法监督','传票','清单新增'];
+ const columns=['限制性提案','法案候选','鹰派指数表决','其他记名表决','听证会','调查函','调查报告','立法监督','传票','清单新增'];
  const years=[...new Set(events.map(e=>e.day.slice(0,4)))].sort();
  return '<details><summary>逐年样本量与来源范围</summary><div class="scroll"><table class="uTable"><thead><tr>'+['年份',...columns].map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+years.map(y=>'<tr><td>'+esc(y)+'</td>'+columns.map(k=>'<td data-label="'+k+'">'+events.filter(e=>e.day.startsWith(y)&&e.kind===k).length+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><p>0 表示该年样本未检出。2018 至 2022 年主要来自 GovInfo 听证记录及议员公开信，2023 年起另纳入众院中国问题特别委员会目录。法案、历史补录和新增清单按各自口径计数。最新年份尚未结束。</p></details>';
 }
 function panelView(id,a){
  const gap=id==='gap';
- $(id).innerHTML='<div class="panel"><div class="tool"><b>月度观察</b><select id="tSpan"><option value="3">滚动 3 个月</option><option value="1">当月</option><option value="6">滚动 6 个月</option></select><select id="tMonth" aria-label="观察月"></select>'+(gap?'':'<select id="tLines"><option>总体与行政</option><option>两党与共识</option></select>')+'</div><div id="tNumbers"></div><div id="policyChart"></div><p>点击图中月份查阅窗口内的原始事件。最后一个月可能不完整。</p>'+coverageTable(techEvents(a))+'<details><summary>计分公式与样本范围</summary><p>国会压力 C 按听证、调查函各 1，调查报告、法定监督各 2，传票 3 加总。共和党、民主党分别计入可识别的本党和联名事件。共识 = 两党共同事件权重 / 可辨党派事件权重 × 100，无分母留空。只反映样本内共同参与度。</p><p>行政强度 A 取 BIS 公报中确认有对华 EL 或 UVL 新增的文件数，同一文件多主体只计 1。含增删并行文件，不计撤销、纯修订及待核候选，零分表示未识别到新增。两侧均按 100 × 月均值 /（月均值 + 基准）缩放，国会基准 2，行政基准 2/3，属人为设定，分数对权重敏感。分歧 G = C − A，正值表示国会分数更高。</p>'+howTech+'</details></div>'+
- (gap?'<div class="panel"><h3>分歧上升后，收紧事件是否更常见？</h3><div class="tool"><select id="gapType"><option>绝对分歧 |G| 扩大</option><option>有向差值 G 上升</option></select><select id="gapH"><option value="1">未来 1 个月</option><option value="3">未来 3 个月</option><option value="6">未来 6 个月</option></select></div><div id="gapCompare"></div><p>按月对比上月，分别计算两组在随后完整窗口内至少出现一次指定事件的月份比例。国会端统计提出限制性法案，行政端统计 BIS 清单新增公告。提案不等于成法。剔除未完月和未来窗口不足的月份。</p><details><summary>如何判断显著性和预测力</summary><p>差异为上升组减去其余组。区间与双侧 p 值按线性概率模型和 Newey–West 标准误计算，Bartlett 权重、滞后 6 个月、正态近似。每种分歧定义和滚动期内，对两类事件 × 三个预测期做 Bonferroni 校正，显著性阈值 5%。默认滚动 3 个月、绝对分歧，其他设置供敏感性分析。区间未校正。另按窗口内件数做同口径辅助检验，避免长窗口内每月均有提案时无法比较，按件数检验单独校正。</p><p>逐月回测从 36 个已知结果开始，只使用截至预测月已经走完后续窗口的历史记录，分别用所在组和全样本历史频率预测，均加一平滑。Brier 改善 = 基准均方误差 − 分组均方误差，正值代表加入分歧信号后误差下降。对两者逐期损失差单独做同口径检验。</p></details><p class="warn">回测按事件日回填，历史披露时滞、2023 年起委员会来源扩展及不同阶段覆盖差异都可能影响结果。重叠窗口减少独立信息量。组间关联不等于因果，回测也不代表实时预测表现。</p></div>':'')+
- '<div class="panel"><div class="tool"><b id="eTitle"></b><select id="eScope"><option>当前窗口</option><option>全部历史</option></select><input id="eSearch" type="search" aria-label="检索历史" placeholder="标题、法案号、议员或年份"><select id="eKind"><option value="">全部事件</option></select><select id="eParty"><option value="">全部归属</option><option value="R">共和党参与</option><option value="D">民主党参与</option><option value="RD">两党共同</option></select></div><p id="eInfo"></p><details><summary>样本与计数说明</summary><p>2018 年起筛查 GovInfo 第 115 至 119 届两院法案与联合决议的标题、摘要，覆盖涉华主体和外国对手等间接条款。限制性提案按提出日计，每个案号一次，含不同届、两院平行版本。候选可能只在背景提及，方向未核，不计入收紧事件。历史分类固定，新提案按原始标题同时命中涉华、技术和限制用语初筛。</p><p>关联行动含程序票与综合法案，可能和鹰派指数表决指向同一投票，仅作查阅。议员指数只用选定点名票。法案归属取主提人，法案和投票均不重复计入国会压力。早年函件、非记名行动与未刊发听证覆盖有限，零值表示本样本未检出。</p></details><div id="eventRows"></div></div>';
+ $(id).innerHTML='<div class="panel"><div class="tool"><b>月度观察</b><select id="tSpan"><option value="3">滚动 3 个月</option><option value="1">当月</option><option value="6">滚动 6 个月</option></select><select id="tSource" aria-label="国会压力样本"><option value="">国会压力 · 全部来源</option><option value="参院">压力仅取参院来源</option><option value="众院">压力仅取众院来源</option></select><select id="tMonth"  aria-label="观察月"></select>'+(gap?'':'<select id="tLines"><option>总体与行政</option><option>两党与共识</option></select>')+'</div><div id="tNumbers"></div><div id="policyChart"></div><p>点击图中月份查阅窗口内的原始事件。最后一个月可能不完整。来源筛选只改变监督事件与国会压力，预测目标仍为两院提案和行政新增。</p>'+coverageTable(techEvents(a))+'<details><summary>计分公式与样本范围</summary><p>国会压力 C 按听证、调查函各 1，调查报告、法定监督各 2，传票 3 加总。共和党、民主党分别计入可识别的本党和联名事件。共识 = 两党共同事件权重 / 可辨党派事件权重 × 100，无分母留空。只反映样本内共同参与度。</p><p>行政强度 A 取 BIS 公报中确认有对华 EL 或 UVL 新增的文件数，同一文件多主体只计 1。含增删并行文件，不计撤销、纯修订及待核候选，零分表示未识别到新增。两侧均按 100 × 月均值 /（月均值 + 基准）缩放，国会基准 2，行政基准 2/3，属人为设定，分数对权重敏感。分歧 G = C − A，正值表示国会分数更高。</p>'+howTech+'</details></div>'+
+ (gap?'<div class="panel"><h3>分歧上升后，收紧事件是否更常见？</h3><div class="tool"><select id="gapType"><option>绝对分歧 |G| 扩大</option><option>有向差值 G 上升</option></select><select id="gapH"><option value="1">未来 1 个月</option><option value="3">未来 3 个月</option><option value="6">未来 6 个月</option></select></div><div id="gapCompare"></div><p>按月对比上月，分别计算两组在随后完整窗口内至少出现一次指定事件的月份比例。国会端统计提出限制性法案，行政端统计 BIS 清单新增公告。提案不等于成法。剔除未完月和未来窗口不足的月份。</p><details><summary>如何判断显著性和预测力</summary><p>差异为上升组减去其余组。区间与双侧 p 值按线性概率模型和 Newey–West 标准误计算，Bartlett 权重、滞后 6 个月、正态近似。每种分歧定义和滚动期内，对两类事件 × 三个预测期做 Bonferroni 校正，显著性阈值 5%。默认滚动 3 个月、绝对分歧，其他设置供敏感性分析。区间未校正。另按窗口内件数做同口径辅助检验，避免长窗口内每月均有提案时无法比较，按件数检验单独校正。</p><p>逐月回测从 36 个已知结果开始，只使用截至预测月已经走完后续窗口的历史记录，分别用所在组和全样本历史频率预测，均加一平滑。Brier 改善 = 基准均方误差 − 分组均方误差，正值代表加入分歧信号后误差下降。对两者逐期损失差单独做同口径检验。件数预测比较分组和总体历史平均件数，不做平滑，均方误差改善同样是正值较好。回测期内结果恒定时不报告概率改善的显著性。各检验分组校正，未对切换来源等全部探索性选择统一校正。</p></details><p class="warn">回测按事件日回填，历史披露时滞、2023 年起委员会来源扩展及不同阶段覆盖差异都可能影响结果。重叠窗口减少独立信息量。组间关联不等于因果，回测也不代表实时预测表现。</p></div>':'')+
+ '<div class="panel"><div class="tool"><b id="eTitle"></b><select id="eScope"><option>当前窗口</option><option>全部历史</option></select><input id="eSearch" type="search" aria-label="检索历史" placeholder="标题、法案号、议员或年份"><select id="eKind"><option value="">全部事件</option></select><select id="eChamber"><option value="">全部来源</option><option>参院</option><option>众院</option></select><select id="eParty"><option value="">全部归属</option><option value="R">共和党参与</option><option value="D">民主党参与</option><option value="RD">两党共同</option></select></div><p id="eInfo"></p><details><summary>样本与计数说明</summary><p>2018 年起筛查 GovInfo 第 115 至 119 届两院法案与联合决议的标题、摘要，覆盖涉华主体和外国对手等间接条款。限制性提案按提出日计，每个案号一次，含不同届、两院平行版本。候选可能只在背景提及，方向未核，不计入收紧事件。历史分类固定，新提案按原始标题同时命中涉华、技术和限制用语初筛。</p><p>记名票按官方表决去重，程序票和综合法案可在鹰派指数页查看分类。来源按发布机构或听证文号标识，跨院联名未必有两条记录。议员指数只用选定点名票。法案归属取主提人，法案和投票均不重复计入国会压力。早年函件、非记名行动与未刊发听证覆盖有限，零值表示本样本未检出。</p></details><div id="eventRows"></div></div>';
  const archive=techEvents(a),count=k=>archive.filter(e=>e.kind===k).length;
  let series;
  function detail(){
   const r=series[$('tMonth').selectedIndex];if(!r)return;
   $('tNumbers').innerHTML=nums([['国会压力',r.C],['共和党',r.R],['民主党',r.D],['两党共识',r.joint??'—'],['行政强度',r.A],['政策分歧',r.gap]]);
   const full=$('eScope').selectedIndex,q=$('eSearch').value.toLowerCase().trim();
-  const events=(full?archive:r.all).filter(e=>(!q||[e.day,e.title,e.note,e.kind].join(' ').toLowerCase().includes(q))&&(!$('eKind').value||e.kind===$('eKind').value)&&(!$('eParty').value||e.p?.includes($('eParty').value))).sort((a,b)=>b.day.localeCompare(a.day));
+  const events=(full?archive:r.all).filter(e=>(!$('eChamber').value||e.chamber===$('eChamber').value)&&(!q||[e.day,e.title,e.note,e.kind].join(' ').toLowerCase().includes(q))&&(!$('eKind').value||e.kind===$('eKind').value)&&(!$('eParty').value||e.p?.includes($('eParty').value))).sort((a,b)=>b.day.localeCompare(a.day));
   $('eInfo').textContent='当前匹配 '+events.length+' 条　·　历史样本含 '+count('限制性提案')+' 件限制性提案、'+count('法案候选')+' 件候选、'+count('听证会')+' 场听证、'+count('调查函')+' 封函件、'+count('清单新增')+' 份新增公告';
   $('eTitle').textContent=full?'2018 年以来':r.month+' 窗口 · 监督权重 '+r.x+' / 新增公告 '+r.admin;
-  table('eventRows',['日期','事件','归属','内容','计入指标'],events,e=>[esc(e.day),esc(e.kind),partyText[e.p]||'—',esc(e.title),e.w?(e.p===undefined?'行政 +':'国会 +')+e.w:e.kind==='限制性提案'?'国会结果':e.kind==='鹰派指数表决'?'议员计分':'仅展示'],e=>modal(e.kind,'<div class="uDetail"><h2>'+esc(e.title)+'</h2><p>'+e.day+' · '+(partyText[e.p]||e.kind)+'</p>'+(e.note?'<p>'+esc(e.note)+'</p>':'')+link(e.url,'查看记录')+'</div>'));
+  table('eventRows',['日期','事件','归属','内容','计入指标'],events,e=>[esc(e.day),esc(e.kind),[e.chamber,partyText[e.p]].filter(Boolean).join(' · ')||'—',esc(e.title),e.w?(e.p===undefined?'行政 +':'国会 +')+e.w:e.kind==='限制性提案'?'国会结果':e.kind==='鹰派指数表决'?'议员计分':'仅展示'],e=>modal(e.kind,'<div class="uDetail"><h2>'+esc(e.title)+'</h2><p>'+e.day+' · '+(partyText[e.p]||e.kind)+'</p>'+(e.note?'<p>'+esc(e.note)+'</p>':'')+link(e.url,'查看记录')+'</div>'));
  }
  function test(){
   if(!gap)return;
@@ -140,7 +146,7 @@ function panelView(id,a){
  }
  function draw(){
   const sel=$('tMonth'),prev=sel.value;sel.replaceChildren();
-  series=monthsTech(a,+$('tSpan').value);
+  series=monthsTech(a,+$('tSpan').value,$('tSource').value);
   series.forEach(r=>option('tMonth',r.month,r.month+(r.partial?' · 未完':'')));
   sel.value=series.some(r=>r.month===prev)?prev:series.at(-2).month;
   $('policyChart').innerHTML=policyChart(series,gap?['gap']:$('tLines').selectedIndex?['R','D','joint']:['C','A']);
@@ -150,7 +156,7 @@ function panelView(id,a){
   if($('eKind').options.length===1)for(const k of new Set(series.flatMap(r=>r.all.map(e=>e.kind))))option('eKind',k,k);
   detail();test()
  }
- $('tSpan').onchange=draw;if(!gap)$('tLines').onchange=draw;else $('gapH').onchange=$('gapType').onchange=test;
- $('eScope').onchange=$('eSearch').oninput=detail;
+ $('tSource').onchange=$('tSpan').onchange=draw;if(!gap)$('tLines').onchange=draw;else $('gapH').onchange=$('gapType').onchange=test;
+ $('eChamber').onchange=$('eScope').onchange=$('eSearch').oninput=detail;
   $('tMonth').onchange=()=>{$('eScope').selectedIndex=0;detail()};$('eKind').onchange=$('eParty').onchange=detail;draw();
 }

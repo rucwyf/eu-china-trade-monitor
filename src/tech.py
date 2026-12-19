@@ -85,10 +85,69 @@ EXTRA=[['2025-04-23','传票','委员会向华为、中兴及关联公司发出�
 ["2025-02-03","调查函","沃伦与霍利要求堵住 DeepSeek 暴露的出口管制漏洞","RD","https://www.banking.senate.gov/newsroom/minority/warren-hawley-call-on-trump-administration-to-quickly-address-export-control-failures-revealed-by-deepseek-breakthrough"],
 ["2025-07-28","调查函","参院民主党议员就恢复对华销售 AI 芯片致函","D","https://www.banking.senate.gov/newsroom/minority/forwarding-top-senate-democrats-sound-alarm-on-administrations-decision-to-resume-ai-chip-sales-to-china"],
 ["2026-12-14","调查函","参院银行委员会两党议员要求防止先进 AI 芯片转运","RD","https://www.banking.senate.gov/newsroom/minority/ahead-of-public-testimony-bipartisan-banking-committee-members-call-on-lutnick-to-take-action-to-prevent-diversion-of-advanced-ai-chips/"]]
+# New events after the manually reconciled archive. Only the first page of each
+# official feed is used for incremental collection; past links survive outages.
+SEN_FEEDS={
+ '银行听证':'https://www.banking.senate.gov/hearings/',
+ '商务听证':'https://www.commerce.senate.gov/hearings/',
+ '银行多数党':'https://www.banking.senate.gov/newsroom/majority-press-releases/',
+ '银行少数党':'https://www.banking.senate.gov/newsroom/minority-press-releases/'}
+def senate_index(raw,feed):
+    doc=html.fromstring(raw.decode('utf8'))
+    doc.make_links_absolute(SEN_FEEDS[feed])
+    valid=0
+    for a in doc.xpath('//h3/a[@href]|//a[contains(@class,"meetings-table__title")]'):
+        url=a.get('href')
+        if not re.match(r'https://www\.(?:banking|commerce)\.senate\.gov/(?:hearings|meetings|newsroom/(?:minority|majority))/[^/?#]+',url):continue
+        title=' '.join(a.text_content().split())
+        day=None
+        for node in list(a.iterancestors())[:6]:
+            text=' '.join(' '.join(node.itertext()).split())
+            if len(text)>2000:break
+            text=re.sub(r'(\d)(?:th|st|rd|nd),',r'\1,',text)
+            for expr,fmt in [(r'\b\d{1,2} [A-Z][a-z]{2} 20\d\d\b','%d %b %Y'),(r'\b[A-Z][a-z]+ \d{1,2}, 20\d\d\b','%B %d, %Y'),(r'\b\d{2}\.\d{2}\.\d{2}\b','%m.%d.%y')]:
+                m=re.search(expr,text)
+                if m:
+                    try:day=str(datetime.strptime(m[0],fmt).date())
+                    except ValueError:continue
+                    break
+            if day:break
+        if not day:continue
+        valid+=1
+        if not re.search(TECH,title,re.I) or re.search('postponed|cancelled|canceled|markup|nomination',title,re.I):continue
+        if not re.search(r'\b(?:china|chinese|PRC|CCP|Nvidia|Huawei|TikTok|ZTE|DeepSeek|H200|AI chips?|export controls?|Salt Typhoon|Volt Typhoon|foreign adversar\w*)\b',title,re.I):continue
+        if feed.endswith('听证'):
+            yield [day,'听证会',title,'',url]
+        elif re.search(r'\b(letter|press(?:es)?|demand\w*|probe\w*|request\w*|urge\w*)\b',title,re.I):
+            yield [day,'调查函',title,'RD' if 'bipartisan' in title.lower() else '',url]
+    if not valid:raise ValueError('Senate index changed')
+def update_senate(db,now):
+    known={r[4].rstrip('/') for r in db['historyEvents']+db['events']}
+    data={r[4].rstrip('/'):r for r in db.get('senateEvents',[]) if r[4].rstrip('/') not in known}
+    for feed,url in SEN_FEEDS.items():
+        try:
+            for row in senate_index(fetch(url,2),feed):
+                key=row[4].rstrip('/')
+                if key in known or not '2026-12-19'<=row[0]<now[:10]:continue
+                if row[1]=='调查函' and key not in data:
+                    body=html.fromstring(fetch(row[4],2).decode('utf8'))
+                    for node in body.xpath('//script|//style|//nav|//footer|//header'):node.drop_tree()
+                    text=' '.join(body.text_content().split())
+                    if not re.search(r'\b(?:letter|wrote|write to)\b',text,re.I) or not re.search(r'\b(?:China|Chinese|PRC|Huawei|TikTok|DeepSeek|ZTE|CCP|Salt Typhoon|Volt Typhoon)\b',text,re.I):continue
+                data[key]=row
+        except Exception as exc:
+            print(feed,exc);db['failed'].append(feed)
+    db['senateEvents']=sorted(data.values(),reverse=True)
+    if not any(k in db['failed'] for k in SEN_FEEDS):db['senateTime']=now
+
 def history_panel(db):
     db.pop('bills119',None)
     db.update(json.loads((ROOT/'src/history.json').read_text('utf8')))
-    db['samples']=json.loads((ROOT/'src/techvotes.json').read_text('utf8'))
+    # Keep the universe and the scoring subset separate, keyed by the official record.
+    records=json.loads((ROOT/'src/techvotes.json').read_text('utf8'))
+    db['samples']=[r for r in records if r[5] in ('政策表决','委员会')]
+    db['otherVotes']=[r for r in records if r[5] not in ('政策表决','委员会')]
+    db['actions']=[r for r in db['actions'] if r[1]!='关联记名行动']
     return db
 
 def main(seed):
@@ -106,6 +165,7 @@ def main(seed):
         except Exception as e:
             print(k,e);db['failed'].append(k)
             if not db.get(k):raise
+    if not seed:update_senate(db,now)
     target.write_text('window.TECH='+json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+';\n','utf8',newline='\n')
     if db['failed']:sys.exit(1)
 if __name__=='__main__':main('--seed' in sys.argv)

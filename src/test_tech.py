@@ -41,3 +41,15 @@ class TechTests(unittest.TestCase):
         alerts.senate(data,lambda url,_:menu if 'vote_menu' in url else roll,2026)
         event=next(alerts.reconsideration(['H.R. 1'],data['usVotes']))
         self.assertEqual(event['stage'],'参院推翻否决')
+
+    def test_senate_index(self):
+        hearing=b'<div><span>17 Dec 2026</span><h3><a href="/hearings/controls/">Oversight of U.S. Export Controls</a></h3></div>'
+        self.assertEqual(list(tech.senate_index(hearing,'银行听证'))[0][:2],['2026-12-17','听证会'])
+        self.assertFalse(list(tech.senate_index(hearing.replace(b'Oversight',b'Postponed: Oversight'),'银行听证')))
+        letter=b'<div>December 1st, 2026<h3><a href="/newsroom/minority/chips/">Bipartisan Letter on AI chips to China</a></h3></div>'
+        self.assertEqual(list(tech.senate_index(letter,'银行少数党'))[0][3],'RD')
+    def test_review_archive(self):
+        panel=tech.history_panel({})
+        self.assertTrue(all(v[5] in ('政策表决','委员会') for v in panel['samples']))
+        self.assertTrue(all(v[5] not in ('政策表决','委员会') for v in panel['otherVotes']))
+        self.assertFalse(any(v[1]=='关联记名行动' for v in panel['actions']))
