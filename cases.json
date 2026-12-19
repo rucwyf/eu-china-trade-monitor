@@ -2,6 +2,228 @@
  "baseline": "2026-12-10",
  "cases": [
   {
+   "no": "R854",
+   "kind": "反倾销",
+   "cn": "赖氨酸",
+   "industry": "化学原料和制品工业",
+   "proc": "反吸收调查",
+   "status": "已结案",
+   "scope": "原产中国",
+   "en": "Lysine",
+   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2865",
+   "events": [
+    {
+     "date": "2026-12-18",
+     "doc": "2026/2809",
+     "stage": "措施变更",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602809",
+     "note": "COMMISSION IMPLEMENTING REGULATION (EU) 2026/2809 of 17 December 2026 amending Implementing Regulation (EU) 2025/1330 imposing a definitive anti-dumping duty and definitively collecting the provisional duty imposed on imports of lysine originating in the People’s Republic of China ",
+     "rate": {
+      "unit": "%",
+      "rows": [
+       [
+        "Meihua Group: — Jilin Meihua Amino Acid Co., Ltd — Xinjiang Meihua Amino Acid Co., Ltd",
+        72.8,
+        "89IE"
+       ],
+       [
+        "Heilongjiang Eppen Biotech Co., Ltd",
+        78.7,
+        "89IF"
+       ],
+       [
+        "Other cooperating companies listed in the Annex",
+        77.5,
+        ""
+       ],
+       [
+        "All other imports originating in the People’s Republic of China",
+        78.7,
+        "8999"
+       ]
+      ],
+      "section": "art_1"
+     },
+     "reviewed": true
+    },
+    {
+     "date": "2026-07-29",
+     "stage": "进口登记",
+     "doc": "2026/1824",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601824",
+     "note": "登记进口"
+    },
+    {
+     "date": "2026-04-30",
+     "stage": "复审或重启立案",
+     "doc": "C/2026/2557",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202602557",
+     "note": ""
+    }
+   ],
+   "codes": [
+    "2309903151",
+    "2309903159",
+    "2309903161",
+    "2309903169",
+    "2309909651",
+    "2309909659",
+    "2309909661",
+    "2309909669",
+    "29224100"
+   ],
+   "milestones": {
+    "defMeasures": "2027-01-30"
+   },
+   "detailDate": "2026-12-18"
+  },
+  {
+   "no": "AD706",
+   "kind": "反倾销",
+   "cn": "赖氨酸",
+   "industry": "化学原料和制品工业",
+   "proc": "原始调查",
+   "status": "已结案",
+   "scope": "原产中国",
+   "en": "Lysine",
+   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2727",
+   "events": [
+    {
+     "date": "2026-12-18",
+     "doc": "2026/2809",
+     "stage": "措施变更",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202602809",
+     "note": "COMMISSION IMPLEMENTING REGULATION (EU) 2026/2809 of 17 December 2026 amending Implementing Regulation (EU) 2025/1330 imposing a definitive anti-dumping duty and definitively collecting the provisional duty imposed on imports of lysine originating in the People’s Republic of China ",
+     "rate": {
+      "unit": "%",
+      "rows": [
+       [
+        "Meihua Group: — Jilin Meihua Amino Acid Co., Ltd — Xinjiang Meihua Amino Acid Co., Ltd",
+        72.8,
+        "89IE"
+       ],
+       [
+        "Heilongjiang Eppen Biotech Co., Ltd",
+        78.7,
+        "89IF"
+       ],
+       [
+        "Other cooperating companies listed in the Annex",
+        77.5,
+        ""
+       ],
+       [
+        "All other imports originating in the People’s Republic of China",
+        78.7,
+        "8999"
+       ]
+      ],
+      "section": "art_1"
+     },
+     "reviewed": true
+    },
+    {
+     "date": "2025-07-11",
+     "stage": "终裁征税",
+     "doc": "2025/1330",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202501330",
+     "note": "",
+     "rate": {
+      "unit": "%",
+      "rows": [
+       [
+        "Meihua Group: — Jilin Meihua Amino Acid Co., Ltd — Xinjiang Meihua Amino Acid Co., Ltd",
+        47.7,
+        "89IE"
+       ],
+       [
+        "Heilongjiang Eppen Biotech Co., Ltd",
+        58.2,
+        "89IF"
+       ],
+       [
+        "Other cooperating companies listed in the Annex",
+        53.1,
+        ""
+       ],
+       [
+        "All other imports originating in the People’s Republic of China",
+        58.2,
+        "8999"
+       ]
+      ],
+      "section": "art_1"
+     },
+     "reviewed": true
+    },
+    {
+     "date": "2025-01-14",
+     "stage": "初裁征税",
+     "doc": "2025/74",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202500074",
+     "note": "",
+     "rate": {
+      "unit": "%",
+      "rows": [
+       [
+        "Meihua Group: — Jilin Meihua Amino Acid Co., Ltd — Xinjiang Meihua Amino Acid Co., Ltd — Meihua Holdings Group., Ltd — Meihua International Trading (Hong Kong) Limited",
+        84.8,
+        "89IE"
+       ],
+       [
+        "Eppen Group: — Heilongjiang Eppen Biotech Co., Ltd — Eppen Asia Pte. Ltd.",
+        58.3,
+        "89IF"
+       ],
+       [
+        "Other cooperating companies listed in the Annex",
+        71.6,
+        ""
+       ],
+       [
+        "All other imports originating in the People’s Republic of China",
+        84.8,
+        "8999"
+       ]
+      ],
+      "section": "art_1"
+     },
+     "reviewed": true
+    },
+    {
+     "date": "2024-10-25",
+     "stage": "进口登记",
+     "doc": "2024/2732",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202402732",
+     "note": "登记进口"
+    },
+    {
+     "date": "2024-05-23",
+     "stage": "立案调查",
+     "doc": "C/2024/3265",
+     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202403265",
+     "note": ""
+    }
+   ],
+   "codes": [
+    "2309903151",
+    "2309903159",
+    "2309903161",
+    "2309903169",
+    "2309909651",
+    "2309909659",
+    "2309909661",
+    "2309909669",
+    "29224100"
+   ],
+   "milestones": {
+    "provMeasures": "2025-01-14",
+    "defMeasures": "2025-07-11",
+    "measExpiryDate": "2030-07-12"
+   },
+   "detailDate": "2026-12-18"
+  },
+  {
    "no": "AD768",
    "kind": "反倾销",
    "cn": "可持续航空燃料",
@@ -2615,38 +2837,6 @@
     "defMeasures": "2027-05-07"
    },
    "detailDate": "2026-09-04"
-  },
-  {
-   "no": "R854",
-   "kind": "反倾销",
-   "cn": "赖氨酸",
-   "industry": "化学原料和制品工业",
-   "proc": "反吸收调查",
-   "status": "在查",
-   "scope": "原产中国",
-   "en": "Lysine",
-   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2865",
-   "events": [
-    {
-     "date": "2026-07-29",
-     "stage": "进口登记",
-     "doc": "2026/1824",
-     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601824",
-     "note": "登记进口"
-    },
-    {
-     "date": "2026-04-30",
-     "stage": "复审或重启立案",
-     "doc": "C/2026/2557",
-     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202602557",
-     "note": ""
-    }
-   ],
-   "codes": [],
-   "milestones": {
-    "defMeasures": "2027-01-30"
-   },
-   "detailDate": "2026-09-03"
   },
   {
    "no": "AD735",
@@ -6794,114 +6984,6 @@
     "measExpiryDate": "2030-07-15"
    },
    "detailDate": "2025-07-14"
-  },
-  {
-   "no": "AD706",
-   "kind": "反倾销",
-   "cn": "赖氨酸",
-   "industry": "化学原料和制品工业",
-   "proc": "原始调查",
-   "status": "已结案",
-   "scope": "原产中国",
-   "en": "Lysine",
-   "url": "https://tron.trade.ec.europa.eu/investigations/case-history?caseId=2727",
-   "events": [
-    {
-     "date": "2025-07-11",
-     "stage": "终裁征税",
-     "doc": "2025/1330",
-     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202501330",
-     "note": "",
-     "rate": {
-      "unit": "%",
-      "rows": [
-       [
-        "Meihua Group: — Jilin Meihua Amino Acid Co., Ltd — Xinjiang Meihua Amino Acid Co., Ltd",
-        47.7,
-        "89IE"
-       ],
-       [
-        "Heilongjiang Eppen Biotech Co., Ltd",
-        58.2,
-        "89IF"
-       ],
-       [
-        "Other cooperating companies listed in the Annex",
-        53.1,
-        ""
-       ],
-       [
-        "All other imports originating in the People’s Republic of China",
-        58.2,
-        "8999"
-       ]
-      ],
-      "section": "art_1"
-     },
-     "reviewed": true
-    },
-    {
-     "date": "2025-01-14",
-     "stage": "初裁征税",
-     "doc": "2025/74",
-     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202500074",
-     "note": "",
-     "rate": {
-      "unit": "%",
-      "rows": [
-       [
-        "Meihua Group: — Jilin Meihua Amino Acid Co., Ltd — Xinjiang Meihua Amino Acid Co., Ltd — Meihua Holdings Group., Ltd — Meihua International Trading (Hong Kong) Limited",
-        84.8,
-        "89IE"
-       ],
-       [
-        "Eppen Group: — Heilongjiang Eppen Biotech Co., Ltd — Eppen Asia Pte. Ltd.",
-        58.3,
-        "89IF"
-       ],
-       [
-        "Other cooperating companies listed in the Annex",
-        71.6,
-        ""
-       ],
-       [
-        "All other imports originating in the People’s Republic of China",
-        84.8,
-        "8999"
-       ]
-      ],
-      "section": "art_1"
-     },
-     "reviewed": true
-    },
-    {
-     "date": "2024-10-25",
-     "stage": "进口登记",
-     "doc": "2024/2732",
-     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202402732",
-     "note": "登记进口"
-    },
-    {
-     "date": "2024-05-23",
-     "stage": "立案调查",
-     "doc": "C/2024/3265",
-     "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202403265",
-     "note": ""
-    }
-   ],
-   "codes": [
-    "2309903141",
-    "2309903149",
-    "2309909641",
-    "2309909649",
-    "29224100"
-   ],
-   "milestones": {
-    "provMeasures": "2025-01-14",
-    "defMeasures": "2025-07-11",
-    "measExpiryDate": "2030-07-12"
-   },
-   "detailDate": "2025-07-11"
   },
   {
    "no": "R828",
@@ -13234,8 +13316,8 @@
    "detailDate": "2023-12-01"
   }
  ],
- "checked": "2026-12-18",
- "sourceTimestamp": 1797546896000,
+ "checked": "2026-12-19",
+ "sourceTimestamp": 1797633283000,
  "warnings": [],
- "checkedAt": "2026-12-18 15:10"
+ "checkedAt": "2026-12-19 10:07"
 }
