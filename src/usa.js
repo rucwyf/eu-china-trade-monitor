@@ -33,7 +33,8 @@ const usa=(()=>{
  const listings={};
  function table(id,headers,rows,draw,open,idx=0){
   const box=$(id),pages=Math.max(1,Math.ceil(rows.length/15)),offset=idx*15;
-  box.innerHTML=rows.length?'<div class="scroll"><table class="uTable"><thead><tr>'+[...headers,''].map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(offset,offset+15).map((r,i)=>'<tr tabindex="0" data-r="'+i+'">'+draw(r).map((s,j)=>'<td data-label="'+headers[j]+'">'+s+'</td>').join('')+'<td>›</td></tr>').join('')+'</tbody></table></div><div class="bottom"><span>'+fmt(offset+1)+' – '+fmt(Math.min(offset+15,rows.length))+' / '+fmt(rows.length)+'</span><div class="group"><button '+(!idx?'disabled':'')+' data-p="-1">上一页</button>'+(idx+1)+' / '+pages+'<button '+(idx+1===pages?'disabled':'')+' data-p="1">下一页</button></div></div>':'<div class="uEmpty">未找到匹配项，请调整筛选条件。</div>';
+  box.innerHTML=rows.length?'<div class="scroll"><table class="uTable"><thead><tr>'+[...headers,''].map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(offset,offset+15).map((r,i)=>'<tr tabindex="0" data-r="'+i+'">'+draw(r).map((s,j)=>'<td data-label="'+headers[j]+'">'+s+'</td>').join('')+'<td>›</td></tr>').join('')+'</tbody></table></div><div class="bottom"><span>'+fmt(offset+1)+' – '+fmt(Math.min(offset+15,rows.length))+' / '+fmt(rows.length)+'</span><div class="group"><button '+(!idx?'disabled':'')+' data-p="-1">上一页</button>'+pageJump(idx+1,pages)+'<button '+(idx+1===pages?'disabled':'')+' data-p="1">下一页</button></div></div>':'<div class="uEmpty">未找到匹配项，请调整筛选条件。</div>';
+  bindPageJump(box,n=>{table(id,headers,rows,draw,open,n-1);box.scrollIntoView({block:'start'})});
   box.onclick=e=>{
    const r=e.target.closest('[data-r]'),p=e.target.closest('[data-p]');
    if(r)open(rows[offset+Number(r.dataset.r)]);

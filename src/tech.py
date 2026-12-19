@@ -85,11 +85,16 @@ EXTRA=[['2025-04-23','传票','委员会向华为、中兴及关联公司发出�
 ["2025-02-03","调查函","沃伦与霍利要求堵住 DeepSeek 暴露的出口管制漏洞","RD","https://www.banking.senate.gov/newsroom/minority/warren-hawley-call-on-trump-administration-to-quickly-address-export-control-failures-revealed-by-deepseek-breakthrough"],
 ["2025-07-28","调查函","参院民主党议员就恢复对华销售 AI 芯片致函","D","https://www.banking.senate.gov/newsroom/minority/forwarding-top-senate-democrats-sound-alarm-on-administrations-decision-to-resume-ai-chip-sales-to-china"],
 ["2026-12-14","调查函","参院银行委员会两党议员要求防止先进 AI 芯片转运","RD","https://www.banking.senate.gov/newsroom/minority/ahead-of-public-testimony-bipartisan-banking-committee-members-call-on-lutnick-to-take-action-to-prevent-diversion-of-advanced-ai-chips/"]]
+def history_panel(db):
+    db.pop('bills119',None)
+    db.update(json.loads((ROOT/'src/history.json').read_text('utf8')))
+    db['samples']=json.loads((ROOT/'src/techvotes.json').read_text('utf8'))
+    return db
+
 def main(seed):
     target=ROOT/'site/techdata.js'
     db=json.loads(target.read_text('utf8').split('=',1)[1].strip().rstrip(';')) if target.exists() else {}
-    db['samples']=json.loads((ROOT/'src/techvotes.json').read_text('utf8'))
-    db['bills119']=json.loads((ROOT/'src/techbills.json').read_text('utf8'))
+    history_panel(db)
     db['failed']=[]
     now=datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
     for k,fn,url in [('csl',screened,BIS),('fr',rules,FR),('events',None,None)]:

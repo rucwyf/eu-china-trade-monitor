@@ -12,6 +12,7 @@ import time
 import sys
 import votes
 import china
+import history
 import committee
 from defusedxml import ElementTree as ET
 from lxml import html
@@ -51,11 +52,14 @@ def val(x, key):
     return clean(x.findtext(key))
 
 
-def bill_record(xml,index=None,archive=None,cn=None):
+def bill_record(xml,index=None,archive=None,cn=None,tech=None):
     b = ET.fromstring(xml).find("bill")
     k = val(b, "type").lower()
     number = val(b, "number")
     latest = val(b, "latestAction/text")
+    if tech is not None:
+        row=history.detect(b,CONGRESS,k,number)
+        if row:tech.append(row)
     if cn is not None:china.collect(b,KINDS[k]+" "+number,CONGRESS,cn)
     people = []
     for s in b.findall("sponsors/item"):
@@ -107,18 +111,18 @@ def bill_record(xml,index=None,archive=None,cn=None):
 
 
 def bills(old):
-    index,archive_rows,cn = {},[],{}
+    index,archive_rows,cn,tech = {},[],{},[]
     def read_kind(k):
         z = fetch(f"{GPO}{CONGRESS}/{k}/BILLSTATUS-{CONGRESS}-{k}.zip")
         with ZipFile(BytesIO(z)) as archive:
-            rows = [r for f in archive.namelist() if f.endswith(".xml") and (r:=bill_record(archive.read(f),index,archive_rows,cn))]
+            rows = [r for f in archive.namelist() if f.endswith(".xml") and (r:=bill_record(archive.read(f),index,archive_rows,cn,tech))]
         print(k, len(rows), flush=True)
         if not rows and TODAY.month != 1:
             raise ValueError(k+" no bills")
         return rows
     with ThreadPoolExecutor(2) as pool:
         rows = sum(pool.map(read_kind, KINDS), [])
-    return {"congress":CONGRESS, "rows":rows, "china":dict(sorted(cn.items())), "archive":sorted(archive_rows,key=lambda r:r[0]), "_index":index}
+    return {"congress":CONGRESS, "rows":rows, "tech":sorted(tech,reverse=True), "china":dict(sorted(cn.items())), "archive":sorted(archive_rows,key=lambda r:r[0]), "_index":index}
 
 
 def agenda(old):

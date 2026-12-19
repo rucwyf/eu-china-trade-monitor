@@ -1,3 +1,8 @@
+.jumpBox{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px}
+.jumpBox input[type=number]{width:70px;min-width:0;padding:5px 3px;text-align:center;border:1px solid #aabfc9;border-radius:6px;font-size:14px}
+.jumpBox button{padding:5px 9px;color:#106a65}
+.bottom .group,.recPager{flex-wrap:wrap}
+@media(max-width:540px){.bottom .group,.recPager{gap:4px;justify-content:center}.bottom .group button,.recPager button{padding:6px;font-size:12px}.jumpBox input[type=number]{width:48px}.jumpBox{gap:4px;font-size:12px}.bottom .group #size{flex-basis:100%}}
 .tech{min-width:0;color:#203b51;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
 .tech .panel{padding:20px;margin-bottom:16px}
 .tech h3{margin:0 0 10px;font-size:17px}

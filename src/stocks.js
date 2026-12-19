@@ -46,6 +46,7 @@ function stockCard(title,summary,groups,header,body,action){
    const f=groups.filter(g=>g.search.includes(normal(q.value)));
    box.innerHTML='<div class="stockCount">匹配 '+fmt(f.length)+' 项</div>'+f.slice(start,start+10).map((g,i)=>'<article><button class="stockJump" data-jump-stock="'+(start+i)+'">'+g.label+' <span>›</span></button>'+body(g)+'</article>').join('')+pager(start,f.length,10);
    for(const btn of box.querySelectorAll('[data-jump-stock]'))btn.onclick=()=>action(f[+btn.dataset.jumpStock]);
+  bindPageJump(box,n=>{start=(n-1)*10;paint();q.scrollIntoView({block:'center'})});
    for(const btn of box.querySelectorAll('[data-step]'))btn.onclick=()=>{start+=+btn.dataset.step*10;paint();q.scrollIntoView({block:'center'})};
   }
   q.oninput=()=>{start=0;paint()};paint();

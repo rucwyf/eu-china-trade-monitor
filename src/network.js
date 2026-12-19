@@ -1,7 +1,7 @@
 // Each edge is a shared public affiliation. Keep the full evidence on the destination card.
 function pager(start,total,size){
  const page=Math.floor(start/size)+1,pages=Math.ceil(total/size);
- return pages<2?'':'<div class="recPager"><button data-step="-1" '+(!start?'disabled':'')+'>上一页</button><small>'+page+' / '+pages+'</small><button data-step="1" '+(page>=pages?'disabled':'')+'>下一页</button></div>';
+ return pages<2?'':'<div class="recPager"><button data-step="-1" '+(!start?'disabled':'')+'>上一页</button>'+pageJump(page,pages)+'<button data-step="1" '+(page>=pages?'disabled':'')+'>下一页</button></div>';
 }
 function drawNetwork(root,x,neighbors){
  root.innerHTML='<h3>人物关系图</h3>';
@@ -29,6 +29,7 @@ function drawNetwork(root,x,neighbors){
   });
   view.innerHTML='<div class="netPlot"><svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">'+lines+'</svg>'+center+cards+'</div>'+pager(start,list.length,6);
   for(const b of view.querySelectorAll('[data-node]'))b.onclick=()=>profile(nodes[+b.dataset.node][0],x);
+  bindPageJump(view,n=>{start=(n-1)*6;render()});
   for(const b of view.querySelectorAll('[data-step]'))b.onclick=()=>{start+=+b.dataset.step*6;render()};
  }
  select.onchange=()=>{start=0;render()};render();

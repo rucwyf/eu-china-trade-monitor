@@ -15,11 +15,11 @@ def requests():
                 days[t[0]].add(t[3])
     return days
 def public(k,dates):
-    symbol=k.replace('.','-')
+    symbol='%5EGSPC' if k=='^GSPC' else k.replace('.','-')
     url='https://query1.finance.yahoo.com/v8/finance/chart/'+symbol+'?interval=1d&range=2y'
     with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0 (TradeMonitor research)'}),timeout=12) as r:
         d=json.load(r)['chart']['result'][0]
-    if d['meta']['currency']!='USD' or d['meta']['symbol']!=symbol or d['meta']['instrumentType']!='EQUITY':return {}
+    if d['meta']['currency']!='USD' or d['meta']['symbol']!=('^GSPC' if k=='^GSPC' else symbol) or d['meta']['instrumentType']!=('INDEX' if k=='^GSPC' else 'EQUITY'):return {}
     return {day:round(p,4) for ts,p in zip(d['timestamp'],d['indicators']['quote'][0]['close']) if p and p>0 and (day:=datetime.fromtimestamp(ts,timezone.utc).date().isoformat()) in dates}
 def iso_day(value):
     return datetime.strptime(str(value).split()[0].replace('/','-'),'%Y-%m-%d').date().isoformat()
@@ -78,6 +78,7 @@ def main(local):
         from EmQuantAPI import c
         login=c.start(logcallback=lambda _:1)
         if login.ErrorCode:raise RuntimeError("Choice login error "+str(login.ErrorCode))
+    if not local:days['^GSPC']=set().union(*days.values())
     def save():
         target.write_text(prefix+json.dumps(db,sort_keys=True,separators=(',',':'))+('' if local else ';\n'),'utf8',newline='\n')
     failures=Counter()

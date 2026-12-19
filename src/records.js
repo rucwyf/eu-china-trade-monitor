@@ -90,6 +90,7 @@ async function showRecords(root,x){
    box.innerHTML=active.slice(start,start+size).map(card).join('')+pager(start,active.length,size)||
     '<p>'+(q||select.value&&voting?'没有符合筛选条件的记录。':voting?'本期未匹配到个人记录，不能据此认定缺席或未投票。':'本期未匹配到相关提案。')+'</p>';
    for(const b of box.querySelectorAll('[data-law]'))b.onclick=()=>lawView.openRecord(rows[+b.dataset.law],euro);
+  bindPageJump(box,n=>{start=(n-1)*size;render();root.scrollIntoView({block:'start'})});
    for(const b of box.querySelectorAll('[data-step]'))b.onclick=()=>{start+=+b.dataset.step*size;render();root.scrollIntoView({block:'start'})};
   }
   for(const b of root.querySelectorAll('[data-rec]'))b.onclick=()=>{voting=b.dataset.rec==='vote';start=0;search.value=select.value='';render()};

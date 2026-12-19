@@ -146,6 +146,7 @@ async function openActivity(x,ticker,recent=false){
     (x?'':tradeMember(a))+'<div class="stockRow">'+(recent?tradeTag(a):stateTag(a))+' <b>'+ (recent?esc(a.amount):esc(a.day))+'</b> '+esc(stockOwner[a.owner])+'</div>'+
     (recent?'<small>交易 '+esc(a.day)+' · 披露 '+esc(a.filed)+'　'+sourceLine(a)+'</small>':'')+'</article>').join('')+pager(start,results.length,10)||'<p>未找到匹配记录。</p>';
   for(const b of box.querySelectorAll('[data-pos]'))b.onclick=()=>{const a=results[+b.dataset.pos];revealPosition(a.position||a)};
+  bindPageJump(box,n=>{start=(n-1)*10;paint();q.scrollIntoView({block:'center'})});
   for(const b of box.querySelectorAll('[data-step]'))b.onclick=()=>{start+=+b.dataset.step*10;paint();q.scrollIntoView({block:'center'})};
  }
  q.oninput=()=>{start=0;paint()};paint();

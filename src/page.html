@@ -65,6 +65,21 @@ if(db.warnings.length||Date.parse(today)-Date.parse(db.checked)>3*86400000)$('al
 for(const [id,label,read] of [['kind','全部税种',c=>c.kind],['industry','全部行业',c=>c.industry],['stage','全部进度',c=>latest(c).stage]]){
  $(id).add(new Option(label,''));for(const s of new Set(cases.map(read)))$(id).add(new Option(s,s));
 }
+function pageJump(page,total){
+ return '<span class="jumpBox"><input aria-label="跳转页码" title="输入页码后回车" type="number" min="1" max="'+total+'" inputmode="numeric" value="'+page+'"><span> / '+total+'</span><button type="button">跳转</button></span>';
+}
+function bindPageJump(root,fn){
+ const box=root.querySelector('.jumpBox');if(!box)return;
+ const field=box.querySelector('input');
+ function jump(e){
+  e.preventDefault();e.stopPropagation();
+  if(!field.value||!Number.isInteger(field.valueAsNumber)){field.focus();field.select();return}
+  fn(Math.max(1,Math.min(+field.max,field.valueAsNumber)));
+ }
+ box.querySelector('button').onclick=jump;
+ field.onkeydown=e=>{if(e.key==='Enter')jump(e)};
+ field.onfocus=()=>field.select()
+}
 function draw(){
  $('tabs').innerHTML=tabs.map((s,i)=>'<button data-i="'+i+'" class="'+(i===tab?'chosen':'')+'">'+s+'<span>'+groups[i].length+'</span></button>').join('');
  const q=$('q').value.trim().toLowerCase(),size=+$('size').value,sort=$('sort').selectedIndex;
@@ -74,7 +89,7 @@ function draw(){
  $('count').textContent='共 '+results.length+' 件';
  let start=(page-1)*size,max=Math.max(1,Math.ceil(results.length/size));
  $('range').textContent=results.length?(start+1)+'–'+Math.min(start+size,results.length)+' / '+results.length+' 件':'0 件';
- $('pages').textContent=page+' / '+max;$('prev').disabled=page===1;$('next').disabled=page>=max;$('export').disabled=!results.length;
+ $('pages').innerHTML=pageJump(page,max);bindPageJump($('pages'),n=>{page=n;draw();$('tabs').scrollIntoView()});$('prev').disabled=page===1;$('next').disabled=page>=max;$('export').disabled=!results.length;
  $('body').innerHTML=results.slice(start,start+size).map((c,i)=>{
  let e=latest(c),v=rate(e),nd=nextDate(c);
  return '<tr tabindex="0" data-n="'+(i+start)+'"><td class="dt">'+(sort===2?(nd?nd[1]+'<br><small>'+labels[nd[0]]+'</small>':'—'):esc(e.date))+'</td><td class="code">'+esc(c.no)+'</td><td class="prod">'+esc(nameOf(c))+'</td><td class="industry">'+esc(c.industry)+'</td><td>'+tag(c)+'</td><td class="progress">'+esc(e.stage)+'</td><td>'+status(c)+'</td><td class="duty">'+(v?'<span class="rate">'+esc(v)+'</span>':'<span class="muted">'+(/征税|裁定|变更/.test(e.stage)?'待核对':'—')+'</span>')+'</td><td class="arrow">›</td></tr>'

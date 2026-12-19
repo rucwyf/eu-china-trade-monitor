@@ -1,7 +1,7 @@
 // Exact symbol filter; independent of member search. Never substitute a nearby date.
 let privateClose=window.LOCALCHOICE||{};
 const useChoice=()=>$('quoteSource').value==='choice';
-const priceOf=(ticker,day)=>(useChoice()?privateClose:window.CLOSES)?.[ticker]?.[day];
+const priceOf=(ticker,day)=>ticker?(useChoice()?privateClose:window.CLOSES)?.[ticker]?.[day]:window.CLOSES?.['^GSPC']?.[day];
 function enableChoice(){
  const source=$('quoteSource');
  source.options[1].disabled=false;source.options[1].textContent='Choice · 不复权';source.value='choice';
@@ -12,7 +12,7 @@ function setupSeries(recent){
  if(Object.keys(privateClose).length)enableChoice();
  $('quoteSource').onchange=paintActivity;
  const select=$('tradeSymbol');
- select.replaceChildren();option('tradeSymbol','','全部股票 · 选择代码叠加收盘价');
+ select.replaceChildren();option('tradeSymbol','','全部股票 · 标普 500');
  for(const t of [...new Set(ledger.events.map(r=>r.ticker))].sort())option('tradeSymbol',t,t+' '+(cnStock[t]||''));
  select.onchange=()=>{$('tradeTime').value='0';$('tradeClock').value='day';paintActivity()};
  $('localPrice').onchange=async e=>{
@@ -33,7 +33,8 @@ function seriesPlot(rows){
   d[isBuy(r)?'b':isSell(r)?'s':'x']++;d.list.push(r);
  }
  const dates=Object.keys(by).sort(),n=dates.length,t=$('tradeSymbol').value,prices=dates.map(day=>priceOf(t,day)).filter(Boolean);
- $('seriesNote').textContent=($('tradeClock').value==='filed'?'先按披露日筛选，再按实际交易日绘制。':'按实际交易日绘制。')+'仅展示有披露交易的日期，等距排列。'+(t?'标的收盘价覆盖 '+prices.length+' / '+n+' 天，美元计，非期权价格。缺值不补。':'选择单只股票可叠加标的收盘价。')+' Choice 使用不复权收盘价，Yahoo 历史收盘价可能经过拆股等调整。每次仅使用选定来源。';
+ $('lineLabel').textContent=t?'● 标的收盘价（美元，右轴）':'● 标普 500（点，右轴）';
+ $('seriesNote').textContent=($('tradeClock').value==='filed'?'先按披露日筛选，再按实际交易日绘制。':'按实际交易日绘制。')+'仅展示有披露交易的日期，等距排列。'+(t?'标的收盘价覆盖 '+prices.length+' / '+n+' 天，美元计，非期权价格。缺值不补。':'标普 500 收盘点位覆盖 '+prices.length+' / '+n+' 天，指数取 Yahoo Finance ^GSPC。来源选择仅用于个股。')+' Choice 使用不复权收盘价，Yahoo 历史收盘价可能经过拆股等调整。每次仅使用选定来源。';
  readout.textContent='';
  if(!n){box.textContent='暂无匹配交易';return}
  const w=Math.max(720,n*17+100),dx=(w-112)/n,X=i=>56+dx*(i+.5),bw=Math.min(22,dx*.64),top=Math.max(1,...Object.values(by).flatMap(d=>[d.b,d.s])),h=88/top;
@@ -53,7 +54,7 @@ function seriesPlot(rows){
  box.innerHTML=svg+'</svg>';box.scrollLeft=box.scrollWidth;
  function show(day){
   const d=by[day],p=priceOf(t,day);
-  readout.textContent=day+'　买入 '+d.b+'　卖出 '+d.s+'　交换 '+d.x+(t?'　收盘 '+(p?'$'+p.toFixed(2)+(useChoice()?' · Choice':' · Yahoo'):'暂无'):'')+'　点击日期查看明细';
+  readout.textContent=day+'　买入 '+d.b+'　卖出 '+d.s+'　交换 '+d.x+(t?'　收盘 '+(p?'$'+p.toFixed(2)+(useChoice()?' · Choice':' · Yahoo'):'暂无'):'　标普 500 '+(p?p.toFixed(2)+' 点':'暂无'))+'　点击日期查看明细';
  }
  show(dates.at(-1));
  box.onpointerover=box.onfocusin=e=>{if(e.target.dataset.day)show(e.target.dataset.day)};

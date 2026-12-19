@@ -1,0 +1,31 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const read=f=>fs.readFileSync(f,'utf8');
+const ctx={window:{LAWBOOK:{checkedBJ:'2026-12-19',bills:{}}}};
+vm.runInNewContext(read('site/techdata.js'),ctx);
+const code=read('src/tech.js').replace('/*inference.js*/',read('src/inference.js'));
+vm.runInNewContext(code.slice(code.indexOf('function techEvents('),code.indexOf('function policyChart(')),ctx);
+const db=ctx.window.TECH;
+const ids=db.bills.map(r=>r[5]);
+assert.equal(ids.length,new Set(ids).size);
+ctx.window.LAWBOOK.bills.tech=[db.bills[0]];
+const events=ctx.techEvents(db);
+assert.equal(events.filter(e=>e.kind.endsWith('提案')||e.kind==='法案候选').length,ids.length);
+const panel=ctx.monthsTech(db,3);
+assert.equal(panel[0].month,'2018-03');
+assert.ok(panel.every(r=>r.gap===+(r.C-r.A).toFixed(1)));
+assert.equal(panel.at(-1).partial,true);
+assert.ok(events.filter(e=>e.kind==='听证会').length>=42);
+assert.ok(db.samples.some(s=>s[0].startsWith('2018')));
+for(const h of [1,3,6]){
+ const s=ctx.compareFuture(panel,h,true,'清单新增');
+ assert.equal(s.n,panel.length-h-2);
+ assert.equal(s.testN,s.n-35-h);
+ assert.ok(s.p>=0&&s.p<=1&&s.lo<s.diff&&s.hi>s.diff);
+}
+const fake=Array.from({length:80},(_,i)=>({gap:i%2,raw:i%2?[]:[{kind:'k'}]}));
+const s=ctx.compareFuture(fake,1,true,'k');
+assert.equal(s.diff,1);
+assert.equal(s.gain>0,true);
+assert.equal(ctx.compareFuture(fake,6,true,'k').p,undefined);
+assert.ok(Math.abs(ctx.hacTech([1,-1,1,-1],0,0,1).p-1)<1e-6);
+console.log('Policy indicators OK');
