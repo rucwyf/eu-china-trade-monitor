@@ -4,7 +4,6 @@ from pathlib import Path
 from collections import Counter
 from urllib.parse import urlsplit
 import holdings as h
-from disclosure_archive import load
 
 def seat_for(terms,mid,year,report):
     link=urlsplit(report['url'])
@@ -21,7 +20,7 @@ def clean(r,annual):
     out=[]
     for row in r['rows']:
         if len(row)!=(5 if annual else 12) or not h.symbol(row[0]):continue
-        if annual and re.search(r'\b(?:checking|savings account|certificate of deposit|municipal income|income trust|etf|mutual fund|money market|govt bond)\b|\* asset',row[1],re.I):continue
+        if annual and re.search(r'\b(?:checking|account|bond|description|credit union|certificate of deposit|municipal income|income trust|etf|mutual fund|money market|govt bond)\b|\* asset|S b: t cHedule',row[1],re.I):continue
         if not annual:
             if not '2012-01-01'<=row[3]<=min(r['filed'],'2025-12-31'):continue
             if row[4] not in ('buy','sell','partial','full','exchange'):continue

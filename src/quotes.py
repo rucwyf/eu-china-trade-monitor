@@ -6,17 +6,22 @@ from urllib.request import Request,urlopen
 from concurrent.futures import ThreadPoolExecutor
 from collections import defaultdict,Counter
 ROOT=Path(__file__).resolve().parents[1]
-def requests():
+def requests(archive=False):
     a=json.loads((ROOT/'site/trades.js').read_text('utf8').split('=',1)[1].strip().rstrip(';'))
     days=defaultdict(set)
-    for r in a['reports'].values():
+    reports=list(a['reports'].values())
+    hist=ROOT/'site/stockhistory.js'
+    if archive and hist.exists():
+        reports.extend(json.loads(hist.read_text('utf8').split('=',1)[1].strip().rstrip(';'))['reports'].values())
+    for r in reports:
         for t in r.get('rows',[]):
-            if t[3]>str(a['base'])+'-12-31' and re.fullmatch('[A-Z][A-Z.\\-]{0,7}',t[0]):
-                days[t[0]].add(t[3])
+            if (archive or t[3]>str(a['base'])+'-12-31') and re.fullmatch('[A-Z][A-Z.\\-]{0,7}',t[0]):
+                days[t[0]].update([t[3],r['filed']])
     return days
 def public(k,dates):
     symbol='%5EGSPC' if k=='^GSPC' else k.replace('.','-')
-    url='https://query1.finance.yahoo.com/v8/finance/chart/'+symbol+'?interval=1d&range=2y'
+    span='range=2y' if not dates or min(dates)[:4]>=str(datetime.now().year-1) else 'period1=1325376000&period2='+str(int(time.time()))
+    url='https://query1.finance.yahoo.com/v8/finance/chart/'+symbol+'?interval=1d&'+span
     with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0 (TradeMonitor research)'}),timeout=12) as r:
         d=json.load(r)['chart']['result'][0]
     if d['meta']['currency']!='USD' or d['meta']['symbol']!=('^GSPC' if k=='^GSPC' else symbol) or d['meta']['instrumentType']!=('INDEX' if k=='^GSPC' else 'EQUITY'):return {}
@@ -70,7 +75,7 @@ def local_page(db):
     (ROOT/'.venv/Choice.html').write_text(html,'utf8')
 
 def main(local):
-    days=requests()
+    days=requests('--archive' in sys.argv)
     target=ROOT/('.venv/choice-close.json' if local else 'site/quotes.js')
     prefix='' if local else 'window.CLOSES='
     db=json.loads(target.read_text('utf8')[len(prefix):].strip().rstrip(';')) if target.exists() else {}

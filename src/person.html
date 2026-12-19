@@ -6,20 +6,21 @@
    <div class="stockHeading"><div><strong id="activityLead"></strong><small id="activityDates"></small></div><button id="activityAlt"></button></div>
    <div id="activityMetrics"></div>
    <div class="stockNote" id="activityNote"></div>
+   <details class="historyCounts" id="txCoverage"><summary>查看逐年交易覆盖</summary><div></div></details>
   </div>
   <div class="panel">
    <div id="activityFilters">
     <input type="search" id="tradeQ" aria-label="股票、姓名或选区" placeholder="股票代码、公司、议员姓名或选区">
     <select id="tradeKind" aria-label="资产类型"><option value="">股票及期权</option><option value="stock">股票</option><option value="option">全部期权</option><option value="C">看涨期权</option><option value="P">看跌期权</option></select>
     <select id="tradeAction" aria-label="买卖或持仓状态"></select>
-    <select id="tradeTime" aria-label="时间范围"><option value="30">近 30 天</option><option value="7">近 7 天</option><option value="90">近 90 天</option><option value="0">全部日期</option></select>
+    <select id="tradeTime" aria-label="时间范围"><option value="30">近 30 天</option><option value="7">近 7 天</option><option value="90">近 90 天</option><option value="365">近 365 天</option><option value="0">全部日期</option></select>
     <select id="tradeClock" aria-label="日期口径"><option value="filed">按披露日</option><option value="day">按交易日</option></select>
     <select id="tradeChamber" aria-label="院别"><option value="">两院</option><option>众议院</option><option>参议院</option></select>
     <select id="tradeOwner" aria-label="持有人"></select>
     <button id="tradeReset">重置</button>
    </div>
    <div id="tradePlot" class="tech" hidden>
-<div class="tool"><b>按交易日 · 买卖笔数</b><select id="quoteSource" aria-label="收盘价来源"><option value="public">Yahoo Finance · 公开行情</option><option value="choice" disabled>Choice · 请先导入</option></select><select id="tradeSymbol" aria-label="精确选择股票代码"></select><span style="color:#07847c">■ 买入</span><span style="color:#bd542f">■ 卖出</span><span style="color:#365cb6" id="lineLabel">● 收盘价（右轴）</span></div>
+<div class="tool"><b id="seriesHeading">按披露日 · 买卖笔数</b><select id="quoteSource" aria-label="收盘价来源"><option value="public">Yahoo Finance · 公开行情</option><option value="choice" disabled>Choice · 请先导入</option></select><select id="tradeSymbol" aria-label="精确选择股票代码"></select><span style="color:#07847c">■ 买入</span><span style="color:#bd542f">■ 卖出</span><span style="color:#882678">━ 净买入笔数（左轴）</span><span style="color:#365cb6" id="lineLabel">● 收盘价（右轴）</span></div>
 <div id="seriesGraph" class="chartScroll"></div><b id="seriesDay"></b><p id="seriesNote"></p>
 <details><summary>导入本机 Choice 收盘价</summary><p>选择 quotes.py --choice 生成的 choice-close.json，仅保留在本页内存中，刷新后清除。</p><input id="localPrice" type="file" accept=".json"></details>
 </div><div id="tradeCaption"></div><div id="activityTable"></div>
@@ -31,6 +32,7 @@
    <div class="stockHeading"><div><strong>年度股票披露</strong><small id="stockScope"></small></div><select aria-label="报告年度" id="stockYear"></select></div>
    <div id="stockMetrics"></div>
    <div class="stockNote" id="stockNotice"></div>
+   <details class="historyCounts" id="annualCoverage"><summary>查看逐年持仓覆盖</summary><div></div></details>
   </div>
   <div class="panel">
    <div id="stockFilters">

@@ -8,6 +8,19 @@ const stockName=a=>[a.ticker,cnStock[a.ticker],a.name].filter(Boolean).join(' ·
 const stockParty=x=>x.role==='参议员'?'参议院':'众议院';
 const stockNote='仅反映申报年末的股票。金额为申报的美元区间，不代表当前余额。按原件区分本人、配偶、共同持有、子女及未注明，同一议员多笔记录按人去重。';
 let stockReady,stockView='stock',stockYear,stockData,stockDirect=false;
+let historicReady,stockArchive={years:{},reports:{}};
+function readArchive(){
+ if(!historicReady)historicReady=new Promise(resolve=>{
+  const el=document.createElement('script');el.src='stockhistory.js';
+  el.onload=()=>{if(window.STOCKHISTORY)stockArchive=window.STOCKHISTORY;resolve()};
+  el.onerror=()=>{stockArchive.failed=true;resolve()};document.head.append(el)
+ });
+ return historicReady;
+}
+function historicalMember(x,r){
+ if(!r?.seat)return x;
+ return {...x,code:r.seat,role:r.seat.length===2?'参议员':'众议员'};
+}
 function readStocks(){
  if(!stockReady)stockReady=new Promise((resolve,reject)=>{
   const el=document.createElement('script');el.src='holdings.js';
@@ -15,10 +28,10 @@ function readStocks(){
    else{stockReady=null;reject()}};
   el.onerror=()=>{stockReady=null;reject()};document.head.append(el);
  });
- return stockReady;
+ return Promise.all([stockReady,readArchive()]);
 }
 function stockIndex(year){
- const items=stockData.years[year]||{},members=all.filter(isCongress),rows=[];
+ const items=stockData.years[year]||stockArchive.years[year]||{},members=all.filter(isCongress).map(x=>historicalMember(x,items[x.id])),rows=[];
  for(const x of members){
   const report=items[x.id];
   if(!report)continue;
@@ -55,7 +68,7 @@ function stockCard(title,summary,groups,header,body,action){
 }
 const positionList=g=>g.list.map(a=>'<div class="stockRow"><small>'+esc(stockOwner[a.owner]||a.owner)+'</small><b>'+esc(a.amount)+'</b>'+assetSource(a)+'</div>').join('');
 function memberStocks(x,idx){
- const report=idx.items[x.id],positions=idx.rows.filter(a=>a.x===x);
+ const report=idx.items[x.id],positions=idx.rows.filter(a=>a.x.id===x.id);
  const groups=stockGroup(positions,a=>a.ticker).map(list=>({list,search:normal(list.map(stockName).join(' ')),label:'<strong>'+esc(tickerName(list[0].ticker))+'</strong> '+esc(cnStock[list[0].ticker]||list[0].name)})).sort((a,b)=>a.list[0].ticker.localeCompare(b.list[0].ticker));
  const content='<h2>'+esc(heading(x))+'</h2><p>'+esc(x.name+' · '+district(x)+' · '+party(x))+'</p><button class="toBio">查看人物履历 ›</button>'+
   '<div class="stockStrip"><b>'+idx.year+' 年末 · '+(groups.length?groups.length+' 只股票':'暂无可列股票')+'</b><p>'+
@@ -63,7 +76,7 @@ function memberStocks(x,idx){
   (report?.note?'<small>'+esc(report.note)+'</small>':'')+
   (!groups.length?'<p>'+(report?'该报告未提取到符合条件的股票。':'当前数据没有匹配到本年度报告。')+'不能据此认定没有持股。</p>':'')+'</div>';
  const root=stockCard(heading(x)+' · 股票持仓',content,groups,'查找持仓中的股票',positionList,g=>ownersOf(g.list[0].ticker,idx));
- root.querySelector('.toBio').onclick=()=>profile(x);
+ root.querySelector('.toBio').onclick=()=>profile(all.find(m=>m.id===x.id)||x);
  addActivityLinks(root,x);
 }
 async function openPortfolio(x){
@@ -109,14 +122,22 @@ function stockList(){
   table('stockTable',['议员姓名','院别 / 选区','党派','披露股票数','股票代码示例','申报日期'],groups,({x,list,n,report})=>[
    '<strong>'+esc(heading(x))+'</strong><small>'+esc(x.name)+'</small>',esc(x.role)+'<small>'+esc(district(x))+'</small>',mark(x),n?n+' 只':report?.paper?'扫描件':report?.pending?'待提取':report?'未提取到':'未匹配报告',esc([...new Set(list.map(a=>tickerName(a.ticker)))].slice(0,4).join(' · '))||'—',esc(report?.filed||'—')
   ],g=>memberStocks(g.x,idx));
- addActivityLinks(root,null,ticker);
  }
+}
+function historyCounts(id,rows,unit,select){
+ const box=$(id).querySelector('div');
+ box.innerHTML='<p>按'+unit+'汇总全部可识别记录，不随下方筛选变化。点击年份切换。早年样本少，空白或零笔不能推断议员没有持股或交易。</p><div class="historyGrid"><b>年份</b><b>众议院</b><b>参议院</b><b>合计</b>'+
+ Object.keys(rows).sort().reverse().map(y=>{
+  const [h,s]=rows[y];
+  return '<button type="button" data-y="'+esc(y)+'">'+esc(y)+'</button><span>'+fmt(h)+'</span><span>'+fmt(s)+'</span><strong>'+fmt(h+s)+'</strong>';
+ }).join('')+'</div>';
+ for(const b of box.querySelectorAll('[data-y]'))b.onclick=()=>{select(b.dataset.y);$(id).open=false};
 }
 function stockOverview(){
  const idx=stockIndex(stockYear);
  $('stockScope').textContent=stockYear+' 年 12 月 31 日 · 美元';
  $('stockMetrics').innerHTML=[['匹配年报',idx.members.filter(x=>idx.items[x.id]).length],['披露股票的议员',distinct(idx.rows,a=>a.x.id)],['不同股票',distinct(idx.rows,a=>a.ticker)],['持仓记录',idx.rows.length]].map(([label,n])=>'<span>'+label+'<b>'+fmt(n)+'</b></span>').join('');
- $('stockNotice').textContent=stockNote+' '+idx.members.filter(x=>idx.items[x.id]?.paper).length+' 份扫描件仅链接原件，'+idx.members.filter(x=>idx.items[x.id]?.pending).length+' 份待提取。未匹配报告或未提取的条目不计入反查。'+(stockData.issues?.length?' 本次未完整更新：'+stockData.issues.join('、'):'');
+ $('stockNotice').textContent=stockNote+(stockArchive.failed?' 历史文件读取失败，请刷新。':' 历史回溯以现任议员为范围，党派按当前名册。早年部分报告未标代码或无法识别，年份之间覆盖不同。')+' '+idx.members.filter(x=>idx.items[x.id]?.paper).length+' 份扫描件仅链接原件，'+idx.members.filter(x=>idx.items[x.id]?.pending).length+' 份待提取。未匹配报告或未提取的条目不计入反查。'+(stockData.issues?.length?' 本次未完整更新：'+stockData.issues.join('、'):'');
  $('stockSources').innerHTML='官方披露　'+link(stockPortal({}),'众议院')+'　'+link(stockPortal({role:'参议员'}),'参议院')+'　·　公开研究查阅，使用前请核对官方用途限制。';
  stocksRefresh();
 }
@@ -130,10 +151,16 @@ async function showStocks(){
  try{await Promise.all([load(),readStocks()])}catch{if(!$('holdings').hidden)$('asof').textContent='持仓数据加载失败，请刷新重试。';return}
  if($('holdings').hidden)return;
  $('asof').textContent='数据检查（北京） '+stockData.checked+'　·　当前名册匹配 · 年末快照';
- $('stockYear').replaceChildren();for(const year of Object.keys(stockData.years).sort().reverse())option('stockYear',year,year+' 年报');
+ $('stockYear').replaceChildren();for(const year of Object.keys({...stockArchive.years,...stockData.years}).sort().reverse())option('stockYear',year,year+' 年报');
  $('stockYear').value=stockYear;
  $('stockOwner').replaceChildren();option('stockOwner','','全部持有人');for(const [k,label] of Object.entries(stockOwner))option('stockOwner',k,label);
  $('stockYear').onchange=()=>{stockYear=$('stockYear').value;stockOverview()};
+ const coverage={};
+ for(const opt of $('stockYear').options){
+  const counts=coverage[opt.value]=[0,0];
+  for(const r of stockIndex(opt.value).rows)counts[+(r.x.role==='参议员')]++;
+ }
+ historyCounts('annualCoverage',coverage,'年末持仓条目',y=>{$('stockYear').value=y;$('stockYear').onchange()});
  for(const id of ['stockQ','stockOwner','stockParty','stockHouse'])$(id).oninput=stockList;
  for(const b of $('stockFilters').querySelectorAll('[data-view]'))b.onclick=()=>{stockView=b.dataset.view;$('stockQ').value='';stockList()};
  $('stockReset').onclick=stocksRefresh;stockOverview();

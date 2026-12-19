@@ -18,6 +18,26 @@ class TransactionTests(unittest.TestCase):
         html='<table><thead><tr><th>Ticker</th></tr></thead><tbody><tr>'+''.join('<td>'+q+'</td>' for q in row)+'</tr></tbody></table>'
         self.assertEqual(t.senate_trades(html.encode())[0][2:5],['J','2026-08-05','full'])
 
+    def test_historical_form(self):
+        from disclosure_archive import legacy
+        lines=["SP Example (AbCd) S (partial) 01/02/2014 01/03/2014 $1,001 - $15,000"]
+        self.assertEqual(legacy(lines)[0][:5],['ABCD','','P','2014-01-02','partial'])
+        for code in ['IRA','EIF']:
+            self.assertFalse(t.h.symbol(code))
+            self.assertFalse(legacy([lines[0].replace('AbCd',code)]))
+
+    def test_archive_cutoff(self):
+        from disclosure_archive import load
+        if not (t.h.ROOT/'site/stockhistory.js').exists():self.skipTest('archive not present')
+        archive=load('stockhistory')
+        self.assertTrue(all(int(y)<2025 for y in archive['years']))
+        for report in archive['reports'].values():
+            self.assertTrue(report['historical'])
+            self.assertTrue(report['url'].startswith((t.PTR,t.h.HOME)))
+            for row in report['rows']:
+                self.assertEqual(len(row),12)
+                self.assertTrue('2012-01-01'<=row[3]<=min(report['filed'],'2025-12-31'))
+
     def test_snapshot_nonoverlap(self):
         if not t.FILE.exists():self.skipTest('no snapshot')
         db=json.loads(t.FILE.read_text('utf8')[len(t.PREFIX):].strip()[:-1])

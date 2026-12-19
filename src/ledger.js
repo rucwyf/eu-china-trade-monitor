@@ -42,11 +42,14 @@ function buildLedger(data){
  const annual=stockIndex(String(data.base)),people=new Map(annual.members.map(x=>[x.id,x]));
  const positions=new Map(),events=[],names=new Map(),missing=[],gaps=new Set();
  const today=asDate(),date=data.base+'-12-31';
- const reports=Object.values(data.reports);
- const replacements=new Map();
+ const history=Object.values(stockArchive.reports);
+ const reports=[...Object.values(data.reports),...history];
+ // A single filing may contain both pre-baseline and current-year trades.
+ // An empty current-year extract must never suppress a historical filing.
+ const replacements=new Map(),amendmentKey=(r,date)=>[r.historical?'past':'live',r.mid,date].join('|');
  for(const r of reports){
   if(r.amend&&r.original&&!r.pending&&!r.paper){
-   const k=r.mid+'|'+r.original;
+   const k=amendmentKey(r,r.original);
    if(!replacements.has(k)||r.filed>replacements.get(k).filed)replacements.set(k,r);
   }
  }
@@ -64,13 +67,17 @@ function buildLedger(data){
   if(people.has(id)&&annual.items[id])append({ticker,owner,opt,strike,exp,qty,page,x:people.get(id),day:date,report:annual.items[id]},true);
  }
  for(const r of reports){
-  const x=people.get(r.mid);if(!x)continue;
-  if(r.pending||r.paper){missing.push({x,report:r});gaps.add(x.id);continue}
-  const newer=replacements.get(r.mid+'|'+(r.original||r.filed));
+  const member=people.get(r.mid);if(!member)continue;
+  const x=historicalMember(member,r);
+  if(r.pending||r.paper){missing.push({x,report:r});if(!r.historical)gaps.add(x.id);continue}
+  const newer=replacements.get(amendmentKey(r,r.original||r.filed));
   if(r.original&&newer&&newer!==r)continue;
   r.rows.forEach(([ticker,name,owner,day,action,amount,page,opt,strike,exp,qty,flag],seq)=>{
-   if(day<=date||day>today||day>r.filed)return;
-   append({x,ticker,name,owner,day,action,amount,page,opt,strike,exp,qty,flag,seq,report:r,filed:r.filed,amend:r.amend});
+   if(day>today||day>r.filed||r.filed>today)return;
+   const event={x,ticker,name,owner,day,action,amount,page,opt,strike,exp,qty,flag,seq,report:r,filed:r.filed,amend:r.amend};
+   if(r.historical){
+    if(day<=date)events.push({...event,historical:true,search:normal([ticker,cnStock[ticker],name,x.name,x.alias,x.zh,x.area,x.code].join(' '))});
+   }else if(day>date)append(event);
   });
  }
  const byDay=(a,b)=>b.day.localeCompare(a.day)||b.filed.localeCompare(a.filed);
@@ -112,6 +119,11 @@ function addActivityLinks(root,x,ticker){
  box.children[0].onclick=()=>openActivity(x,ticker);
  box.children[1].onclick=()=>openActivity(x,ticker,true);
 }
+function tradeDetails(r){
+ if(!r.historical)return revealPosition(r.position);
+ modal('历史交易 · '+r.day,'<div class="uDetail txDetail"><h2>'+instrument(r)+'</h2><p>'+tradeMember(r)+'</p><p>'+tradeTag(r)+'　'+esc(r.amount)+' · '+esc(stockOwner[r.owner])+'</p><p>交易日 '+r.day+' · 披露日 '+r.filed+'　'+sourceLine(r)+'</p><p>该笔交易早于最新持仓推算期，未重复计入年末基准。</p></div>');
+ addActivityLinks($('detail').querySelector('.txDetail'),r.x,r.ticker);
+}
 function revealPosition(p){
  const x=p.x;
  const main=p.events.map(a=>'<article>'+tradeTag(a)+' <b>'+esc(a.amount)+'</b><p>'+esc(a.day+' 交易 · '+a.filed+' 披露')+(a.qty?' · '+esc(a.qty)+' 份合约':'')+'　'+sourceLine(a)+'</p></article>').join('');
@@ -132,7 +144,7 @@ async function openActivity(x,ticker,recent=false){
  const matches=a=>(!x||x.id===a.x.id)&&(!ticker||a.ticker===ticker);
  const list=(recent?db.events:db.list).filter(matches);
  const title=(x?heading(x):tickerName(ticker))+' · '+(recent?'近期买卖':'最新持仓推算');
- modal(title,'<div class="uDetail txDetail"><h2>'+esc(title)+'</h2><p>自 '+(db.base+1)+' 年起 · '+list.length+' 条 · '+esc(db.checked)+' 核对</p><div class="portLinks"><button class="toggleActivity">'+(recent?'查看推算持仓':'查看全部交易')+'</button>'+(x?'<button class="annualLink">年末股票</button>':'')+'</div>'+
+ modal(title,'<div class="uDetail txDetail"><h2>'+esc(title)+'</h2><p>自 '+(recent?(db.events.at(-1)?.day||'').slice(0,4):db.base+1)+' 年起 · '+list.length+' 条 · '+esc(db.checked)+' 核对</p><div class="portLinks"><button class="toggleActivity">'+(recent?'查看推算持仓':'查看全部交易')+'</button>'+(x?'<button class="annualLink">年末股票</button>':'')+'</div>'+
  '<input type="search" placeholder="筛选股票、期权或议员" aria-label="筛选交易明细"><div class="txEntries"></div><div class="txMissing"></div><p class="stockNote">推算按最近披露的交易方向归类。点击记录核对年末基准和后续交易，未披露不代表没有持仓。</p></div>');
  const root=$('detail').querySelector('.txDetail'),box=root.querySelector('.txEntries'),q=root.querySelector('input');
  root.querySelector('.toggleActivity').onclick=()=>openActivity(x,ticker,!recent);
@@ -145,7 +157,7 @@ async function openActivity(x,ticker,recent=false){
   box.innerHTML=results.slice(start,start+10).map((a,i)=>'<article><button data-pos="'+(start+i)+'" class="stockJump">'+instrument(a)+'<span>›</span></button>'+
     (x?'':tradeMember(a))+'<div class="stockRow">'+(recent?tradeTag(a):stateTag(a))+' <b>'+ (recent?esc(a.amount):esc(a.day))+'</b> '+esc(stockOwner[a.owner])+'</div>'+
     (recent?'<small>交易 '+esc(a.day)+' · 披露 '+esc(a.filed)+'　'+sourceLine(a)+'</small>':'')+'</article>').join('')+pager(start,results.length,10)||'<p>未找到匹配记录。</p>';
-  for(const b of box.querySelectorAll('[data-pos]'))b.onclick=()=>{const a=results[+b.dataset.pos];revealPosition(a.position||a)};
+  for(const b of box.querySelectorAll('[data-pos]'))b.onclick=()=>{const a=results[+b.dataset.pos];recent?tradeDetails(a):revealPosition(a)};
   bindPageJump(box,n=>{start=(n-1)*10;paint();q.scrollIntoView({block:'center'})});
   for(const b of box.querySelectorAll('[data-step]'))b.onclick=()=>{start+=+b.dataset.step*10;paint();q.scrollIntoView({block:'center'})};
  }
@@ -154,30 +166,40 @@ async function openActivity(x,ticker,recent=false){
 
 
 function activityHelp(){
- modal('交易与持仓推算 · 口径','<div class="uDetail"><h3>如何推算</h3><p>从 2025 年 12 月 31 日的股票记录和已核对的期权合约出发，按实际交易日纳入 2026 年以来的定期交易报告。按议员、持有人类别、股票代码分别匹配，期权再区分看涨或看跌、行权价及到期日。</p><p>最近买入、部分卖出和沿用年报归入推定持有。仅明确标注全部卖出的记录列为售清。普通卖出、交换、同日多方向交易或合约字段不足时列为待确认。已过到期日的合约单列。交易表可查看历史记录。</p><h3>金额与缺口</h3><p>披露有时间差与申报门槛。部分卖出不代表清仓，未注明的多笔记录可能来自不同账户。年报金额与交易金额都是当时披露值，不能还原准确股数或最新市值。仅对能匹配年报、收支方向明确的部分股票试算，点击行查看公式。</p><p>扫描件、未解析行、无代码证券及修订申报可能导致遗漏或重复。2025 年期权基准仅含人工核对的部分合约。期权的披露金额、方向及张数不代表标的股票的市值和股数。</p><p>'+link(stockPortal({}),'众议院')+'　'+link(stockPortal({role:'参议员'}),'参议院')+'　仅限非商业公开研究，遵守官方用途限制。</p></div>');
+ modal('交易与持仓推算 · 口径','<div class="uDetail"><h3>如何推算</h3><p>从 2025 年 12 月 31 日的股票记录和已核对的期权合约出发，按实际交易日纳入 2026 年以来的定期交易报告。按议员、持有人类别、股票代码分别匹配，期权再区分看涨或看跌、行权价及到期日。</p><p>最近买入、部分卖出和沿用年报归入推定持有。仅明确标注全部卖出的记录列为售清。普通卖出、交换、同日多方向交易或合约字段不足时列为待确认。已过到期日的合约单列。交易表可按年查询历史记录。选择披露日时，迟报的旧交易归入披露当天。选择交易日时，按实际成交日计数。净买入笔数只衡量笔数差，不能替代成交金额或持仓市值。</p><h3>金额与缺口</h3><p>披露有时间差与申报门槛。部分卖出不代表清仓，未注明的多笔记录可能来自不同账户。年报金额与交易金额都是当时披露值，不能还原准确股数或最新市值。仅对能匹配年报、收支方向明确的部分股票试算，点击行查看公式。</p><p>扫描件、未解析行、无代码证券及修订申报可能导致遗漏或重复。2025 年期权基准仅含人工核对的部分合约。期权的披露金额、方向及张数不代表标的股票的市值和股数。</p><p>'+link(stockPortal({}),'众议院')+'　'+link(stockPortal({role:'参议员'}),'参议院')+'　仅限非商业公开研究，遵守官方用途限制。</p></div>');
 }
 /*series.js*/
 function paintActivity(){
  const recent=activityMode==='trades',q=normal($('tradeQ').value),kind=$('tradeKind').value,status=$('tradeAction').value,days=+$('tradeTime').value,clock=$('tradeClock').value;
  const chamber=$('tradeChamber').value,owner=$('tradeOwner').value;
- const cutoff=days?new Date(Date.parse(asDate())-(days-1)*86400000).toISOString().slice(0,10):'';
+ const today=asDate(),year=days>1900?String(days):'';
+ const cutoff=year?year+'-01-01':days?new Date(Date.parse(today)-(days-1)*86400000).toISOString().slice(0,10):'';
+ const until=year?year+'-12-31':today;
  const rows=(recent?ledger.events:ledger.list).filter(r=>{
   const p=r.position||r;
   if(owner&&r.owner!==owner||chamber&&stockParty(r.x)!==chamber||q&&!p.search.includes(q))return false;
   if(kind&&!(kind==='stock'?!r.opt:kind==='option'?!!r.opt:kind===r.opt))return false;
-  if(recent)return (!$('tradeSymbol').value||r.ticker===$('tradeSymbol').value)&&r[clock]>=cutoff&&(!status||(status==='sales'?isSell(r):r.action===status));
+  if(recent)return (!$('tradeSymbol').value||r.ticker===$('tradeSymbol').value)&&r[clock]>=cutoff&&r[clock]<=until&&(!status||(status==='sales'?isSell(r):r.action===status));
   return !status||(status==='active'?activePosition(r):status==='change'?r.events.length>0:r.state===status);
  });
- if(recent)seriesPlot(rows);
+ if(recent){
+  seriesPlot(rows,cutoff,until);
+  if($('txCoverage').dataset.clock!==clock){
+   const counts={};
+   for(const e of ledger.events)(counts[e[clock].slice(0,4)]??=[0,0])[+(e.x.role==='参议员')]++;
+   historyCounts('txCoverage',counts,(clock==='filed'?'披露日':'交易日')+'的交易笔数（含交换）',y=>{$('tradeTime').value=y;paintActivity()});
+   $('txCoverage').dataset.clock=clock;
+  }
+ }
  if(recent)rows.sort((a,b)=>b[clock].localeCompare(a[clock])||b.day.localeCompare(a.day));
  const count=fn=>rows.filter(fn).length;
- const summary=recent?[['买入笔数',count(isBuy)],['卖出笔数',count(isSell)],['其中期权',count(r=>r.opt)],['涉及议员',distinct(rows,r=>r.x.id)]]:
+ const summary=recent?[['买入笔数',count(isBuy)],['卖出笔数',count(isSell)],['净买入笔数',count(isBuy)-count(isSell)],['其中期权',count(r=>r.opt)],['涉及议员',distinct(rows,r=>r.x.id)]]:
   [['推定持有',count(activePosition)],['余量待确认',count(r=>r.state==='unknown')],['售清或到期',count(r=>['closed','expired'].includes(r.state))],['涉及议员',distinct(rows,r=>r.x.id)]];
- $('activityMetrics').innerHTML=summary.map(([label,n])=>'<span>'+label+'<b>'+fmt(n)+'</b></span>').join('');
- $('tradeCaption').textContent=recent?'按'+(clock==='filed'?'披露日':'交易日')+'倒序 · 另有 '+count(r=>r.action==='exchange')+' 笔交换。点击记录查看该标的年末基准和交易链。':'当前筛选 '+fmt(rows.length)+' 条，按议员、持有人与标的分别计算。点开可查看依据和金额试算。';
- if(recent)table('activityTable',['披露 / 交易日','议员','标的 / 合约','方向','持有人','交易金额（美元）','标的收盘价'],rows,r=>[
+ $('activityMetrics').innerHTML=summary.map(([label,n])=>'<span'+(label==='净买入笔数'?' class="netMetric"':'')+'>'+label+'<b>'+(label==='净买入笔数'&&n>0?'+':'')+fmt(n)+'</b></span>').join('');
+ $('tradeCaption').textContent=recent?'按'+(clock==='filed'?'披露日':'交易日')+'倒序 · 另有 '+count(r=>r.action==='exchange')+' 笔交换。点击记录查看交易依据。':'当前筛选 '+fmt(rows.length)+' 条，按议员、持有人与标的分别计算。点开可查看依据和金额试算。';
+ if(recent)table('activityTable',['披露 / 交易日','议员','标的 / 合约','方向','持有人','交易金额（美元）','交易日收盘价'],rows,r=>[
   '<b>'+esc(r.filed)+'</b><small>交易 '+esc(r.day)+'</small>',tradeMember(r),instrument(r),tradeTag(r)+(r.qty?'<small>'+esc(r.qty)+' 份合约</small>':''),esc(stockOwner[r.owner]),esc(r.amount),priceOf(r.ticker,r.day)?'$'+priceOf(r.ticker,r.day).toFixed(2)+'<small>'+(useChoice()?'Choice':'Yahoo')+'</small>':'—'
- ],r=>revealPosition(r.position));
+ ],tradeDetails);
  else table('activityTable',['标的 / 合约','议员','持有人','年末基准（美元）','最近交易','推算状态'],rows,p=>[
   instrument(p),tradeMember(p),esc(stockOwner[p.owner]),summaryAmount(p),p.events.length?esc(tradeLabel(p.events[0]))+'<small>'+esc(p.day)+' · '+p.events.length+' 笔</small>':'—',stateTag(p)+(p.gap?'<small>有未核对报告</small>':'')
  ],revealPosition);
@@ -196,13 +218,19 @@ async function showActivity(id){
  $('activityDates').textContent='最新可识别交易 '+(ledger.events[0]?.day||'—')+' · 最新相关披露 '+(ledger.events.map(r=>r.filed).sort().at(-1)||'—');
  $('activityAlt').textContent=recent?'查看持仓推算 ›':'查看近期买卖 ›';
  $('activityAlt').onclick=()=>{location.hash=recent?'positions':'trades'};
- $('activityNote').textContent=(recent?'按申报的交易方向记录，含行权等特殊交易。期权买卖不代表买卖正股。':'持仓按最近交易方向推断，未计市价变化。普通卖出不直接判为清仓。年末期权仅含可核对的部分合约。')+
-  ' '+ledger.missing.filter(a=>a.report.paper).length+' 份交易扫描件、'+ledger.missing.filter(a=>!a.report.paper).length+' 份待提取报告未纳入。'+(ledger.issues.length?'本轮读取不完整：'+ledger.issues.join('、'):'');
+ $('activityNote').textContent=(recent?(stockArchive.failed?'历史文件未加载。':'交易最早可查到 '+(ledger.events.at(-1)?.day||'—')+'。')+' 以现任议员为范围，按申报方向计笔数，期权买卖不代表买卖正股。早期数据覆盖有限。':'持仓按最近交易方向推断，未计市价变化。普通卖出不直接判为清仓。年末期权仅含可核对的部分合约。')+
+  ' '+ledger.missing.filter(a=>(recent||!a.report.historical)&&a.report.paper).length+' 份交易扫描件、'+ledger.missing.filter(a=>(recent||!a.report.historical)&&!a.report.paper).length+' 份待提取报告未纳入。'+(ledger.issues.length?'本轮读取不完整：'+ledger.issues.join('、'):'');
  $('tradeSources').innerHTML='数据来源　'+link(stockPortal({}),'众议院 PTR')+'　'+link(stockPortal({role:'参议员'}),'参议院 eFD')+'　·　仅供非商业公开研究。';
  for(const key of ['tradeTime','tradeClock'])$(key).hidden=!recent;
  const entries=recent?{'':'全部方向',buy:'买入',sales:'全部卖出方向',partial:'部分卖出',full:'明确售清',sell:'一般卖出',exchange:'交换'}:{'':'全部状态',active:'推定持有',change:'有交易变动',...states};
  $('tradeAction').replaceChildren();for(const [k,label] of Object.entries(entries))option('tradeAction',k,label);
  $('tradeOwner').replaceChildren();option('tradeOwner','','全部持有人');for(const [k,label] of Object.entries(stockOwner))option('tradeOwner',k,label);
+ if(recent){
+  const menu=$('tradeTime');menu.querySelectorAll('[data-year]').forEach(n=>n.remove());
+  const years=new Set(ledger.events.flatMap(r=>[r.day.slice(0,4),r.filed.slice(0,4)]));
+  for(const y of [...years].sort().reverse()){option('tradeTime',y,y+' 年');menu.lastElementChild.dataset.year=y}
+ }
+ $('txCoverage').hidden=!recent;
  setupSeries(recent);
  const fields=['tradeQ','tradeKind','tradeAction','tradeChamber','tradeOwner','tradeTime','tradeClock'];
  for(const k of fields)$(k).oninput=paintActivity;
