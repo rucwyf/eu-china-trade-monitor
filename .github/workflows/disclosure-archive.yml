@@ -1,8 +1,19 @@
 name: Historical disclosure backfill
 on:
   workflow_dispatch:
+    inputs:
+      batch:
+        description: Select an archive batch
+        type: choice
+        options: [all, recent, early-senate]
+        default: all
+      retry_run:
+        description: Previous run ID to retry missing data and update early forms
+        required: false
+        type: string
 permissions:
   contents: read
+  actions: read
 jobs:
   archive:
     runs-on: ubuntu-latest
@@ -10,14 +21,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [rep-2013-2018, rep-2019-2020, rep-2021-2022, rep-2023-2023, rep-2024-2024, rep-2025-2026, sen-2012-2018, sen-2019-2022, sen-2023-2024, sen-2025-2026]
+        group: ${{ fromJSON(inputs.batch == 'early-senate' && '["sen-2012-2018","sen-2019-2022"]' || inputs.batch == 'recent' && '["rep-2013-2018","rep-2019-2020","rep-2021-2022","rep-2023-2023","rep-2024-2024","rep-2025-2026","sen-2023-2024","sen-2025-2026"]' || '["rep-2013-2018","rep-2019-2020","rep-2021-2022","rep-2023-2023","rep-2024-2024","rep-2025-2026","sen-2012-2018","sen-2019-2022","sen-2023-2024","sen-2025-2026"]') }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt 'pdfplumber>=0.11.7,<0.12' 'pypdfium2>=4.30,<6'
-      - run: python -u src/disclosure_archive.py ${{ matrix.group }}
+      - uses: actions/download-artifact@v4
+        if: inputs.retry_run != ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.retry_run }}
+          name: disclosures-${{ matrix.group }}
+          path: archive-output
+      - env:
+          BACKFILL_RETRY: ${{ inputs.retry_run != '' }}
+        run: python -u src/disclosure_archive.py ${{ matrix.group }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

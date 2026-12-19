@@ -1,5 +1,5 @@
 """One-time backfill of current members' prior filings. Never persist source PDFs or account text."""
-import json,re,sys,time
+import json,re,sys,time,os
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
@@ -16,7 +16,7 @@ def roster(year,chamber):
         if person['role'] not in ('众议员','非投票代表','参议员'):continue
         for a,b,role,seat in terms.get(person['id'],[]):
             if chamber!=role or a>f'{year}-12-31' or b<=f'{year}-01-03':continue
-            out.append(dict(person,code=seat,role='参议员' if role=='sen' else '众议员',since=a))
+            out.append(dict(person,code=seat,role='参议员' if role=='sen' else '众议员',since=min(start for start,_,_,_ in terms[person['id']])))
             break
     return out
 
@@ -37,8 +37,9 @@ def legacy(texts):
     # Only explicit symbols immediately followed by the transaction type and two dates.
     out=[]
     for i,text in enumerate(texts,1):
-        for m in re.finditer(r'(?:^|\n)([^\n]{0,110}?)\(([A-Z.-]{1,6})\)\s+(P|S|E)(\s*\(partial\))?\s+(\d+/\d+/\d{4})\s+\d+/\d+/\d{4}\s+(\$[\d,]+\s*-\s*\$[\d,]+)',text):
+        for m in re.finditer(r'(?:^|\n)([^\n]{0,110}?)\(([A-Za-z.-]{1,6})\)\s+(P|S|E)(\s*\(partial\))?\s+(\d+/\d+/\d{4})\s+\d+/\d+/\d{4}\s+(\$[\d,]+\s*-\s*\$[\d,]+)',text):
             if re.search(r'\b(fund|option|bond|ETF|ETN|put|call|trust)\b',m[1],re.I):continue
+            if m[2].upper() in ('EIF','IRA','LLC','NYSE','NASDAQ','MUTUAL','TRUST','NA'):continue
             owner={'SP':'P','JT':'J','DC':'C'}.get(m[1].strip().split(' ')[0],'U')
             act={'P':'buy','S':'partial' if m[4] else 'sell','E':'exchange'}[m[3]]
             row=t.make_row(m[2],'',owner,h.date(m[5]),act,h.money(m[6]),i,None,'')
@@ -52,10 +53,19 @@ def build(group):
     root=Path('archive-output');root.mkdir(exist_ok=True)
     target=root/(group+'.json')
     db=json.loads(target.read_bytes()) if target.exists() else dict(years={},reports={})
+    retry=os.getenv('BACKFILL_RETRY')=='true'
+    if retry:
+        if not target.exists():raise ValueError('missing prior output')
+        for key,report in list(db['reports'].items()):
+            if report.get('paper'):continue
+            # Earlier PDF forms use mixed-case ticker fonts. Check January filings
+            # again so continuing members' December trades survive a term boundary.
+            if (house and report['filed']<'2019') or (int(report['filed'][:4])%2 and report['filed'][5:7]<'04'):
+                report['pending']=True
     if not house:
         sen=h.Senate()
-        annual=index_sen(sen,lo+1,hi+1,'[7]')
-        ptr=index_sen(sen,lo,hi,'[11]')
+        annual=[] if retry else index_sen(sen,lo+1,hi+1,'[7]')
+        ptr=[] if retry else index_sen(sen,lo,hi,'[11]')
         print('Senate indexes',len(annual),len(ptr),flush=True)
     for year in range(hi,lo-1,-1):
         members=roster(year,role)
@@ -69,6 +79,9 @@ def build(group):
         else:
             positions=h.senate_files(annual,members,year) if year<2025 else {}
             reports=t.senate_index([r for r in ptr if r[-1].endswith(str(year))],members)
+        if retry and not house:
+            positions={mid:{k:r[k] for k in ('filed','url','amend') if k in r} for mid,r in db['years'].get(str(year),{}).items() if r.get('pending')}
+            reports={key:{k:v for k,v in r.items() if k not in ('pending','rows')} for key,r in db['reports'].items() if r['filed'][:4]==str(year) and r.get('pending')}
         persons={m['id']:m for m in members}
         reports={k:v for k,v in reports.items() if v['filed']>=persons[v['mid']]['since'] and v['filed'][:4]==str(year)}
         if year==2026:
@@ -78,7 +91,7 @@ def build(group):
             kind,key,v=job
             if v.get('paper'):return job,None
             try:
-                time.sleep(.3 if house else .65)
+                time.sleep(.3 if house else (1.2 if retry else .65))
                 return job,h.fetch(v['url'],2) if house else sen.request(v['url'])[1]
             except Exception:return job,None
         jobs=[]
@@ -106,10 +119,15 @@ def build(group):
                         rows=[r for r in rows if max('2012-01-01',persons[v['mid']]['since'])<=r[3]<=min(v['filed'],'2025-12-31')]
                     item=dict(v,rows=rows)
                 except Exception:
-                    item=dict(v,rows=[],pending=True)
+                    previous=(db['years'][str(year)] if kind=='annual' else db['reports']).get(key)
+                    if previous and previous.get('rows'):
+                        item={k:v for k,v in previous.items() if k!='pending'}
+                    else:item=dict(v,rows=[],pending=True)
                 if kind=='annual':db['years'][str(year)][key]=item
                 elif year<2026 or item['rows']:db['reports'][key]=item
                 if idx%100==99:save()
+        for record in db['reports'].values():
+            if record['filed'][:4]==str(year) and record['rows']:record.pop('pending',None)
         save()
         for name,items in [('annual',db['years'][str(year)]),('PTR',db['reports'])]:
             print(year,name,len(items),sum(len(v['rows']) for v in items.values()),'pending',sum(bool(v.get('pending')) for v in items.values()),flush=True)

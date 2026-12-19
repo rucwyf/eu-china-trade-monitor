@@ -62,7 +62,7 @@ def money(text):
 def symbol(t):
     t=t.upper().strip().replace('BRK-B','BRK.B').replace('BRK-A','BRK.A')
     if t=='GOOG?':return t
-    return t if t not in ('NONE','PRIVATE','N/A','CASH','STOCK','NA','N A') and re.fullmatch(r'[A-Z]{1,5}(?:[.-][A-Z]{1,2})?',t) else ''
+    return t if t not in ('NONE','PRIVATE','EIF','N/A','CASH','STOCK','NA','N A') and re.fullmatch(r'[A-Z]{1,5}(?:[.-][A-Z]{1,2})?',t) else ''
 
 def stockrow(name,ticker,owner,value,page):
     value=money(value)
