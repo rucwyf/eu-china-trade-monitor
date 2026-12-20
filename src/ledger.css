@@ -41,3 +41,31 @@
 .historyGrid>*{padding:7px 8px;border:0;border-bottom:1px solid #dfe7ef;display:flex;align-items:center;justify-content:flex-end}
 .historyGrid>:nth-child(4n+1){justify-content:flex-start;background:transparent;color:#106a65}
 .historyGrid button:hover{text-decoration:underline}
+
+.flowGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.flowGrid>div{background:#f2f7fa;padding:12px 14px;border-radius:8px}
+.flowGrid strong{display:block;color:#08796f;font-size:19px}
+.flowGrid div:nth-child(2) strong{color:#b14f2b}
+.flowGrid div:nth-child(3) strong{color:#882678}
+.flowGrid small{font-size:12px;color:#53677a}
+.flowGrid>small{grid-column:1/-1}
+#lagPanel{border-top:1px solid #dce4eb;margin:20px 0;padding-top:16px}
+#lagPanel h3{margin:0}
+#lagForm input,.lagNav input{width:72px;min-width:0;padding:7px;border:1px solid #afc0cc;border-radius:6px;font-size:14px}
+#lagPanel button,.lagNav button{color:#106a65;border:1px solid #c2d5dd;background:white;border-radius:7px;padding:7px 12px;cursor:pointer}
+#lagForm button[type=submit]{background:#106a65;color:white}
+#lagResult{font-variant-numeric:tabular-nums}
+.lagScroll{overflow-x:auto}
+.lagGrid{display:grid;grid-template-columns:80px repeat(3,minmax(78px,1fr)) minmax(120px,1.4fr) minmax(175px,1.7fr) minmax(138px,1.4fr);font-size:13px;min-width:750px;text-align:right}
+.lagGrid>*:not(.lagRow),.lagRow>*{padding:7px 10px;border-bottom:1px solid #dbe5ec}
+.lagRow{display:contents}
+.lagScale{text-align:center}
+.lagError{position:relative;background:linear-gradient(90deg,transparent calc(50% - .5px),#9ab0b9 0,#9ab0b9 calc(50% + .5px),transparent 0)}
+.lagError i,.lagError em{position:absolute;top:50%;background:#53859f;transform:translateY(-50%);height:3px}
+.lagError em{margin-left:-4px;width:8px;height:8px;border-radius:50%;background:#184e69;box-shadow:0 0 0 1px white}
+#lagPanel .lagRow button{border:0;border-radius:0;border-bottom:1px solid #dbe5ec;text-decoration:underline}
+#lagPanel .lagRow.chosen>*{background-color:#e1f3ef;font-weight:700}
+.lagEvent{padding:12px 0;border-bottom:1px solid #dae3e9;line-height:1.8}
+.lagNav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lagNav button:disabled{opacity:.5}
+@media(max-width:650px){.flowGrid>div{padding:6px 8px}.flowGrid strong{font-size:15px}.lagCards{grid-template-columns:1fr}.flowGrid{gap:4px}#lagForm select{max-width:100%}}

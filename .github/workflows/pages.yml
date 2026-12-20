@@ -59,6 +59,12 @@ jobs:
         continue-on-error: true
         timeout-minutes: 12
         run: python -u src/quotes.py
+      - name: Update public trading-day prices for congressional event studies
+        id: impact
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '43 1 * * *' || contains(github.event.head_commit.message, '[refresh-impact]')
+        timeout-minutes: 18
+        continue-on-error: true
+        run: python -u src/impact_prices.py
       - name: Refresh BIS lists, Federal Register and congressional oversight
         id: tech
         if: github.event_name == 'workflow_dispatch' || github.event.schedule == '43 1 * * *'
@@ -98,7 +104,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add site/techdata.js site/quotes.js site/people.js site/holdings.js site/trades.js cases.json us.json flows.json site/index.html
+          git add site/techdata.js site/quotes.js site/impact-prices.js site/people.js site/holdings.js site/trades.js cases.json us.json flows.json site/index.html
           if test -s site/laws.js; then git add site/laws.js; fi
           if ! git diff --cached --quiet; then
             git commit -m "Update trade defence data"
@@ -109,7 +115,7 @@ jobs:
         with:
           path: site
       - name: Flag failed refreshes
-        if: steps.tech.outcome == 'failure' || steps.quotes.outcome == 'failure' || steps.trades.outcome == 'failure' || steps.holdings.outcome == 'failure' || steps.people.outcome == 'failure' || steps.laws.outcome == 'failure' || steps.eu.outcome == 'failure' || steps.us.outcome == 'failure' || steps.flows.outcome == 'failure'
+        if: steps.impact.outcome == 'failure' || steps.tech.outcome == 'failure' || steps.quotes.outcome == 'failure' || steps.trades.outcome == 'failure' || steps.holdings.outcome == 'failure' || steps.people.outcome == 'failure' || steps.laws.outcome == 'failure' || steps.eu.outcome == 'failure' || steps.us.outcome == 'failure' || steps.flows.outcome == 'failure'
         run: exit 1
   deploy:
     if: always() && !cancelled() && needs.build.outputs.uploaded == 'success'

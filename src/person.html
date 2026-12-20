@@ -20,9 +20,27 @@
     <button id="tradeReset">重置</button>
    </div>
    <div id="tradePlot" class="tech" hidden>
-<div class="tool"><b id="seriesHeading">按披露日 · 买卖笔数</b><select id="quoteSource" aria-label="收盘价来源"><option value="public">Yahoo Finance · 公开行情</option><option value="choice" disabled>Choice · 请先导入</option></select><select id="tradeSymbol" aria-label="精确选择股票代码"></select><span style="color:#07847c">■ 买入</span><span style="color:#bd542f">■ 卖出</span><span style="color:#882678">━ 净买入笔数（左轴）</span><span style="color:#365cb6" id="lineLabel">● 收盘价（右轴）</span></div>
+<div class="tool"><b id="seriesHeading">按披露日 · 买卖笔数</b><select id="flowUnit" aria-label="图表计量"><option value="count">买卖笔数</option><option value="amount">买卖规模 · 万美元</option></select><select id="quoteSource" aria-label="收盘价来源"><option value="public">Yahoo Finance · 公开行情</option><option value="choice" disabled>Choice · 请先导入</option></select><select id="tradeSymbol" aria-label="精确选择股票代码"></select><select id="amountFilter" aria-label="按单笔金额中点筛选"><option value="0">全部单笔金额</option><option value="15000">单笔中点 ≥ 1.5 万美元</option><option value="50000">单笔中点 ≥ 5 万美元</option><option value="100000">单笔中点 ≥ 10 万美元</option><option value="1000000">单笔中点 ≥ 100 万美元</option></select><span style="color:#07847c">■ 买入</span><span style="color:#bd542f">■ 卖出</span><span id="netLabel" style="color:#882678">━ 净买入笔数（左轴）</span><span style="color:#365cb6" id="lineLabel">● 收盘价（右轴）</span></div>
+<div id="flowTotals" class="flowGrid"></div>
 <div id="seriesGraph" class="chartScroll"></div><b id="seriesDay"></b><p id="seriesNote"></p>
 <details><summary>导入本机 Choice 收盘价</summary><p>选择 quotes.py --choice 生成的 choice-close.json，仅保留在本页内存中，刷新后清除。</p><input id="localPrice" type="file" accept=".json"></details>
+<section id="lagPanel" aria-labelledby="lagTitle">
+<h3 id="lagTitle">买卖后的股价表现</h3>
+<p id="lagScope"></p>
+<form id="lagForm" class="tool">
+<label>滞后 <input id="lagDays" type="number" min="1" max="252" step="1" required value="5" aria-label="滞后交易日数"> 个交易日</label>
+<select id="lagWindow" aria-label="收益窗口"><option value="cum">截至该日的累计收益</option><option value="one">仅看该日的单日收益</option></select>
+<select id="lagMode" aria-label="净买卖方向判定"><option value="count">按净买入笔数分组</option><option value="amount">按净买入金额中点分组</option><option value="strict">按金额分组 · 仅保留方向确定的区间</option></select>
+<button type="submit">计算影响</button><button type="button" id="lagAll">用全部日期计算</button>
+</form>
+<div id="lagResult" aria-live="polite"></div>
+<details><summary>如何计算收益和置信区间</summary>
+<p>沿用上方筛选，仅用正股。排除期权、交换及已标注的行权、转让、到期和公司行动。每只股票在同一基准日合为一个事件，以净笔数或净金额的正负分组，净额为零的事件不计。金额缺失则在金额模式下剔除整个事件。严格模式还剔除净额区间跨零或含零的事件。只筛选单一买卖方向会改变分组。</p>
+<p>交易日以当日收盘为起点。披露日遇非交易日顺延到下一个交易日收盘，无法区分盘前和盘后。输入 N 后，累计模式从基准日收盘算到第 N 个美股交易日收盘，单日模式仅从第 N−1 日收盘算到第 N 日收盘。交易日结果可能在公开披露前已发生。日期筛选仅限制事件日期，期末行情可超出筛选期。</p>
+<p>以标普 500 有收盘价的日期为交易日历。每个事件等权，超额收益为个股涨跌幅减同期标普 500 涨跌幅，跑赢率为超额收益严格大于零的比例。分析独立使用 Yahoo Finance 公开收盘价，考虑拆股，不含股息，不混用上图 Choice 行情。停牌、退市、代码变化及早期缺失会造成样本偏差。</p>
+<p>差值为净买入组减净卖出组的平均超额收益。将同一天各事件对均值差的贡献合并，按完整交易日历计算 Newey–West 标准误（Bartlett 权重，滞后 N−1 阶）。两组各有至少 30 个不同基准日，且样本跨度至少为 N 的 5 倍时，才展示近似 95% 置信区间。表中区间按单个期限计算。文字结论另用 Bonferroni 方法校正本表所列的 5 或 6 个期限，不含反复切换筛选条件产生的额外检验。没有控制公司新闻、行业或风格，不能据此推断因果。</p>
+</details>
+</section>
 </div><div id="tradeCaption"></div><div id="activityTable"></div>
   </div>
   <div id="tradeSources"></div>

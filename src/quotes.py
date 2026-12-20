@@ -1,4 +1,4 @@
-"""Close prices only on reported trade dates. Choice output stays local."""
+"""Closing prices for reported trade and disclosure dates. Choice output stays local."""
 import json,re,sys,time,os
 from pathlib import Path
 from datetime import datetime,timezone
@@ -69,7 +69,7 @@ def local_page(db):
     if not db:return
     html=(ROOT/'site/index.html').read_text('utf8')
     html=html.replace("el.src=s+'.js'", "el.src='../site/'+s+'.js'")
-    html=re.sub(r"\.src='([a-z]+\.js)'",r".src='../site/\1'",html)
+    html=re.sub(r"\.src='([a-z-]+\.js)'",r".src='../site/\1'",html)
     script="<script>window.LOCALCHOICE="+json.dumps(db).replace('<',r'\u003c')+";if(!location.hash)location.hash='trades';</script>"
     html=html.replace('<head>','<head>'+script,1)
     (ROOT/'.venv/Choice.html').write_text(html,'utf8')

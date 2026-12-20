@@ -168,6 +168,8 @@ async function openActivity(x,ticker,recent=false){
 function activityHelp(){
  modal('交易与持仓推算 · 口径','<div class="uDetail"><h3>如何推算</h3><p>从 2025 年 12 月 31 日的股票记录和已核对的期权合约出发，按实际交易日纳入 2026 年以来的定期交易报告。按议员、持有人类别、股票代码分别匹配，期权再区分看涨或看跌、行权价及到期日。</p><p>最近买入、部分卖出和沿用年报归入推定持有。仅明确标注全部卖出的记录列为售清。普通卖出、交换、同日多方向交易或合约字段不足时列为待确认。已过到期日的合约单列。交易表可按年查询历史记录。选择披露日时，迟报的旧交易归入披露当天。选择交易日时，按实际成交日计数。净买入笔数只衡量笔数差，不能替代成交金额或持仓市值。</p><h3>金额与缺口</h3><p>披露有时间差与申报门槛。部分卖出不代表清仓，未注明的多笔记录可能来自不同账户。年报金额与交易金额都是当时披露值，不能还原准确股数或最新市值。仅对能匹配年报、收支方向明确的部分股票试算，点击行查看公式。</p><p>扫描件、未解析行、无代码证券及修订申报可能导致遗漏或重复。2025 年期权基准仅含人工核对的部分合约。期权的披露金额、方向及张数不代表标的股票的市值和股数。</p><p>'+link(stockPortal({}),'众议院')+'　'+link(stockPortal({role:'参议员'}),'参议院')+'　仅限非商业公开研究，遵守官方用途限制。</p></div>');
 }
+/*eventstudy.js*/
+/*impact.js*/
 /*series.js*/
 function paintActivity(){
  const recent=activityMode==='trades',q=normal($('tradeQ').value),kind=$('tradeKind').value,status=$('tradeAction').value,days=+$('tradeTime').value,clock=$('tradeClock').value;
@@ -179,6 +181,10 @@ function paintActivity(){
   const p=r.position||r;
   if(owner&&r.owner!==owner||chamber&&stockParty(r.x)!==chamber||q&&!p.search.includes(q))return false;
   if(kind&&!(kind==='stock'?!r.opt:kind==='option'?!!r.opt:kind===r.opt))return false;
+  if(recent&&+$('amountFilter').value){
+   const amount=tradeRange(r.amount);
+   if(!amount||midUSD(amount)<+$('amountFilter').value)return false;
+  }
   if(recent)return (!$('tradeSymbol').value||r.ticker===$('tradeSymbol').value)&&r[clock]>=cutoff&&r[clock]<=until&&(!status||(status==='sales'?isSell(r):r.action===status));
   return !status||(status==='active'?activePosition(r):status==='change'?r.events.length>0:r.state===status);
  });
@@ -234,7 +240,7 @@ async function showActivity(id){
  setupSeries(recent);
  const fields=['tradeQ','tradeKind','tradeAction','tradeChamber','tradeOwner','tradeTime','tradeClock'];
  for(const k of fields)$(k).oninput=paintActivity;
- $('tradeReset').onclick=()=>{$('tradeSymbol').value='';for(const k of fields)$(k).value='';$('tradeTime').value='30';$('tradeClock').value='filed';paintActivity()};
+ $('tradeReset').onclick=()=>{$('lagDays').value='5';$('lagWindow').value='cum';$('lagMode').value='count';$('amountFilter').value='0';$('flowUnit').value='count';$('tradeSymbol').value='';for(const k of fields)$(k).value='';$('tradeTime').value='30';$('tradeClock').value='filed';paintActivity()};
  $('tradeReset').onclick();
  for(const [k,v] of keep)$(k).value=v;
  const params=new URLSearchParams(location.search);

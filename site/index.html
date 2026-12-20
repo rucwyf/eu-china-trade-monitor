@@ -579,6 +579,34 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
 .historyGrid>:nth-child(4n+1){justify-content:flex-start;background:transparent;color:#106a65}
 .historyGrid button:hover{text-decoration:underline}
 
+.flowGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.flowGrid>div{background:#f2f7fa;padding:12px 14px;border-radius:8px}
+.flowGrid strong{display:block;color:#08796f;font-size:19px}
+.flowGrid div:nth-child(2) strong{color:#b14f2b}
+.flowGrid div:nth-child(3) strong{color:#882678}
+.flowGrid small{font-size:12px;color:#53677a}
+.flowGrid>small{grid-column:1/-1}
+#lagPanel{border-top:1px solid #dce4eb;margin:20px 0;padding-top:16px}
+#lagPanel h3{margin:0}
+#lagForm input,.lagNav input{width:72px;min-width:0;padding:7px;border:1px solid #afc0cc;border-radius:6px;font-size:14px}
+#lagPanel button,.lagNav button{color:#106a65;border:1px solid #c2d5dd;background:white;border-radius:7px;padding:7px 12px;cursor:pointer}
+#lagForm button[type=submit]{background:#106a65;color:white}
+#lagResult{font-variant-numeric:tabular-nums}
+.lagScroll{overflow-x:auto}
+.lagGrid{display:grid;grid-template-columns:80px repeat(3,minmax(78px,1fr)) minmax(120px,1.4fr) minmax(175px,1.7fr) minmax(138px,1.4fr);font-size:13px;min-width:750px;text-align:right}
+.lagGrid>*:not(.lagRow),.lagRow>*{padding:7px 10px;border-bottom:1px solid #dbe5ec}
+.lagRow{display:contents}
+.lagScale{text-align:center}
+.lagError{position:relative;background:linear-gradient(90deg,transparent calc(50% - .5px),#9ab0b9 0,#9ab0b9 calc(50% + .5px),transparent 0)}
+.lagError i,.lagError em{position:absolute;top:50%;background:#53859f;transform:translateY(-50%);height:3px}
+.lagError em{margin-left:-4px;width:8px;height:8px;border-radius:50%;background:#184e69;box-shadow:0 0 0 1px white}
+#lagPanel .lagRow button{border:0;border-radius:0;border-bottom:1px solid #dbe5ec;text-decoration:underline}
+#lagPanel .lagRow.chosen>*{background-color:#e1f3ef;font-weight:700}
+.lagEvent{padding:12px 0;border-bottom:1px solid #dae3e9;line-height:1.8}
+.lagNav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lagNav button:disabled{opacity:.5}
+@media(max-width:650px){.flowGrid>div{padding:6px 8px}.flowGrid strong{font-size:15px}.lagCards{grid-template-columns:1fr}.flowGrid{gap:4px}#lagForm select{max-width:100%}}
+
 .jumpBox{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px}
 .jumpBox input[type=number]{width:70px;min-width:0;padding:5px 3px;text-align:center;border:1px solid #aabfc9;border-radius:6px;font-size:14px}
 .jumpBox button{padding:5px 9px;color:#106a65}
@@ -666,9 +694,27 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
     <button id="tradeReset">重置</button>
    </div>
    <div id="tradePlot" class="tech" hidden>
-<div class="tool"><b id="seriesHeading">按披露日 · 买卖笔数</b><select id="quoteSource" aria-label="收盘价来源"><option value="public">Yahoo Finance · 公开行情</option><option value="choice" disabled>Choice · 请先导入</option></select><select id="tradeSymbol" aria-label="精确选择股票代码"></select><span style="color:#07847c">■ 买入</span><span style="color:#bd542f">■ 卖出</span><span style="color:#882678">━ 净买入笔数（左轴）</span><span style="color:#365cb6" id="lineLabel">● 收盘价（右轴）</span></div>
+<div class="tool"><b id="seriesHeading">按披露日 · 买卖笔数</b><select id="flowUnit" aria-label="图表计量"><option value="count">买卖笔数</option><option value="amount">买卖规模 · 万美元</option></select><select id="quoteSource" aria-label="收盘价来源"><option value="public">Yahoo Finance · 公开行情</option><option value="choice" disabled>Choice · 请先导入</option></select><select id="tradeSymbol" aria-label="精确选择股票代码"></select><select id="amountFilter" aria-label="按单笔金额中点筛选"><option value="0">全部单笔金额</option><option value="15000">单笔中点 ≥ 1.5 万美元</option><option value="50000">单笔中点 ≥ 5 万美元</option><option value="100000">单笔中点 ≥ 10 万美元</option><option value="1000000">单笔中点 ≥ 100 万美元</option></select><span style="color:#07847c">■ 买入</span><span style="color:#bd542f">■ 卖出</span><span id="netLabel" style="color:#882678">━ 净买入笔数（左轴）</span><span style="color:#365cb6" id="lineLabel">● 收盘价（右轴）</span></div>
+<div id="flowTotals" class="flowGrid"></div>
 <div id="seriesGraph" class="chartScroll"></div><b id="seriesDay"></b><p id="seriesNote"></p>
 <details><summary>导入本机 Choice 收盘价</summary><p>选择 quotes.py --choice 生成的 choice-close.json，仅保留在本页内存中，刷新后清除。</p><input id="localPrice" type="file" accept=".json"></details>
+<section id="lagPanel" aria-labelledby="lagTitle">
+<h3 id="lagTitle">买卖后的股价表现</h3>
+<p id="lagScope"></p>
+<form id="lagForm" class="tool">
+<label>滞后 <input id="lagDays" type="number" min="1" max="252" step="1" required value="5" aria-label="滞后交易日数"> 个交易日</label>
+<select id="lagWindow" aria-label="收益窗口"><option value="cum">截至该日的累计收益</option><option value="one">仅看该日的单日收益</option></select>
+<select id="lagMode" aria-label="净买卖方向判定"><option value="count">按净买入笔数分组</option><option value="amount">按净买入金额中点分组</option><option value="strict">按金额分组 · 仅保留方向确定的区间</option></select>
+<button type="submit">计算影响</button><button type="button" id="lagAll">用全部日期计算</button>
+</form>
+<div id="lagResult" aria-live="polite"></div>
+<details><summary>如何计算收益和置信区间</summary>
+<p>沿用上方筛选，仅用正股。排除期权、交换及已标注的行权、转让、到期和公司行动。每只股票在同一基准日合为一个事件，以净笔数或净金额的正负分组，净额为零的事件不计。金额缺失则在金额模式下剔除整个事件。严格模式还剔除净额区间跨零或含零的事件。只筛选单一买卖方向会改变分组。</p>
+<p>交易日以当日收盘为起点。披露日遇非交易日顺延到下一个交易日收盘，无法区分盘前和盘后。输入 N 后，累计模式从基准日收盘算到第 N 个美股交易日收盘，单日模式仅从第 N−1 日收盘算到第 N 日收盘。交易日结果可能在公开披露前已发生。日期筛选仅限制事件日期，期末行情可超出筛选期。</p>
+<p>以标普 500 有收盘价的日期为交易日历。每个事件等权，超额收益为个股涨跌幅减同期标普 500 涨跌幅，跑赢率为超额收益严格大于零的比例。分析独立使用 Yahoo Finance 公开收盘价，考虑拆股，不含股息，不混用上图 Choice 行情。停牌、退市、代码变化及早期缺失会造成样本偏差。</p>
+<p>差值为净买入组减净卖出组的平均超额收益。将同一天各事件对均值差的贡献合并，按完整交易日历计算 Newey–West 标准误（Bartlett 权重，滞后 N−1 阶）。两组各有至少 30 个不同基准日，且样本跨度至少为 N 的 5 倍时，才展示近似 95% 置信区间。表中区间按单个期限计算。文字结论另用 Bonferroni 方法校正本表所列的 5 或 6 个期限，不含反复切换筛选条件产生的额外检验。没有控制公司新闻、行业或风格，不能据此推断因果。</p>
+</details>
+</section>
 </div><div id="tradeCaption"></div><div id="activityTable"></div>
   </div>
   <div id="tradeSources"></div>
@@ -1973,6 +2019,192 @@ async function openActivity(x,ticker,recent=false){
 function activityHelp(){
  modal('交易与持仓推算 · 口径','<div class="uDetail"><h3>如何推算</h3><p>从 2025 年 12 月 31 日的股票记录和已核对的期权合约出发，按实际交易日纳入 2026 年以来的定期交易报告。按议员、持有人类别、股票代码分别匹配，期权再区分看涨或看跌、行权价及到期日。</p><p>最近买入、部分卖出和沿用年报归入推定持有。仅明确标注全部卖出的记录列为售清。普通卖出、交换、同日多方向交易或合约字段不足时列为待确认。已过到期日的合约单列。交易表可按年查询历史记录。选择披露日时，迟报的旧交易归入披露当天。选择交易日时，按实际成交日计数。净买入笔数只衡量笔数差，不能替代成交金额或持仓市值。</p><h3>金额与缺口</h3><p>披露有时间差与申报门槛。部分卖出不代表清仓，未注明的多笔记录可能来自不同账户。年报金额与交易金额都是当时披露值，不能还原准确股数或最新市值。仅对能匹配年报、收支方向明确的部分股票试算，点击行查看公式。</p><p>扫描件、未解析行、无代码证券及修订申报可能导致遗漏或重复。2025 年期权基准仅含人工核对的部分合约。期权的披露金额、方向及张数不代表标的股票的市值和股数。</p><p>'+link(stockPortal({}),'众议院')+'　'+link(stockPortal({role:'参议员'}),'参议院')+'　仅限非商业公开研究，遵守官方用途限制。</p></div>');
 }
+// Values are in USD. Keep both endpoints for a difference of intervals.
+function tradeRange(text){
+ const m=/^\$([\d,]+(?:\.\d{1,2})?)(?:\s*[-–—]\s*\$([\d,]+(?:\.\d{1,2})?))?$/.exec(String(text).trim());
+ if(!m)return null;
+ const lo=Number(m[1].replaceAll(',','')),hi=m[2]?Number(m[2].replaceAll(',','')):lo;
+ if(!m[2]&&[1001,15001,50001,100001,250001,500001,1000001,5000001,25000001,50000001].includes(lo))return null;
+ return lo>0&&hi>=lo&&Number.isFinite(hi)?[lo,hi]:null;
+}
+function newFlow(){return {buy:[0,0],sell:[0,0],b:0,s:0,missing:0}}
+function addFlow(g,r){
+ if(!isBuy(r)&&!isSell(r))return;
+ const side=isBuy(r)?'buy':'sell',range=tradeRange(r.amount);
+ g[side==='buy'?'b':'s']++;
+ if(!range){g.missing++;return}
+ g[side][0]+=range[0];g[side][1]+=range[1];
+}
+const midUSD=pair=>(pair[0]+pair[1])/2;
+const netRange=g=>[g.buy[0]-g.sell[1],g.buy[1]-g.sell[0]];
+function eventSample(rows,market,clock,mode){
+ const dates=market.days,map=new Map(dates.map((day,i)=>[day,i])),groups=new Map();
+ const skips={other:0,calendar:0,unknown:0,ties:0};
+ let shifted=0;
+ for(const r of rows){
+  if(r.opt||r.flag||(!isBuy(r)&&!isSell(r))){skips.other++;continue}
+  const day=r[clock];
+  let index=map.get(day);
+  if(index===undefined&&clock==='filed'&&day>=dates[0]&&day<=dates.at(-1)){
+   let l=0,h=dates.length;
+   while(l<h){const m=(l+h)>>1;if(dates[m]<day)l=m+1;else h=m}
+   index=l;shifted++;
+  }
+  if(index===undefined){skips.calendar++;continue}
+  const key=r.ticker+'|'+index;
+  if(!groups.has(key))groups.set(key,{...newFlow(),ticker:r.ticker,index});
+  addFlow(groups.get(key),r);
+ }
+ const events=[];
+ for(const g of groups.values()){
+  const range=netRange(g);
+  if(mode!=='count'&&(g.missing||(mode==='strict'&&range[0]<=0&&range[1]>=0))){skips.unknown++;continue}
+  const flow=mode==='count'?g.b-g.s:midUSD(range);
+  if(Math.abs(flow)<1e-7){skips.ties++;continue}
+  events.push({...g,flow});
+ }
+ return {events,skips,shifted};
+}
+function studyPrice(m,k,i){
+ for(const [a,values] of m.stocks[k]||[]){
+  if(i<a)break;
+  if(i-a<values.length)return values[i-a];
+ }
+ return 0;
+}
+function lagStudy(sample,m,lag,single=false){
+ const buys=[],sells=[];
+ let missing=0,immature=0;
+ for(const e of sample.events){
+  const j=e.index+lag,i=single?j-1:e.index;
+  if(j>=m.days.length){immature++;continue}
+  const a=studyPrice(m,e.ticker,i),b=studyPrice(m,e.ticker,j);
+  if(!a||!b||!m.index[i]||!m.index[j]){missing++;continue}
+  const ret=(b/a-1)*100,bench=(m.index[j]/m.index[i]-1)*100;
+  (e.flow>0?buys:sells).push({...e,start:i,ret,bench,excess:ret-bench});
+ }
+ function stats(arr){
+  const n=arr.length;
+  if(!n)return {n};
+  const mean=f=>arr.reduce((s,r)=>s+f(r),0)/n;
+  return {n,ret:mean(r=>r.ret),avg:mean(r=>r.excess),hit:mean(r=>+(r.excess>0))*100,dates:new Set(arr.map(r=>r.index)).size};
+ }
+ const buy=stats(buys),sell=stats(sells);
+ const out={lag,buy,sell,missing,immature,buys,sells};
+ if(!buy.n||!sell.n)return out;
+ out.diff=buy.avg-sell.avg;
+ // Cluster the influence of all stocks on one session, including zero-event days.
+ // Sums over overlapping blocks give Bartlett HAC weights 1 - k/lag.
+ if(Math.min(buy.dates,sell.dates)<30)return out;
+ const scores=new Float64Array(m.days.length);
+ let left=m.days.length,right=0;
+ for(const r of [...buys,...sells]){
+  const side=r.flow>0?buy:sell;
+  scores[r.index]+=(r.flow>0?1:-1)*(r.excess-side.avg)/side.n;
+  left=Math.min(left,r.index);right=Math.max(right,r.index);
+ }
+ if(right-left+1<5*lag)return out;
+ let variance=0,sum=0;
+ for(let i=left;i<=right+lag-1;i++){
+  sum+=scores[i]||0;
+  if(i>=left+lag)sum-=scores[i-lag];
+  variance+=sum*sum/lag;
+ }
+ const se=Math.sqrt(variance);
+ if(se>1e-10)out.ci=[out.diff-1.96*se,out.diff+1.96*se];
+ return out;
+}
+
+const wan=v=>(v/10000).toLocaleString('zh-CN',{maximumFractionDigits:2});
+function renderFlow(rows){
+ const total=newFlow();
+ for(const r of rows)addFlow(total,r);
+ const item=(label,p)=>'<div>'+label+'<strong>'+wan(midUSD(p))+'</strong><small>区间 '+wan(p[0])+' 至 '+wan(p[1])+'</small></div>';
+ $('flowTotals').innerHTML=item('买入规模',total.buy)+item('卖出规模',total.sell)+item('净买入规模',netRange(total))+
+ '<small>'+(netRange(total)[0]<0&&netRange(total)[1]>0?'<b>净额区间跨零，无法确定净买卖方向。</b> ':'')+'单位为万美元，粗体为披露区间中点估算。净额下限 = 买入下限 − 卖出上限，上限反向计算。交换不计，期权按申报金额计，不折算标的市值。'+(total.missing?'另有 '+total.missing+' 笔金额不完整，未计入规模。':'')+'</small>';
+}
+let lagRows=[],studyLoad,lagVersion=0,lagSignature='';
+function loadStudy(){
+ if(window.EVENT_PRICES)return Promise.resolve(window.EVENT_PRICES);
+ if(!studyLoad)studyLoad=new Promise((resolve,reject)=>{
+  const el=document.createElement('script');el.src='impact-prices.js';
+  el.onload=()=>window.EVENT_PRICES?resolve(window.EVENT_PRICES):reject();
+  el.onerror=reject;document.head.append(el)
+ }).catch(e=>{studyLoad=null;throw e});
+ return studyLoad;
+}
+function refreshStudy(rows){
+ lagRows=rows;
+ const signature=JSON.stringify(['tradeQ','tradeKind','tradeAction','tradeTime','tradeClock','tradeChamber','tradeOwner','tradeSymbol','amountFilter','lagDays','lagMode','lagWindow'].map(k=>$(k).value));
+ if(signature===lagSignature)return;
+ lagSignature=signature;lagVersion++;
+ const filed=$('tradeClock').value==='filed';
+ $('lagScope').textContent=($('tradeSymbol').value||'全部股票')+' · '+$('tradeTime').selectedOptions[0].textContent+' · '+(filed?'按披露日':'按交易日')+' · '+fmt(rows.length)+' 笔筛选记录。仅分析正股，比较净买入和净卖出后 1–252 个交易日的表现。';
+ $('lagResult').textContent=rows.some(r=>!r.opt&&!r.flag&&(isBuy(r)||isSell(r)))?'':'当前没有可用的正股买卖。请检查资产类型或其他筛选条件。';
+}
+function setupStudy(){
+ for(const id of ['lagMode','lagDays','lagWindow'])$(id).oninput=()=>refreshStudy(lagRows);
+ $('lagForm').onsubmit=e=>{e.preventDefault();calculateLag()};
+ $('lagAll').onclick=()=>{
+  if(!$('lagForm').reportValidity())return;
+  $('tradeTime').value='0';paintActivity();calculateLag();
+ };
+}
+const lagNumber=(x,suffix='%')=>Number.isFinite(x)?(x>0?'+':'')+x.toFixed(3)+suffix:'—';
+function groupBox(name,g){
+ return '<div>'+name+' · '+fmt(g.n)+' 个事件<strong>'+lagNumber(g.avg,' 个百分点')+'</strong>'+
+ (g.n?'<small>平均涨跌 '+lagNumber(g.ret)+'　跑赢率 '+g.hit.toFixed(1)+'%</small>':'<small>缺少可用样本</small>')+'</div>';
+}
+function lagDetails(s,m,mode){
+ const list=[...s.buys,...s.sells].sort((a,b)=>b.index-a.index||a.ticker.localeCompare(b.ticker));
+ if(!list.length)return;
+ let offset=0;
+ function show(){
+  const html=list.slice(offset,offset+30).map(e=>'<div class="lagEvent"><b>'+esc(e.ticker)+' · '+(e.flow>0?'净买入':'净卖出')+' '+(mode==='count'?Math.abs(e.flow)+' 笔':wan(Math.abs(e.flow))+' 万美元（估）')+'</b><br>'+(e.start===e.index?'':'基准 '+m.days[e.index]+'　')+m.days[e.start]+' → '+m.days[e.index+s.lag]+'　个股 '+lagNumber(e.ret)+'　标普 '+lagNumber(e.bench)+'　超额 '+lagNumber(e.excess,' 个百分点')+'</div>').join('');
+  if(!$('lagBody'))modal('滞后 '+s.lag+' 个交易日 · 事件明细','<div id="lagBody" class="uDetail"></div>');
+  $('lagBody').innerHTML='<div class="lagNav"><button id="lagPrev" '+(offset?'':'disabled')+'>上一页</button> '+(offset+1)+'–'+Math.min(list.length,offset+30)+' / '+list.length+' <button id="lagNext" '+(offset+30<list.length?'':'disabled')+'>下一页</button><input type="number" min="1" max="'+Math.ceil(list.length/30)+'" value="'+(1+offset/30)+'" id="lagPage" aria-label="跳转页码"><button id="lagGo">跳转</button></div>'+html;
+  $('lagBody').closest('dialog')?.scrollTo(0,0);
+  $('lagPrev').onclick=()=>{offset-=30;show()};
+  $('lagNext').onclick=()=>{offset+=30;show()};
+  $('lagGo').onclick=()=>{if($('lagPage').reportValidity()){offset=30*(Math.max(1,+$('lagPage').value)-1);show()}};
+  $('lagPage').onkeydown=e=>{if(e.key==='Enter')$('lagGo').click()};
+ }
+ show();
+}
+async function calculateLag(){
+ const result=$('lagResult'),lag=+$('lagDays').value,mode=$('lagMode').value,clock=$('tradeClock').value;
+ if(!Number.isInteger(lag)||lag<1||lag>252||!lagRows.some(r=>!r.opt&&!r.flag&&(isBuy(r)||isSell(r))))return;
+ const single=$('lagWindow').value==='one';
+ const version=++lagVersion;
+ result.textContent='正在载入交易日行情并计算…';
+ try{
+  const market=await loadStudy();
+  if(version!==lagVersion)return;
+  const sample=eventSample(lagRows,market,clock,mode),sk=sample.skips;
+  const study=[...new Set([1,5,10,20,60,lag])].sort((a,b)=>a-b).map(n=>lagStudy(sample,market,n,single));
+  const s=study.find(r=>r.lag===lag);
+  const ciText=r=>r.ci?r.ci.map(n=>lagNumber(n,'')).join(' 至 '):'—';
+  const span=Math.max(.001,...study.flatMap(r=>r.ci||[Math.abs(r.diff||0)]).map(Math.abs));
+  const coord=n=>(50+47*n/span).toFixed(2)+'%';
+  function strip(r){
+   if(!Number.isFinite(r.diff))return '<span>—</span>';
+   const line=r.ci?'<i style="left:'+coord(r.ci[0])+';right:'+coord(-r.ci[1])+'"></i>':'';
+   return '<span class="lagError" aria-hidden="true">'+line+'<em style="left:'+coord(r.diff)+'"></em></span>';
+  }
+  const adjusted=s.ci&&Math.abs(s.diff)>(study.length===5?2.576:2.639)*((s.ci[1]-s.ci[0])/3.92);
+  const finding=s.ci?(s.ci[0]<=0&&s.ci[1]>=0?'区间包含零，未观察到明确差异。':adjusted?'本表各期限同时检验后，差异仍达到 5% 显著水平。':'单个期限的区间不含零，但同时检验本表各期限后未达 5% 显著水平。'):s.diff===undefined?'需要同时有净买入和净卖出事件才能比较。':'有效日期或样本跨度不足，暂不判断显著性。';
+  result.innerHTML='<p><b>第 '+lag+' 个交易日'+(single?'单日':'累计')+' · 相对标普 500 的平均超额收益</b>　行情截至 '+esc(market.days.at(-1))+'</p><div class="flowGrid lagCards">'+
+   groupBox('净买入组',s.buy)+groupBox('净卖出组',s.sell)+'<div>买入组 − 卖出组<strong>'+lagNumber(s.diff,' 个百分点')+'</strong><small>95% 区间 '+ciText(s)+'</small></div></div>'+
+   '<p>'+finding+' 只能说明样本关联，不能证明议员交易影响了股价。</p>'+
+   '<div class="lagScroll"><div class="lagGrid"><b>交易日</b><b>买入组</b><b>卖出组</b><b>差值</b><b class="lagScale">负　 0　 正</b><b>95% 区间</b><b>事件数（买 / 卖）</b>'+
+   study.map(r=>'<div class="lagRow '+(r===s?'chosen':'')+'"><button data-horizon="'+r.lag+'">+'+r.lag+' 日</button><span>'+lagNumber(r.buy.avg,'')+'</span><span>'+lagNumber(r.sell.avg,'')+'</span><b>'+lagNumber(r.diff,'')+'</b>'+strip(r)+'<span>'+ciText(r)+'</span><span>'+fmt(r.buy.n)+' / '+fmt(r.sell.n)+'</span></div>').join('')+'</div></div>'+
+   '<p>单位为百分点。圆点为差值，横线为 95% 区间，竖线为零。点击期限可切换。'+(s.buy.n+s.sell.n?'<button id="lagOpen">查看 '+fmt(s.buy.n+s.sell.n)+' 个事件</button>':'')+'</p>'+
+   '<p>剔除非正股买卖或特殊交易 '+fmt(sk.other)+' 笔，基准日无效 '+fmt(sk.calendar)+' 笔，非交易日披露顺延 '+fmt(sample.shifted)+' 笔。合并后剔除方向不确定或金额缺失 '+fmt(sk.unknown)+' 组、净额为零 '+fmt(sk.ties)+' 组。剩余 '+fmt(sample.events.length)+' 组中，尚未到期 '+fmt(s.immature)+' 组、缺少行情 '+fmt(s.missing)+' 组。</p>';
+  result.querySelectorAll('[data-horizon]').forEach(btn=>btn.onclick=()=>{$('lagDays').value=btn.dataset.horizon;refreshStudy(lagRows);calculateLag()});
+  if($('lagOpen'))$('lagOpen').onclick=()=>lagDetails(s,market,mode);
+ }catch(e){console.error(e);if(version===lagVersion)result.textContent='交易日行情未能载入或计算失败，请重试。'}
+}
+
 // Exact symbol filter; independent of member search. Never substitute a nearby date.
 let privateClose=window.LOCALCHOICE||{};
 const useChoice=()=>$('quoteSource').value==='choice';
@@ -1985,6 +2217,7 @@ function setupSeries(recent){
  $('tradePlot').hidden=!recent;
  if(!recent)return;
  if(Object.keys(privateClose).length)enableChoice();
+ setupStudy();$('amountFilter').onchange=paintActivity;$('flowUnit').onchange=paintActivity;
  $('quoteSource').onchange=paintActivity;
  const select=$('tradeSymbol');
  select.replaceChildren();option('tradeSymbol','','全部股票 · 标普 500');
@@ -2003,24 +2236,31 @@ function setupSeries(recent){
 }
 function seriesPlot(rows,cutoff,until){
  const clock=$('tradeClock').value,label=clock==='filed'?'披露日':'交易日';
- $('seriesHeading').textContent='按'+label+' · 买卖笔数';
+ const scale=$('flowUnit').value==='amount',unit=scale?' 万美元':' 笔';
+ renderFlow(rows);refreshStudy(rows);
+ $('seriesHeading').textContent='按'+label+' · '+(scale?'买卖规模（万美元）':'买卖笔数');
+ $('netLabel').textContent=scale?'━ 净买入估算（左轴）':'━ 净买入笔数（左轴）';
  const by={},box=$('seriesGraph'),readout=$('seriesDay');
  for(const r of rows){
-  const d=by[r[clock]]??={b:0,s:0,x:0,list:[]};
-  d[isBuy(r)?'b':isSell(r)?'s':'x']++;d.list.push(r);
+  const d=by[r[clock]]??={...newFlow(),x:0,list:[]};
+  addFlow(d,r);if(r.action==='exchange')d.x++;d.list.push(r);
  }
+ if(scale)for(const d of Object.values(by)){
+  d.b=midUSD(d.buy)/10000;d.s=midUSD(d.sell)/10000;
+ }
+ const display=n=>scale?n.toLocaleString('zh-CN',{maximumFractionDigits:2}):n;
  const dates=Object.keys(by).sort(),n=dates.length,t=$('tradeSymbol').value,prices=dates.map(day=>priceOf(t,day)).filter(Boolean);
  $('lineLabel').textContent=t?'● 标的收盘价（美元，右轴）':'● 标普 500（点，右轴）';
- $('seriesNote').textContent=(cutoff?cutoff+' 至 '+until+' · ':'')+'筛选、横轴及图中收盘价均按'+label+'。净买入笔数 = 买入 − 卖出，交换不计。仅展示有记录的日期，等距排列。'+(clock==='filed'?'明细另列实际交易日及其收盘价。':'')+(t?'标的收盘价覆盖 '+prices.length+' / '+n+' 天，美元计，非期权价格。缺值不补。':'标普 500 收盘点位覆盖 '+prices.length+' / '+n+' 天，指数取 Yahoo Finance ^GSPC。来源选择仅用于个股。')+' Choice 使用不复权收盘价，Yahoo 历史收盘价可能经过拆股等调整。每次仅使用选定来源。';
+ $('seriesNote').textContent=(cutoff?cutoff+' 至 '+until+' · ':'')+'筛选、横轴及图中收盘价均按'+label+'。'+(scale?'左轴按区间中点估算，单位为万美元，交换和缺失金额不计。':'净买入笔数 = 买入 − 卖出，交换不计。')+'仅展示有记录的日期，等距排列。'+(clock==='filed'?'明细另列实际交易日及其收盘价。':'')+(t?'标的收盘价覆盖 '+prices.length+' / '+n+' 天，美元计，非期权价格。缺值不补。':'标普 500 收盘点位覆盖 '+prices.length+' / '+n+' 天，指数取 Yahoo Finance ^GSPC。来源选择仅用于个股。')+' Choice 使用不复权收盘价，Yahoo 历史收盘价可能经过拆股等调整。每次仅使用选定来源。';
  readout.textContent='';
  if(!n){box.textContent='暂无匹配交易';return}
- const w=Math.max(720,n*17+100),dx=(w-112)/n,X=i=>56+dx*(i+.5),bw=Math.min(22,dx*.64),top=Math.max(1,...Object.values(by).flatMap(d=>[d.b,d.s])),h=88/top;
+ const w=Math.max(720,n*17+150),dx=(w-150)/n,X=i=>84+dx*(i+.5),bw=Math.min(22,dx*.64),top=Math.max(scale?0.01:1,...Object.values(by).flatMap(d=>[d.b,d.s])),h=88/top;
  const lo=Math.min(...prices),hi=Math.max(...prices),Y=p=>hi===lo?117:205-176*(p-lo)/(hi-lo);
- let svg='<svg role="img" aria-label="买入、卖出、净买入笔数及收盘价" viewBox="0 0 '+w+' 258" style="min-width:'+w+'px;width:100%">';
- for(const v of [top,0,-top])svg+='<path stroke="#d4dee5" d="M42 '+(117-v*h)+'H'+(w-52)+'"/><text x="14" y="'+(121-v*h)+'">'+v+'</text>';
+ let svg='<svg role="img" aria-label="买入、卖出、净买入'+unit+'及收盘价" viewBox="0 0 '+w+' 258" style="min-width:'+w+'px;width:100%">';
+ for(const v of [top,0,-top])svg+='<path stroke="#d4dee5" d="M76 '+(117-v*h)+'H'+(w-52)+'"/><text text-anchor="end" x="73" y="'+(121-v*h)+'">'+display(v)+'</text>';
  if(prices.length)for(const p of new Set([hi,lo]))svg+='<text x="'+(w-51)+'" y="'+(Y(p)+4)+'">'+p.toFixed(2)+'</text>';
  let last;
- const net=d=>d.b-d.s,sign=v=>(v>0?'+':'')+v;
+ const net=d=>d.b-d.s,sign=v=>(v>0?'+':'')+display(v);
  const long=dates[0].slice(0,4)!==dates.at(-1).slice(0,4);
  const dots=[];
  dates.forEach((day,i)=>{
@@ -2032,11 +2272,11 @@ function seriesPlot(rows,cutoff,until){
   last=p?[x,Y(p)]:null;
  });
  svg+='<polyline class="netLine" points="'+dots.join(' ')+'" stroke="#882678" stroke-width="2.4" stroke-linejoin="round" fill="none"/>'+dots.map(([x,y],i)=>'<circle class="netMark" data-net="'+net(by[dates[i]])+'" cx="'+x+'" cy="'+y+'" r="3" stroke="white" fill="#882678"/>').join('');
- dates.forEach((day,i)=>svg+='<rect class="hoverDay" tabindex="0" data-day="'+day+'" fill="transparent" x="'+(X(i)-dx/2)+'" y="6" width="'+dx+'" height="240"><title>'+day+' · 买 '+by[day].b+' 卖 '+by[day].s+' 净买入 '+sign(net(by[day]))+'</title></rect>');
+ dates.forEach((day,i)=>svg+='<rect class="hoverDay" tabindex="0" data-day="'+day+'" fill="transparent" x="'+(X(i)-dx/2)+'" y="6" width="'+dx+'" height="240"><title>'+day+' · 买 '+display(by[day].b)+' 卖 '+display(by[day].s)+' 净买入 '+sign(net(by[day]))+unit+'</title></rect>');
  box.innerHTML=svg+'</svg>';box.scrollLeft=box.scrollWidth;
  function show(day){
   const d=by[day],p=priceOf(t,day);
-  readout.textContent=label+' '+day+'　买入 '+d.b+'　卖出 '+d.s+'　净买入 '+sign(net(d))+' 笔　交换 '+d.x+(t?'　收盘 '+(p?'$'+p.toFixed(2)+(useChoice()?' · Choice':' · Yahoo'):'暂无'):'　标普 500 '+(p?p.toFixed(2)+' 点':'暂无'))+'　点击日期查看明细';
+  readout.textContent=label+' '+day+'　买入 '+display(d.b)+'　卖出 '+display(d.s)+'　净买入 '+sign(net(d))+unit+(scale?'（区间 '+wan(netRange(d)[0])+' 至 '+wan(netRange(d)[1])+'）':'')+'　交换 '+d.x+' 笔'+(t?'　收盘 '+(p?'$'+p.toFixed(2)+(useChoice()?' · Choice':' · Yahoo'):'暂无'):'　标普 500 '+(p?p.toFixed(2)+' 点':'暂无'))+'　点击日期查看明细';
  }
  show(dates.at(-1));
  box.onpointerover=box.onfocusin=e=>{if(e.target.dataset.day)show(e.target.dataset.day)};
@@ -2057,6 +2297,10 @@ function paintActivity(){
   const p=r.position||r;
   if(owner&&r.owner!==owner||chamber&&stockParty(r.x)!==chamber||q&&!p.search.includes(q))return false;
   if(kind&&!(kind==='stock'?!r.opt:kind==='option'?!!r.opt:kind===r.opt))return false;
+  if(recent&&+$('amountFilter').value){
+   const amount=tradeRange(r.amount);
+   if(!amount||midUSD(amount)<+$('amountFilter').value)return false;
+  }
   if(recent)return (!$('tradeSymbol').value||r.ticker===$('tradeSymbol').value)&&r[clock]>=cutoff&&r[clock]<=until&&(!status||(status==='sales'?isSell(r):r.action===status));
   return !status||(status==='active'?activePosition(r):status==='change'?r.events.length>0:r.state===status);
  });
@@ -2112,7 +2356,7 @@ async function showActivity(id){
  setupSeries(recent);
  const fields=['tradeQ','tradeKind','tradeAction','tradeChamber','tradeOwner','tradeTime','tradeClock'];
  for(const k of fields)$(k).oninput=paintActivity;
- $('tradeReset').onclick=()=>{$('tradeSymbol').value='';for(const k of fields)$(k).value='';$('tradeTime').value='30';$('tradeClock').value='filed';paintActivity()};
+ $('tradeReset').onclick=()=>{$('lagDays').value='5';$('lagWindow').value='cum';$('lagMode').value='count';$('amountFilter').value='0';$('flowUnit').value='count';$('tradeSymbol').value='';for(const k of fields)$(k).value='';$('tradeTime').value='30';$('tradeClock').value='filed';paintActivity()};
  $('tradeReset').onclick();
  for(const [k,v] of keep)$(k).value=v;
  const params=new URLSearchParams(location.search);
