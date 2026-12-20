@@ -1,6 +1,39 @@
 <section id="personArea" hidden>
  <div id="people-us" hidden></div><div id="people-eu" hidden></div>
  <div id="positions" hidden></div><div id="trades" hidden></div>
+ <div id="ranking" class="tech" hidden>
+  <div class="panel">
+   <div class="stockHeading"><div><strong>议员投资能力排行榜</strong><small>按公开申报的正股买卖，衡量之后相对标普 500 的表现</small></div><a href="#trades">查看近期买卖 ›</a></div>
+   <form id="rankForm">
+    <label>事件日期<select id="rankClock"><option value="day">交易日</option><option value="filed">披露日</option></select></label>
+    <label>滞后交易日<input id="rankLag" type="number" min="1" max="252" step="1" value="5" required></label>
+    <label>加权方式<select id="rankWeight"><option value="count">按笔数 · 等权</option><option value="amount">按金额 · 区间中点</option></select></label>
+    <label>样本期<select id="rankYear"><option value="">全部历史</option></select></label>
+    <label>买卖方向<select id="rankSide"><option value="">买入和卖出</option><option value="buy">仅买入</option><option value="sell">仅卖出</option></select></label>
+    <label>交易时院别<select id="rankChamber"><option value="">两院</option><option>参议院</option><option>众议院</option></select></label>
+    <label>持有人<select id="rankOwner"><option value="">全部申报人及家庭</option></select></label>
+    <label>上榜最少笔数<input type="number" min="30" max="100000" value="30" id="rankMin" required></label>
+    <button type="submit">计算排行</button><button id="rankReset" type="button">恢复默认</button>
+   </form>
+   <div id="rankSummary" role="status"></div>
+   <details id="rankRules"><summary>如何解读排名、样本门槛与显著性</summary>
+    <p>每笔买入的方向超额收益 = 个股涨跌幅 − 同期标普 500 涨跌幅，卖出则取相反数。大于零算胜，平局计入分母。卖出得分衡量规避下跌或错过上涨的相对表现。分数不能折算为账户回报、实际盈亏或年化收益。</p>
+    <p>笔数加权时每笔权重为 1，金额加权使用申报区间中点或明确单值，金额不清的交易剔除。收益和胜率使用相同权重。每笔申报分别计入，不合并同股同日的反向交易。只纳入可识别的正股买卖，排除期权、交换及标记为行权、到期、转让或公司行动的记录。</p>
+    <p>采用 Yahoo Finance 拆股调整收盘价，不含股息。按所选日期的收盘价至第 N 个交易日收盘价计算累计涨跌，披露日遇休市顺延到下一个交易日，无法识别盘后披露。样本期限制起点，终点可跨年。按交易日回看包含披露前的行情；按披露日反映公开后的表现。</p>
+    <p>默认按方向超额收益的 95% 置信下限由高到低排序，兼顾均值和不确定性。上榜需要满足最少笔数、至少 30 个不同基准日、等效日期至少 20 天，且交易日跨度至少为滞后期的 5 倍。等效日期 = 总权重平方 ÷ 各基准日权重平方之和，权重集中时会下降。未达门槛的议员仍可查阅，不给名次。</p>
+    <p>同一天的交易合并估计误差，在完整交易日历上用 Newey–West 方法处理自相关和重叠窗口，滞后阶数取 N−1 与 5 中的较大值。区间为单项近似 95% 区间，双侧检验收益是否偏离 0、胜率是否偏离 50%。同一计算口径下，对所有满足基础统计门槛的议员及两项检验一起做 Holm 校正，校正后 p &lt; 0.05 才标显著。调整排序、最少笔数或姓名搜索不缩小校正范围。校正未覆盖反复更换期限、名单或口径，名次间差距也未经检验。</p>
+    <p>只覆盖当前名册能匹配的历史披露。配偶、子女和共同持有记录不一定由议员本人操作，未注明持有人也不能推定为本人。缺失行情、退市、申报延迟、行业风格等可能影响结果。仅供非商业研究，不作为投资建议。</p>
+   </details>
+  </div>
+  <div class="panel">
+   <div class="tool rankTools">
+    <input id="rankSearch" type="search" aria-label="搜索议员" placeholder="中英文姓名、州或选区">
+    <select id="rankSort" aria-label="排名依据"><option value="floor">稳健排序 · 收益置信下限</option><option value="avg">平均方向超额收益</option><option value="win">胜率</option><option value="n">有效笔数</option></select>
+    <select id="rankGroup" aria-label="显示范围"><option value="">全部议员</option><option value="in">仅上榜</option><option value="sig">校正后显著</option><option value="out">仅未上榜</option></select>
+   </div>
+   <p id="rankCaption"></p><div id="rankTable"></div>
+  </div>
+ </div>
  <div id="activityPanel" hidden>
   <div class="panel stockOverview">
    <div class="stockHeading"><div><strong id="activityLead"></strong><small id="activityDates"></small></div><button id="activityAlt"></button></div>
@@ -25,7 +58,7 @@
 <div id="seriesGraph" class="chartScroll"></div><b id="seriesDay"></b><p id="seriesNote"></p>
 <details><summary>导入本机 Choice 收盘价</summary><p>选择 quotes.py --choice 生成的 choice-close.json，仅保留在本页内存中，刷新后清除。</p><input id="localPrice" type="file" accept=".json"></details>
 <section id="lagPanel" aria-labelledby="lagTitle">
-<h3 id="lagTitle">买卖后的股价表现</h3>
+<div class="stockHeading"><h3 id="lagTitle">买卖后的股价表现</h3><a href="#ranking">议员投资能力榜 ›</a></div>
 <p id="lagScope"></p>
 <form id="lagForm" class="tool">
 <label>滞后 <input id="lagDays" type="number" min="1" max="252" step="1" required value="5" aria-label="滞后交易日数"> 个交易日</label>

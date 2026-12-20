@@ -64,6 +64,8 @@ const directory=(()=>{
  /*china.js*/
  /*stocks.js*/
  /*ledger.js*/
+ /*rankstats.js*/
+ /*ranking.js*/
  function profile(x,from){
   const neighbors=all.filter(y=>y!==x&&!!x.office===!!y.office).map(y=>[y,connections(x,y)]).filter(v=>v[1].length).sort((a,b)=>b[1].length-a[1].length);
   const button=([y,tags])=>'<button class="rel" data-person="'+esc(y.id)+'"><span>'+esc(heading(y))+' · '+esc(y.area)+'<small>'+esc(office(y))+' · '+esc(party(y))+'</small><small>'+esc(tags.join(' / '))+'</small></span>›</button>';
@@ -125,6 +127,7 @@ const directory=(()=>{
   $('personBody').hidden=true;
   $('activityPanel').hidden=!['positions','trades'].includes(id);
   if(!$('activityPanel').hidden){eu=false;return showActivity(id)}
+  if(id==='ranking'){eu=false;activityMode='ranking';return showRanking()}
   if(id==='holdings'){eu=false;return showStocks()}
   const europe=id==='people-eu';eu=europe;
   const title=europe?'欧洲政治人物':'美国政治人物';
@@ -132,7 +135,7 @@ const directory=(()=>{
   $('help').onclick=help;$('export').disabled=true;$('personBody').hidden=true;
   $('asof').textContent='正在读取人物名册…';
   try{await load()}catch{$('asof').textContent='人物名册加载失败，请刷新重试。';return}
-  if($('personArea').hidden||!$('activityPanel').hidden||!$('holdings').hidden||europe!==eu)return;
+  if($('personArea').hidden||!$('activityPanel').hidden||!$('holdings').hidden||!$('ranking').hidden||europe!==eu)return;
   const b=window.PEOPLE;
   rows=eu?b.eu:b.rows;
   for(const x of rows)x.search=normal([x.name,x.zh,x.bio,x.degrees,x.alias,x.last,x.area,x.code,party(x),office(x),x.bloc,x.prior,x.edu,...keys(x).map(committee)].join(' '));
@@ -149,7 +152,7 @@ const directory=(()=>{
   $('personBody').hidden=false;reset();
   $('pChina').disabled=!window.LAWBOOK;
   if(!window.LAWBOOK)loadBallots().then(()=>{
-   if($('activityPanel').hidden&&$('holdings').hidden&&!$('personArea').hidden&&europe===eu){$('pChina').disabled=false;filter()}
+   if($('activityPanel').hidden&&$('holdings').hidden&&$('ranking').hidden&&!$('personArea').hidden&&europe===eu){$('pChina').disabled=false;filter()}
   }).catch(()=>{$('pNote').textContent+=' 涉华评分数据未加载，请重试。'});
  }
  $('pStats').onclick=e=>{const btn=e.target.closest('[data-role]');if(btn){selected=btn.dataset.role;filter()}};

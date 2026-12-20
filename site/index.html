@@ -607,6 +607,29 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
 .lagNav button:disabled{opacity:.5}
 @media(max-width:650px){.flowGrid>div{padding:6px 8px}.flowGrid strong{font-size:15px}.lagCards{grid-template-columns:1fr}.flowGrid{gap:4px}#lagForm select{max-width:100%}}
 
+#ranking{scroll-margin-top:320px}
+#ranking[hidden]{display:none!important}
+#ranking .panel{min-width:0}
+#rankForm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end;gap:12px;margin:17px 0}
+#rankForm label{font-size:12px;color:#475f72}
+#rankForm select,#rankForm input{display:block;min-width:0;width:100%;margin-top:4px;height:39px;border:1px solid #bacbd5;background:white;border-radius:7px;padding:7px 10px;color:#153951;font-size:14px}
+#rankForm button,#rankProfile{border:1px solid #bacbd5;border-radius:7px;background:#fff;padding:8px 14px;min-height:39px;color:#106a65;cursor:pointer}
+#rankForm button[type=submit]{grid-column:5;grid-row:1;background:#106a65;color:white}
+#rankTable{font-variant-numeric:tabular-nums}
+#rankTable td{white-space:normal;min-width:86px}
+#rankTable td:nth-child(2){min-width:158px}
+#rankTable td:last-child{min-width:20px}
+@media(min-width:761px){#rankTable td:nth-child(7){min-width:150px}#rankTable td:first-child{min-width:54px}#rankTable td:nth-child(4){min-width:109px}}
+#rankTable small{display:block;font-size:12px;color:#577082;line-height:1.65}
+#rankTable .rankSig{color:#773268;font-weight:700}
+.rankNum{display:inline-block;font-size:16px;color:#135c70}
+.rankUp{color:#007567}.rankDown{color:#af4523}
+#rankTable .uTable{min-width:935px}
+.rankDetail .flowGrid strong{font-size:17px}
+.rankDetail .flowGrid small{white-space:normal}
+@media(max-width:980px){#rankForm{grid-template-columns:repeat(2,minmax(0,1fr))}#rankForm button[type=submit]{grid-column:auto;grid-row:auto}}
+@media(max-width:760px){#rankTable .uTable{min-width:0}#rankTable td,#rankTable td:nth-child(2){min-width:0}#ranking .panel{padding:12px}#ranking .stockHeading{align-items:flex-start;flex-wrap:wrap}.rankDetail .flowGrid{grid-template-columns:1fr}}
+
 .jumpBox{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px}
 .jumpBox input[type=number]{width:70px;min-width:0;padding:5px 3px;text-align:center;border:1px solid #aabfc9;border-radius:6px;font-size:14px}
 .jumpBox button{padding:5px 9px;color:#106a65}
@@ -642,7 +665,7 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
 <div class="dirTitle"><span>类别目录</span><button id="fold" title="隐藏目录" aria-label="隐藏目录">‹</button></div>
 <h2><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5m-9 5v9M7.5 5.5l9 5"/></svg>关税</h2><a href="#us">美国对华</a><a href="#cases">欧盟对华</a><a href="#goods">分商品</a><a href="#rates">税率</a>
 <h2><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM9 9h6m-6 4h6m-6 4h4"/></svg>法规</h2><a href="#laws-us">美国法规</a><a href="#laws-eu">欧盟法规</a><a href="#controls">美国科技管制</a>
-<h2><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 4a4 4 0 0 1 0 7m2 3q4 1 4 7"/></svg>政治人物</h2><a href="#people-us">美国人物</a><a href="#positions">最新持仓推算</a><a href="#trades">近期买卖</a><a href="#holdings">年末持仓</a><a href="#people-eu">欧洲人物</a>
+<h2><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 4a4 4 0 0 1 0 7m2 3q4 1 4 7"/></svg>政治人物</h2><a href="#people-us">美国人物</a><a href="#positions">最新持仓推算</a><a href="#trades">近期买卖</a><a href="#ranking">议员投资能力榜</a><a href="#holdings">年末持仓</a><a href="#people-eu">欧洲人物</a>
 <h2><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 16l4-7 4 3 6-9"/></svg>指标</h2><a href="#hawk">议员科技立场</a><a href="#pressure">国会与行政压力</a><a href="#gap">政策分歧检验</a>
 </nav>
 <main><section class="title"><div><h1>欧盟对华双反进度表</h1><div class="sub" id="asof"></div></div>
@@ -675,6 +698,39 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
 <section id="personArea" hidden>
  <div id="people-us" hidden></div><div id="people-eu" hidden></div>
  <div id="positions" hidden></div><div id="trades" hidden></div>
+ <div id="ranking" class="tech" hidden>
+  <div class="panel">
+   <div class="stockHeading"><div><strong>议员投资能力排行榜</strong><small>按公开申报的正股买卖，衡量之后相对标普 500 的表现</small></div><a href="#trades">查看近期买卖 ›</a></div>
+   <form id="rankForm">
+    <label>事件日期<select id="rankClock"><option value="day">交易日</option><option value="filed">披露日</option></select></label>
+    <label>滞后交易日<input id="rankLag" type="number" min="1" max="252" step="1" value="5" required></label>
+    <label>加权方式<select id="rankWeight"><option value="count">按笔数 · 等权</option><option value="amount">按金额 · 区间中点</option></select></label>
+    <label>样本期<select id="rankYear"><option value="">全部历史</option></select></label>
+    <label>买卖方向<select id="rankSide"><option value="">买入和卖出</option><option value="buy">仅买入</option><option value="sell">仅卖出</option></select></label>
+    <label>交易时院别<select id="rankChamber"><option value="">两院</option><option>参议院</option><option>众议院</option></select></label>
+    <label>持有人<select id="rankOwner"><option value="">全部申报人及家庭</option></select></label>
+    <label>上榜最少笔数<input type="number" min="30" max="100000" value="30" id="rankMin" required></label>
+    <button type="submit">计算排行</button><button id="rankReset" type="button">恢复默认</button>
+   </form>
+   <div id="rankSummary" role="status"></div>
+   <details id="rankRules"><summary>如何解读排名、样本门槛与显著性</summary>
+    <p>每笔买入的方向超额收益 = 个股涨跌幅 − 同期标普 500 涨跌幅，卖出则取相反数。大于零算胜，平局计入分母。卖出得分衡量规避下跌或错过上涨的相对表现。分数不能折算为账户回报、实际盈亏或年化收益。</p>
+    <p>笔数加权时每笔权重为 1，金额加权使用申报区间中点或明确单值，金额不清的交易剔除。收益和胜率使用相同权重。每笔申报分别计入，不合并同股同日的反向交易。只纳入可识别的正股买卖，排除期权、交换及标记为行权、到期、转让或公司行动的记录。</p>
+    <p>采用 Yahoo Finance 拆股调整收盘价，不含股息。按所选日期的收盘价至第 N 个交易日收盘价计算累计涨跌，披露日遇休市顺延到下一个交易日，无法识别盘后披露。样本期限制起点，终点可跨年。按交易日回看包含披露前的行情；按披露日反映公开后的表现。</p>
+    <p>默认按方向超额收益的 95% 置信下限由高到低排序，兼顾均值和不确定性。上榜需要满足最少笔数、至少 30 个不同基准日、等效日期至少 20 天，且交易日跨度至少为滞后期的 5 倍。等效日期 = 总权重平方 ÷ 各基准日权重平方之和，权重集中时会下降。未达门槛的议员仍可查阅，不给名次。</p>
+    <p>同一天的交易合并估计误差，在完整交易日历上用 Newey–West 方法处理自相关和重叠窗口，滞后阶数取 N−1 与 5 中的较大值。区间为单项近似 95% 区间，双侧检验收益是否偏离 0、胜率是否偏离 50%。同一计算口径下，对所有满足基础统计门槛的议员及两项检验一起做 Holm 校正，校正后 p &lt; 0.05 才标显著。调整排序、最少笔数或姓名搜索不缩小校正范围。校正未覆盖反复更换期限、名单或口径，名次间差距也未经检验。</p>
+    <p>只覆盖当前名册能匹配的历史披露。配偶、子女和共同持有记录不一定由议员本人操作，未注明持有人也不能推定为本人。缺失行情、退市、申报延迟、行业风格等可能影响结果。仅供非商业研究，不作为投资建议。</p>
+   </details>
+  </div>
+  <div class="panel">
+   <div class="tool rankTools">
+    <input id="rankSearch" type="search" aria-label="搜索议员" placeholder="中英文姓名、州或选区">
+    <select id="rankSort" aria-label="排名依据"><option value="floor">稳健排序 · 收益置信下限</option><option value="avg">平均方向超额收益</option><option value="win">胜率</option><option value="n">有效笔数</option></select>
+    <select id="rankGroup" aria-label="显示范围"><option value="">全部议员</option><option value="in">仅上榜</option><option value="sig">校正后显著</option><option value="out">仅未上榜</option></select>
+   </div>
+   <p id="rankCaption"></p><div id="rankTable"></div>
+  </div>
+ </div>
  <div id="activityPanel" hidden>
   <div class="panel stockOverview">
    <div class="stockHeading"><div><strong id="activityLead"></strong><small id="activityDates"></small></div><button id="activityAlt"></button></div>
@@ -699,7 +755,7 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
 <div id="seriesGraph" class="chartScroll"></div><b id="seriesDay"></b><p id="seriesNote"></p>
 <details><summary>导入本机 Choice 收盘价</summary><p>选择 quotes.py --choice 生成的 choice-close.json，仅保留在本页内存中，刷新后清除。</p><input id="localPrice" type="file" accept=".json"></details>
 <section id="lagPanel" aria-labelledby="lagTitle">
-<h3 id="lagTitle">买卖后的股价表现</h3>
+<div class="stockHeading"><h3 id="lagTitle">买卖后的股价表现</h3><a href="#ranking">议员投资能力榜 ›</a></div>
 <p id="lagScope"></p>
 <form id="lagForm" class="tool">
 <label>滞后 <input id="lagDays" type="number" min="1" max="252" step="1" required value="5" aria-label="滞后交易日数"> 个交易日</label>
@@ -2367,6 +2423,210 @@ async function showActivity(id){
  paintActivity();
 }
 
+ // Observations are individual reported stock trades, not aggregated net flows.
+function rankP(z){
+ // Two-sided normal tail via erfc (A&S 7.1.26).
+ const x=Math.abs(z)/Math.SQRT2,t=1/(1+.3275911*x);
+ return Math.min(1,(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x));
+}
+function rankHolm(tests){
+ const sorted=tests.slice().sort((a,b)=>a.p-b.p);
+ let previous=0;
+ sorted.forEach((m,i)=>{m.adjusted=previous=Math.max(previous,Math.min(1,m.p*(sorted.length-i)))});
+}
+function rankSummary(items){
+ let weight=0,sum=0,hits=0;
+ for(const e of items){
+  weight+=e.weight;sum+=e.weight*e.score;
+  if(e.score>0)hits+=e.weight;
+ }
+ return {n:items.length,weight,avg:weight?sum/weight:null,win:weight?100*hits/weight:null};
+}
+function rankInference(items,lag){
+ const agg=rankSummary(items),days=new Map();
+ let start=Infinity,end=-1;
+ for(const e of items){
+  const part=e.weight/agg.weight;
+  if(!days.has(e.i))days.set(e.i,[0,0,0]);
+  const row=days.get(e.i);
+  row[0]+=part;
+  row[1]+=part*(e.score-agg.avg);
+  row[2]+=part*((e.score>0?100:0)-agg.win);
+  start=Math.min(start,e.i);end=Math.max(end,e.i);
+ }
+ const effective=days.size?1/[...days.values()].reduce((s,v)=>s+v[0]*v[0],0):0;
+ const span=days.size?end-start+1:0;
+ const reason=days.size<30?'基准日不足 30 天':effective<20-1e-8?'权重集中，等效日期不足 20 天':span<5*lag?'样本跨度不足 5 倍滞后期':'';
+ const r={...agg,days:days.size,effective,span,reason};
+ if(reason)return r;
+ // Bartlett HAC over calendar time after day clustering, retaining zero-event dates.
+ const width=Math.max(6,lag);
+ for(const [k,index,nullValue] of [['avg',1,0],['win',2,50]]){
+  let rolling=0,ss=0;
+  for(let i=start;i<end+width;i++){
+   rolling+=(days.get(i)?.[index]||0)-(days.get(i-width)?.[index]||0);
+   ss+=rolling*rolling;
+  }
+  const se=Math.sqrt(ss/width*days.size/(days.size-1));
+  if(se<1e-9)continue;
+  const value=r[k];
+  r[k+'Test']={se,low:k==='win'?Math.max(0,value-1.96*se):value-1.96*se,
+   high:k==='win'?Math.min(100,value+1.96*se):value+1.96*se,p:rankP((value-nullValue)/se)};
+ }
+ if(!r.avgTest)r.reason='收益波动不足，无法估计';
+ return r;
+}
+function rankCompute(input,market,config){
+ const {lag,clock,weight,from,until,owner,chamber,side}=config;
+ const groups=new Map(),map=new Map(market.days.map((d,i)=>[d,i]));
+ function baseline(date){
+  if(map.has(date))return map.get(date);
+  if(clock==='day'||date<market.days[0]||date>market.days.at(-1))return -1;
+  let a=0,b=market.days.length;
+  while(a<b){const i=(a+b)>>1;if(market.days[i]<date)a=i+1;else b=i}
+  return a;
+ }
+ for(const r of input){
+  const buy=isBuy(r),d=r[clock];
+  if(r.opt||r.flag||(!buy&&!isSell(r))||d<from||d>until||
+     owner&&owner!==r.owner||chamber&&chamber!==stockParty(r.x)||side&&side!==(buy?'buy':'sell'))continue;
+  const id=r.x.id;
+  if(!groups.has(id))groups.set(id,{id,x:r.x,items:[],raw:0,missing:0,immature:0,unknown:0});
+  const g=groups.get(id);g.raw++;
+  const range=tradeRange(r.amount);
+  if(weight==='amount'&&!range){g.unknown++;continue}
+  const i=baseline(d),j=i+lag;
+  if(d>market.days.at(-1)||j>=market.days.length){g.immature++;continue}
+  if(i<0){g.missing++;continue}
+  const a=studyPrice(market,r.ticker,i),b=studyPrice(market,r.ticker,j);
+  if(!a||!b||!market.index[i]||!market.index[j]){g.missing++;continue}
+  const ret=100*(b/a-1),bench=100*(market.index[j]/market.index[i]-1);
+  g.items.push({r,i,j,buy,ret,bench,score:(buy?1:-1)*(ret-bench),weight:weight==='amount'?midUSD(range):1});
+ }
+ const results=[],tests=[];
+ for(const g of groups.values()){
+  const x=Object.assign(g,rankInference(g.items,lag));
+  x.buy=rankSummary(x.items.filter(e=>e.buy));x.sell=rankSummary(x.items.filter(e=>!e.buy));
+  if(!x.reason){
+   tests.push(x.avgTest);
+   if(x.winTest)tests.push(x.winTest);
+  }
+  results.push(x);
+ }
+ rankHolm(tests);
+ return {results,tests:tests.length};
+}
+
+ let rankingData;
+const rankScore=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(3):'—';
+const rankHit=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
+const rankProb=v=>v==null?'—':v<.001?'&lt;0.001':v.toFixed(3);
+const rankSig=x=>x.avgTest?.adjusted<.05||x.winTest?.adjusted<.05;
+function rankInterval(t,win=false){
+ const f=win?rankHit:rankScore;
+ return t?f(t.low)+' 至 '+f(t.high):'—';
+}
+function rankTestCell(t){
+ if(!t)return '<small>未检验</small>';
+ return '<small class="'+(t.adjusted<.05?'rankSig':'')+'">校正 p '+rankProb(t.adjusted)+(t.adjusted<.05?' · 显著':'')+'</small>';
+}
+function rankTable(){
+ if(!rankingData)return;
+ const {results,config}=rankingData;
+ const key=$('rankSort').value,range=$('rankGroup').value,q=normal($('rankSearch').value);
+ const score=r=>key==='floor'?r.avgTest?.low:r[key];
+ const sorted=[...results].sort((a,b)=>Number(!!a.excluded)-Number(!!b.excluded)||
+   (a.excluded?b.n-a.n:score(b)-score(a))||b.n-a.n||a.id.localeCompare(b.id));
+ sorted.forEach((r,i)=>{r.place=r.excluded?null:i&&score(r)===score(sorted[i-1])?sorted[i-1].place:i+1});
+ const show=sorted.filter(r=>(!q||r.query.includes(q))&&(!range||(range==='in'?!r.excluded:range==='out'?!!r.excluded:!r.excluded&&rankSig(r))));
+ $('rankCaption').textContent='共 '+fmt(show.length)+' 人 · '+config.title+'。点击议员查看买入、卖出和逐笔收益。收益单位为百分点，未上榜者按笔数排列。';
+ table('rankTable',['排名','议员 / 当前席位','有效笔数','基准日 / 等效日','方向超额收益','胜率','收益 95% 区间'],show,r=>[
+  r.place?'<b class="rankNum">'+r.place+'</b>':'—',
+  '<b>'+esc(heading(r.person))+'</b><small>'+esc(alias(r.person))+'</small><small>'+esc(r.person.role+' · '+r.person.code+' · '+party(r.person))+'</small>',
+  '<b>'+fmt(r.n)+'</b><small>买 '+fmt(r.buy.n)+'　卖 '+fmt(r.sell.n)+'</small>',
+  fmt(r.days)+' / '+r.effective.toFixed(1),
+  '<b class="'+(r.avg>0?'rankUp':r.avg<0?'rankDown':'')+'">'+rankScore(r.avg)+'</b>'+rankTestCell(r.avgTest),
+  '<b>'+rankHit(r.win)+'</b>'+rankTestCell(r.winTest),
+  rankInterval(r.avgTest)+(r.excluded?'<small>'+esc(r.excluded)+'</small>':'')
+ ],rankDetail);
+}
+function rankRun(){
+ const form=$('rankForm');
+ if(!form.checkValidity()){
+  $('rankSummary').textContent='请输入 1–252 的整数交易日数和至少 30 的整数笔数。';
+  $('rankCaption').textContent='';$('rankTable').replaceChildren();rankingData=null;return;
+ }
+ const config={},year=$('rankYear').value;
+ for(const k of ['Clock','Weight','Owner','Side','Chamber'])config[k.toLowerCase()]=$('rank'+k).value;
+ config.from=year?year+'-01-01':'';config.until=year?year+'-12-31':asDate();
+ config.lag=+$('rankLag').value;
+ config.title=[year||'全部历史',config.clock==='day'?'交易日':'披露日',config.lag+' 个交易日',config.weight==='count'?'笔数等权':'金额加权',config.side==='buy'?'仅买入':config.side==='sell'?'仅卖出':'买卖合计',config.chamber||'两院',stockOwner[config.owner]||'全部持有人'].join(' · ');
+ const minimum=+$('rankMin').value;
+ const {results,tests}=rankCompute(ledger.events,window.EVENT_PRICES,config);
+ const current=new Map(ledger.annual.members.map(x=>[x.id,x]));
+ for(const r of results){
+  r.person=current.get(r.id)||r.x;
+  r.query=normal([r.person.name,r.person.alias,r.person.zh,r.person.code,r.person.area,r.id,party(r.person)].join(' '));
+  r.excluded=!r.n?'暂无有效行情或交易':r.n<minimum?'不足 '+minimum+' 笔':r.reason;
+ }
+ rankingData={results,tests,config};
+ const ranked=results.filter(r=>!r.excluded);
+ const sum=k=>results.reduce((a,b)=>a+b[k],0);
+ $('rankSummary').innerHTML='<div class="nums">'+[['有相关申报的议员',results.length],['达到上榜门槛',ranked.length],['可计算交易',sum('n')],['上榜者收益显著',ranked.filter(r=>r.avgTest?.adjusted<.05).length],['上榜者胜率显著',ranked.filter(r=>r.winTest?.adjusted<.05).length]].map(([name,value])=>'<div>'+name+'<b>'+fmt(value)+'</b></div>').join('')+'</div>'+
+ '<p><b>买入后跑赢、卖出后跑输标普 500 算胜。</b> 同日交易合并估计误差。'+(tests?'共校正 '+fmt(tests)+' 项检验。':'当前样本不足以检验显著性。')+
+ (ranked.length?'排名靠前不代表有稳定优势。':'当前条件下无人上榜，仍可查看样本。')+
+ ' '+[['immature','未到期'],['missing','缺行情或日期'],['unknown','缺金额']].filter(([key])=>sum(key)).map(([key,text])=>fmt(sum(key))+' 笔'+text+'，未计入。').join('')+(stockArchive.failed?'历史文件加载失败，当前仅含近期数据。':'')+'</p>';
+ rankTable();
+}
+function rankDetail(r){
+ const {config}=rankingData,days=window.EVENT_PRICES.days;
+ const stat=(label,x)=>'<div>'+label+' · '+fmt(x.n)+' 笔<strong>'+rankScore(x.avg)+'</strong><small>胜率 '+rankHit(x.win)+'</small></div>';
+ const test=(label,m,win)=>'<p>'+label+' 95% 区间 '+rankInterval(m,win)+'　原始 p '+rankProb(m?.p)+'　校正 p '+rankProb(m?.adjusted)+'</p>';
+ modal(heading(r.person)+' · 交易表现','<div class="uDetail txDetail rankDetail"><p>'+esc(config.title)+'</p>'+
+ '<p>'+esc(r.person.name+' · '+(r.excluded?'未上榜，'+r.excluded:'第 '+r.place+' 名'))+'　<button id="rankProfile">查看人物资料 ›</button></p>'+
+ '<div class="flowGrid">'+stat('买入',r.buy)+stat('卖出',r.sell)+stat('合计',r)+'</div>'+
+ '<p>方向超额收益，单位为百分点。卖出取相反数。'+(config.weight==='amount'?'有效申报金额合计约 '+wan(r.weight)+' 万美元。':'')+'</p>'+
+ '<p>可用 '+fmt(r.n)+' / '+fmt(r.raw)+' 笔，涉及 '+fmt(new Set(r.items.map(e=>e.r.ticker)).size)+' 只股票、'+r.days+' 个基准日，等效 '+r.effective.toFixed(1)+' 天，样本跨度 '+fmt(r.span)+' 个交易日。未到期 '+r.immature+' 笔，缺行情或日期 '+r.missing+' 笔，缺金额 '+r.unknown+' 笔。</p>'+
+ (r.reason?'<p>未检验 · '+esc(r.reason)+'</p>':test('收益',r.avgTest,false)+test('胜率',r.winTest,true))+
+ '<h3>有效交易明细</h3><div id="rankEvents"></div></div>');
+ $('rankProfile').onclick=()=>profile(r.person);
+ const items=r.items.slice().sort((a,b)=>b.i-a.i||b.r.day.localeCompare(a.r.day));
+ const box=$('rankEvents'),total=Math.ceil(items.length/10);
+ function draw(page){
+  const off=(page-1)*10;
+  box.innerHTML=(total>1?'<div class="lagNav"><button id="rankPrev" '+(page===1?'disabled':'')+'>上一页</button>'+pageJump(page,total)+'<button id="rankNext" '+(page===total?'disabled':'')+'>下一页</button></div>':'')+
+   (items.length?items.slice(off,off+10).map(e=>'<article>'+tradeTag(e.r)+' <b>'+esc(e.r.ticker)+' · '+esc(e.r.amount)+'</b> · '+esc(stockOwner[e.r.owner]||'未注明')+'　'+sourceLine(e.r)+
+   '<p>交易 '+esc(e.r.day)+' · 披露 '+esc(e.r.filed)+' · 权重 '+(100*e.weight/r.weight).toFixed(3)+'%</p><p>'+days[e.i]+' → '+days[e.j]+'　个股 '+lagNumber(e.ret)+'　标普 '+lagNumber(e.bench)+'　<b class="'+(e.score>0?'rankUp':'rankDown')+'">方向超额 '+rankScore(e.score)+' · '+(e.score>0?'胜':e.score<0?'负':'平')+'</b></p></article>').join(''):'<p>无有效交易。</p>');
+  if(total>1){
+   $('rankPrev').onclick=()=>draw(page-1);$('rankNext').onclick=()=>draw(page+1);
+   bindPageJump(box,draw);
+  }
+ }
+ draw(1);
+}
+async function showRanking(){
+ document.querySelector('h1').textContent='议员投资能力榜';document.title='议员投资能力榜 · 贸易防御观察';
+ $('export').hidden=true;$('help').onclick=()=>modal('排行榜计算方法','<div class="uDetail">'+[...$('rankRules').querySelectorAll('p')].map(p=>p.outerHTML).join('')+'</div>');
+ $('asof').textContent='正在读取交易与历史收盘价…';
+ try{await Promise.all([getLedger(),loadStudy()])}catch(e){
+  if(!$('ranking').hidden)$('asof').textContent='交易或收盘价加载失败，请刷新后重试。';return;
+ }
+ if($('ranking').hidden)return;
+ $('asof').textContent='行情截至 '+window.EVENT_PRICES.days.at(-1)+'　·　交易检查（北京） '+ledger.checked;
+ if(!$('rankForm').dataset.ready){
+  for(const y of [...new Set(ledger.events.flatMap(r=>[r.day.slice(0,4),r.filed.slice(0,4)]))].sort().reverse())option('rankYear',y,y+' 年');
+  for(const [value,label] of Object.entries(stockOwner))option('rankOwner',value,label);
+  $('rankForm').onsubmit=e=>{e.preventDefault();rankRun()};
+  $('rankForm').onchange=rankRun;
+  $('rankForm').oninput=e=>{if(e.target.type==='number')rankRun()};
+  $('rankSearch').oninput=rankTable;
+  $('rankSort').onchange=$('rankGroup').onchange=rankTable;
+  $('rankReset').onclick=()=>{$('rankForm').reset();$('rankSearch').value='';$('rankGroup').value='';$('rankSort').value='floor';rankRun()};
+  $('rankForm').dataset.ready='1';
+ }
+ rankRun();
+}
+
  function profile(x,from){
   const neighbors=all.filter(y=>y!==x&&!!x.office===!!y.office).map(y=>[y,connections(x,y)]).filter(v=>v[1].length).sort((a,b)=>b[1].length-a[1].length);
   const button=([y,tags])=>'<button class="rel" data-person="'+esc(y.id)+'"><span>'+esc(heading(y))+' · '+esc(y.area)+'<small>'+esc(office(y))+' · '+esc(party(y))+'</small><small>'+esc(tags.join(' / '))+'</small></span>›</button>';
@@ -2428,6 +2688,7 @@ async function showActivity(id){
   $('personBody').hidden=true;
   $('activityPanel').hidden=!['positions','trades'].includes(id);
   if(!$('activityPanel').hidden){eu=false;return showActivity(id)}
+  if(id==='ranking'){eu=false;activityMode='ranking';return showRanking()}
   if(id==='holdings'){eu=false;return showStocks()}
   const europe=id==='people-eu';eu=europe;
   const title=europe?'欧洲政治人物':'美国政治人物';
@@ -2435,7 +2696,7 @@ async function showActivity(id){
   $('help').onclick=help;$('export').disabled=true;$('personBody').hidden=true;
   $('asof').textContent='正在读取人物名册…';
   try{await load()}catch{$('asof').textContent='人物名册加载失败，请刷新重试。';return}
-  if($('personArea').hidden||!$('activityPanel').hidden||!$('holdings').hidden||europe!==eu)return;
+  if($('personArea').hidden||!$('activityPanel').hidden||!$('holdings').hidden||!$('ranking').hidden||europe!==eu)return;
   const b=window.PEOPLE;
   rows=eu?b.eu:b.rows;
   for(const x of rows)x.search=normal([x.name,x.zh,x.bio,x.degrees,x.alias,x.last,x.area,x.code,party(x),office(x),x.bloc,x.prior,x.edu,...keys(x).map(committee)].join(' '));
@@ -2452,7 +2713,7 @@ async function showActivity(id){
   $('personBody').hidden=false;reset();
   $('pChina').disabled=!window.LAWBOOK;
   if(!window.LAWBOOK)loadBallots().then(()=>{
-   if($('activityPanel').hidden&&$('holdings').hidden&&!$('personArea').hidden&&europe===eu){$('pChina').disabled=false;filter()}
+   if($('activityPanel').hidden&&$('holdings').hidden&&$('ranking').hidden&&!$('personArea').hidden&&europe===eu){$('pChina').disabled=false;filter()}
   }).catch(()=>{$('pNote').textContent+=' 涉华评分数据未加载，请重试。'});
  }
  $('pStats').onclick=e=>{const btn=e.target.closest('[data-role]');if(btn){selected=btn.dataset.role;filter()}};
@@ -3131,7 +3392,7 @@ function panelView(id,a){
  function render(id){
   const laws=id==='laws-us'||id==='laws-eu';
   $('lawArea').hidden=!laws;
-  const profiles=id==='people-us'||id==='people-eu'||id==='holdings'||id==='trades'||id==='positions';
+  const profiles=id==='people-us'||id==='people-eu'||id==='holdings'||id==='trades'||id==='ranking'||id==='positions';
   $('personArea').hidden=!profiles;
   const tech=['controls','hawk','pressure','gap'].includes(id);
   $('techArea').hidden=!tech;

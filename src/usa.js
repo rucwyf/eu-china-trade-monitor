@@ -170,7 +170,7 @@ const usa=(()=>{
  function render(id){
   const laws=id==='laws-us'||id==='laws-eu';
   $('lawArea').hidden=!laws;
-  const profiles=id==='people-us'||id==='people-eu'||id==='holdings'||id==='trades'||id==='positions';
+  const profiles=id==='people-us'||id==='people-eu'||id==='holdings'||id==='trades'||id==='ranking'||id==='positions';
   $('personArea').hidden=!profiles;
   const tech=['controls','hawk','pressure','gap'].includes(id);
   $('techArea').hidden=!tech;
