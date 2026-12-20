@@ -123,3 +123,27 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
 .oldRule{display:block;font-size:12px;color:#a13d19;font-weight:500}
 .voteGrid>div>span{overflow-wrap:anywhere}
 .voteHead small{font-weight:500;color:#42596d}
+#lawModelPanel[hidden]{display:none!important}
+.lawModelPanel{padding:16px 20px;margin-bottom:14px}
+.lawModelPanel p,.passInfo p{font-size:13px;color:#435e71;line-height:1.75;margin:10px 0}
+.modelTop{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.modelTop strong{margin-right:auto;font-size:17px}
+.modelTop button,.passInfo button,.passInfo input{background:white;border:1px solid #bad0db;color:#096856;border-radius:7px;padding:8px 12px}
+.modelTop select{max-width:100%;min-width:0}
+.modelTop #quickIrt{background:#126e66;color:white}
+.passTag,.irtTag{display:block;color:#076c63;font-weight:650;font-size:12px;line-height:1.55;margin-top:6px}
+#lawTable small.irtTag{color:#674184}
+.passGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:13px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.passGrid>*{padding:8px 3px;border-bottom:1px solid #d5e2e9;text-align:center}
+.passGrid>:nth-child(4n+1){text-align:left}
+.passGrid>b{color:#0b6c62}
+.chamberGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.passInfo .chamberGrid button{padding:12px;text-align:left;line-height:1.75}
+.chamberGrid strong{font-size:23px;display:block;color:#164158}
+.passInfo small{display:block;color:#4d6379;line-height:1.6}
+.passInfo summary{cursor:pointer;color:#086a61}
+#irtSearch{margin:12px 0;width:100%}
+.passInfo .irtPerson{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;border:0;border-bottom:1px solid #d6e2e8;border-radius:0;padding:9px}
+.irtPerson b{text-align:right;min-width:78px}
+.passInfo button:hover{background:#edf7f6}
+@media(max-width:650px){.passGrid{font-size:12px}.modelTop select{width:100%}.lawModelPanel{padding:13px}.passInfo .chamberGrid button{padding:7px}.chamberGrid strong{font-size:19px}.passGrid>*{padding:6px 1px}}

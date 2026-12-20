@@ -184,7 +184,7 @@ def render(db):
             raise ValueError('Unexpected link '+c['no'])
     data=json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     page=(ROOT/'src/page.html').read_text('utf8')
-    for asset in ('views.css', 'views.html', 'views.js', 'usa.css', 'usa.html', 'usa.js', 'flows.js', 'laws.css', 'laws.html', 'laws.js', 'fields.js', 'votes.js', 'next.js', 'person.js', 'person.css', 'person.html', 'compare.js', 'network.js', 'records.js', 'china.js', 'stocks.js', 'stocks.css', 'ledger.js', 'ledger.css', 'series.js', 'eventstudy.js', 'impact.js', 'rankstats.js', 'ranking.js', 'tech.js','ballots.js','inference.js','tech.css'):
+    for asset in ('views.css', 'views.html', 'views.js', 'usa.css', 'usa.html', 'usa.js', 'flows.js', 'laws.css', 'laws.html', 'laws.js', 'fields.js', 'votes.js', 'next.js', 'passage.js', 'person.js', 'person.css', 'person.html', 'compare.js', 'network.js', 'records.js', 'china.js', 'stocks.js', 'stocks.css', 'ledger.js', 'ledger.css', 'series.js', 'eventstudy.js', 'impact.js', 'rankstats.js', 'ranking.js', 'tech.js','ballots.js','inference.js','tech.css'):
         page=page.replace('/*'+asset+'*/',(ROOT/'src'/asset).read_text('utf8'))
     us=json.loads((ROOT/'us.json').read_text('utf8'))
     if len(us['lines'])<18000:raise ValueError('Incomplete US schedule')
@@ -209,5 +209,8 @@ if __name__=='__main__':
     args=parser.parse_args()
     db=json.loads(DB.read_text('utf8'))
     if not args.build_only: update(db,Source(args.cache),args.backfill)
+    if all((ROOT/'site'/f'{name}.js').exists() for name in ('laws','people','techdata')):
+        import passage
+        passage.build()
     render(db)
 

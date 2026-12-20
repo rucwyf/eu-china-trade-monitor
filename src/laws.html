@@ -2,6 +2,15 @@
  <div id="laws-us" hidden></div><div id="laws-eu" hidden></div>
  <div class="uNote" id="lawWarn" hidden></div>
  <div id="lawBody" hidden>
+  <section class="panel lawModelPanel" id="lawModelPanel" hidden>
+   <div class="modelTop"><strong>美国国会 · 本届通过概率</strong><button id="modelInfo" type="button">模型与回测</button></div>
+   <p id="modelSummary"></p>
+   <div class="modelTop"><select id="lawModel" aria-label="预测范围">
+    <option value="">全部记录</option><option value="irt">对华科技管制 · IRT</option><option value="waiting">IRT · 仍待一院或两院通过</option>
+    <option value="all">有成法预测</option><option value="high">成法基准 ≥ 50%</option><option value="mid">成法基准 10% 至不足 50%</option><option value="low">成法基准 &lt; 10%</option></select>
+   <select id="lawOrder" aria-label="预测排序"><option value="">最新进展优先</option><option value="base">成法基准从高到低</option><option value="both">两院通过概率从高到低</option><option value="scenario">IRT 成法情景从高到低</option><option value="house">众院预估支持占比从高到低</option><option value="senate">参院预估支持占比从高到低</option></select>
+   <button type="button" id="quickIrt">看对华科技法案</button></div>
+  </section>
   <div class="panel" id="lawStats"></div>
   <div class="panel">
    <div id="lawFilters">

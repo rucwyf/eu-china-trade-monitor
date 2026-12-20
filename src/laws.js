@@ -39,11 +39,12 @@ const lawView=(()=>{
  /*fields.js*/
  /*votes.js*/
  /*next.js*/
+ /*passage.js*/
  const searches=new WeakMap();
  const direct=new URLSearchParams(location.search).get('bill')||'';
  let directUsed=false;
  function helpLaw(){
-  modal('法规追踪 · 数据说明','<div class="uDetail"><h3>预计下一步</h3><p>根据登记阶段与表决对象推断常规路径，未对通过概率或具体日期作预测。议事程序可跳步、搁置或重新启动。</p><h3>美国国会</h3><p>按届收录众参两院法案及联合决议。计划每小时检查，实际运行取决于 GitHub 排队与来源发布时间。GovInfo 为主，辅以白宫否决公告和众议院现场记录。顶部时间是本站检查时间，表中日期为来源记录的行动日。按官方最新行动和历次议事记录归纳进度，排除识别到的已成法和明确终止事项。未结案可能长期搁置，不能据此判断会否通过。列示主提案人，不含联署人。</p>'+
+  modal('法规追踪 · 数据说明','<div class="uDetail"><h3>预计下一步</h3><p>预计下一步根据进度与表决对象推断。美国国会法案的概率另按历届同期样本估计，详见“模型与回测”。议事程序可跳步、搁置或重新启动。</p><h3>美国国会</h3><p>按届收录众参两院法案及联合决议。计划每小时检查，实际运行取决于 GitHub 排队与来源发布时间。GovInfo 为主，辅以白宫否决公告和众议院现场记录。顶部时间是本站检查时间，表中日期为来源记录的行动日。按官方最新行动和历次议事记录归纳进度，排除识别到的已成法和明确终止事项。未结案可能长期搁置，不能据此判断会否通过。列示主提案人，不含联署人。</p>'+
    '<h3>美国联邦机构</h3><p>联邦统一监管议程按发布批次披露。日期为该批数据生成日，计划时间可调整，00 表示未指定具体日。规则所处阶段以议程披露时为准。</p>'+
    '<h3>欧盟</h3><p>筛选欧洲议会立法观察站的在办立法、预算、授权法案及相关程序。日期取档案公布、事件和已匹配表决中最晚的一天。按提案文件或法定程序识别提出机构。标注“准备文件”表示只能确认该文件的提交方，正式提案仍需核实。议会报告员负责审议工作，单独列示其党团。没有依据时保留待核实。</p>'+
    '<h3>领域与表决口径</h3><p>领域标签按国会政策领域、主管委员会、联邦机构及标题关键词归纳，每项最多三个标签，供初筛。医保是医疗卫生中的细分标签。</p>'+
@@ -58,14 +59,14 @@ const lawView=(()=>{
   modal(r[0]+' · '+r[3],'<div class="uDetail lawInfo"><h2>'+esc(r[1])+'</h2><p>'+esc(kinds[r[2]]||r[2])+'　'+esc(r[9]?.[2]||'')+'　'+esc(domains(r).join(' · '))+'</p>'+
    (europe?'<h3>提出机构</h3><p>'+esc(actor(r))+'　'+esc(r[9]?.[1])+'</p><h3>欧洲议会报告员与党团</h3>':'<h3>'+(agency?'主管机构':'主提案人与党派')+'</h3>')+member(r)+'<div id="pLinks"></div>'+
    (r[8]?'<h3>'+(europe?'议会委员会':agency?'监管优先级':'政策领域')+'</h3><p>'+esc(r[8])+'</p>':'')+
-   proof+'<h3>'+esc(r[3])+'</h3><p>'+(r[5]?'提出 '+esc(r[5])+'　·　':'')+(agency?'议程生成 ':europe?'最新记录 ':'最新行动 ')+esc(latestDate(r))+'</p>'+
+   proof+(europe?'':passageCard(r))+'<h3>'+esc(r[3])+'</h3><p>'+(r[5]?'提出 '+esc(r[5])+'　·　':'')+(agency?'议程生成 ':europe?'最新记录 ':'最新行动 ')+esc(latestDate(r))+'</p>'+
    (note(r)?'<p>'+(agency?'议程时间表（含计划）　':'')+esc(note(r))+'</p>':'')+
    (["已成法","未通过或终止"].includes(r[3])?"":planCard(r))+'<p>'+link(official(r),'查看官方记录与完整进展')+'</p>'+voteSection(r)+'</div>');
-  bindVotes(r);directory.attach(r,europe);
+  bindVotes(r);directory.attach(r,europe);if(!europe)bindProjection(r);
  }
  function exportLaw(){
-  const h=['编号','名称','类型','领域','最近表决及次数','进展','预计下一步','后续流程说明','提出日','最新记录日期','提出人或机构',...(europe?['议会报告员','报告员党团']:['提案人党派']),'行动或计划','官方链接'];
-  saveCsv([h,...filtered.map(r=>[r[0],r[1],kinds[r[2]],domains(r).join(' / '),shortVote(r),r[3],...forecast(r),r[5],latestDate(r),actor(r),...(europe?[people(r)]:[]),affiliations(r).map(p=>p==='org'?'机构':p==='unknown'?'未列明':party(p)).join(' / '),note(r),official(r)])],(europe?'欧盟':'美国')+'法规.csv');
+  const h=['编号','名称','类型','领域','最近表决及次数','进展','预计下一步','后续流程说明',...(europe?[]:['至少一院通过','两院均通过','同号成法基准','IRT 立场情景成法','众院 IRT 支持占比','参院 IRT 支持占比']),'提出日','最新记录日期','提出人或机构',...(europe?['议会报告员','报告员党团']:['提案人党派']),'行动或计划','官方链接'];
+  saveCsv([h,...filtered.map(r=>[r[0],r[1],kinds[r[2]],domains(r).join(' / '),shortVote(r),r[3],...forecast(r),...(europe?[]:projectionCsv(r)),r[5],latestDate(r),actor(r),...(europe?[people(r)]:[]),affiliations(r).map(p=>p==='org'?'机构':p==='unknown'?'未列明':party(p)).join(' / '),note(r),official(r)])],(europe?'欧盟':'美国')+'法规.csv');
  }
  function segments(){
   return [['全部记录',()=>true],...(europe?[['普通立法',r=>r[2]==='COD'],['授权与审查',r=>['DEA','RPS'].includes(r[2])]]:
@@ -77,13 +78,14 @@ const lawView=(()=>{
   const matchVote=r=>!ballot||(ballot==='veto'?!!datasets().alerts?.items?.[r[0]]||r[3].includes('否决'):ballot==='yes'?rolls(r).length||nonRoll(r).length:ballot==='roll'?rolls(r).some(v=>v.count):ballot==='rule'?rolls(r).some(v=>v.rule):blockedRule(r));
   const extra=!europe&&(q||ballot==='veto')?(datasets().bills.archive||[]):[];
   for(const r of extra)if(!searches.has(r))searches.set(r,searchTerms(r));
-  const found=source.concat(extra).filter(r=>(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
+  const found=source.concat(extra).filter(r=>(europe||matchProjection(r))&&(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
    (!q||searches.get(r).includes(q)));
   if(extra.length)found.sort((a,b)=>Number(b[0].toLowerCase()===q)-Number(a[0].toLowerCase()===q)||latestDate(b).localeCompare(latestDate(a)));
+  if(!europe)orderProjection(found);
   $('lawStats').innerHTML=segments().map(([label,match],i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+label+'<b>'+fmt(found.filter(match).length)+'</b></button>').join('');
   filtered=found.filter(segments()[mode][1]);
   table('lawTable',['编号','法规名称','领域','进展 / 表决 / 预计下一步',europe?'提出机构':'提出人 / 机构',europe?'议会报告员 / 党团':'提出人党派'],filtered,r=>[
-   '<strong>'+esc(r[0])+'</strong><small>'+esc(kinds[r[2]])+'</small>',
+   '<strong>'+esc(r[0])+'</strong><small>'+esc(kinds[r[2]])+'</small>'+(europe?'':passageLabel(r)),
    '<div class="uClamp">'+esc(r[1])+'</div>',
    domains(r).map(f=>'<span class="fieldTag">'+esc(f)+'</span>').join(''),
    esc(r[3])+'<small>'+esc(latestDate(r))+'</small>'+summaryVote(r)+'<span class="nextLabel">预计 · '+esc(forecast(r)[0])+'</span>',
@@ -97,6 +99,7 @@ const lawView=(()=>{
  }
  function setup(){
   const {bills,agenda,eu}=window.LAWBOOK;
+  setupProjection();
   const sources=europe?[eu]:[bills,agenda];
   source=sources.flatMap(s=>s.rows).filter(r=>!/^Reserved for the Speaker\.?$/i.test(r[1])).sort((a,b)=>latestDate(b).localeCompare(latestDate(a)));
   for(const r of source)if(!searches.has(r))searches.set(r,searchTerms(r));
@@ -140,7 +143,7 @@ const lawView=(()=>{
  }
  $('lawStats').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){mode=+b.dataset.mode;filterLaw()}};
  $('lawReset').onclick=setup;
- for(const key of ['lawQ','lawField','lawKind','lawStage','lawParty','lawVote'])$(key).oninput=filterLaw;
+ for(const key of ['lawQ','lawField','lawKind','lawStage','lawParty','lawVote','lawModel','lawOrder'])$(key).oninput=filterLaw;
  function openRecord(row,isEU){
   const previous=europe;
   try{europe=isEU;detailLaw(row)}finally{europe=previous}

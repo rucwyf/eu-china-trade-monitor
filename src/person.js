@@ -158,5 +158,12 @@ const directory=(()=>{
  $('pStats').onclick=e=>{const btn=e.target.closest('[data-role]');if(btn){selected=btn.dataset.role;filter()}};
  for(const id of ['personQ','pParty','pGroup','pArea','pChina'])$(id).oninput=filter;
  $('pReset').onclick=reset;
- return {show,attach};
+ async function fromIrt(id){
+  const slot=$('irtNames');
+  try{await load();if(!slot||slot!==$('irtNames'))return;
+   const x=all.find(y=>y.id===id);
+   if(x)profile(x);else modal('资料暂缺','当前名册未匹配到此议员。');
+  }catch{modal('资料暂缺','当前无法读取议员资料。')}
+ }
+ return {show,attach,fromIrt};
 })();
