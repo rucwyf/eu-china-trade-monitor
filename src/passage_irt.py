@@ -3,6 +3,7 @@ from collections import defaultdict
 from functools import lru_cache
 from math import exp
 from statistics import mean
+from passage_ranges import share_bands
 import re
 # Issue coding is deliberately explicit. Do not treat a mention, a delay or a
 # repeal of an existing restriction as support for further technology controls.
@@ -72,9 +73,9 @@ def validate(pool):
         pred={k:support(theta.get(k,0),items,target[2]) for k in votes}
         errors.extend((pred[k]-y)**2 for k,y in votes.items())
         naive.extend((base-y)**2 for y in votes.values())
-        margins.append(abs(mean(pred.values())-mean(votes.values())))
+        margins.append(mean(votes.values())-mean(pred.values()))
     if not errors:return {}
-    return dict(items=len(margins),votes=len(errors),brier=round(mean(errors),4),simple=round(mean(naive),4),mae=round(mean(margins)*100,1))
+    return dict(items=len(margins),votes=len(errors),brier=round(mean(errors),4),simple=round(mean(naive),4),mae=round(mean(map(abs,margins))*100,1),errors=margins)
 def technology(b,tech,people,today):
     pools={ch:[v for v in tech['samples'] if v[6]==ch and v[0]<=str(today)] for ch in ['众院','参院']}
     byid={v[1]:v for v in tech['bills'] if v[5] in TOPIC and v[6] and v[5].startswith(str(b['congress']))}
@@ -82,6 +83,9 @@ def technology(b,tech,people,today):
     @lru_cache(None)
     def fitted(ch,exclude):
         return fit(clean([v for v in pools[ch] if key(v)!=exclude]))
+    @lru_cache(None)
+    def diagnostic(ch,exclude):
+        return validate([v for v in pools[ch] if key(v)!=exclude])
     output={}
     for r in b['rows']:
         if r[0] not in byid:continue
@@ -103,9 +107,14 @@ def technology(b,tech,people,today):
                 pred.append(1.0 if k in ids else round(support(t,items,topic),5))
             known=[p for p in pred if p is not None]
             if not known:break
-            parts.append(dict(values=pred,counts=counts,sponsors=names,share=round(mean(known),6),
+            # Exclude this bill from the model AND from the uncertainty diagnostics.
+            test=diagnostic(ch,ref if any(key(v)==ref for v in pool) else '')
+            errors=test.get('errors',[])
+            share=round(mean(known),6)
+            band=share_bands(errors,share,len(names)/len(known))
+            parts.append(dict(values=pred,counts=counts,sponsors=names,share=share,band=band,errorN=len(errors),
                               ref=round(mean(base),6),floor=len(items),same=sum(t==topic for t,e in items)))
         if len(parts)==2:output[r[0]]=[topic,*parts]
-    return dict(bills=output,validation=[validate(p) for p in pools.values()],
+    return dict(bills=output,validation=[{k:v for k,v in diagnostic(ch,'').items() if k!='errors'} for ch in pools],
         members=[[[x['id'],x.get('zh') or x['name'],x['name'],x.get('party',''),x['code']] for x in m] for m in members.values()],
         samples=[[v[0],v[1],v[2],v[3],v[5],v[6],key(v)] for pool in pools.values() for v in pool])

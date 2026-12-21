@@ -403,6 +403,13 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
 .modelTop strong{margin-right:auto;font-size:17px}
 .modelTop button,.passInfo button,.passInfo input{background:white;border:1px solid #bad0db;color:#096856;border-radius:7px;padding:8px 12px}
 .modelTop select{max-width:100%;min-width:0}
+body:has(#lawArea:not([hidden])) #export{white-space:nowrap;flex-shrink:0}
+#reviewStats{margin-top:14px;padding:14px 16px;background:#f2f7fa;border-radius:9px;color:#385468;font-size:13px;line-height:1.6}
+.reviewGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 10px;font-size:12px}
+.reviewGrid strong{display:block;color:#08675f;font-size:21px;font-variant-numeric:tabular-nums}
+#reviewStats small{font-size:12px}
+#reviewOrder[hidden],#lawOrder[hidden],#reviewStats[hidden]{display:none}
+@media(max-width:650px){.reviewGrid{grid-template-columns:1fr 1fr}.reviewGrid strong{font-size:18px}}
 .modelTop #quickIrt{background:#126e66;color:white}
 .passTag,.irtTag{display:block;color:#076c63;font-weight:650;font-size:12px;line-height:1.55;margin-top:6px}
 #lawTable small.irtTag{color:#674184}
@@ -420,6 +427,17 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
 .irtPerson b{text-align:right;min-width:78px}
 .passInfo button:hover{background:#edf7f6}
 @media(max-width:650px){.passGrid{font-size:12px}.modelTop select{width:100%}.lawModelPanel{padding:13px}.passInfo .chamberGrid button{padding:7px}.chamberGrid strong{font-size:19px}.passGrid>*{padding:6px 1px}}
+
+.rangeChoice,.bandKey{font-size:13px;color:#38566b}
+.rangeChoice select,.bandKey select{padding:6px 7px;border:1px solid #b6ced5;border-radius:6px;background:white;color:#135c5c;font-size:13px}
+.bandKey{margin:13px 0 0;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.passInfo .passDiagnostic{font-size:12px;color:#4d576a}
+#lawTable small.passRange,.passGrid small.passRange{display:block;color:#47657b;font-size:12px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1.5;margin:1px 0 4px}
+.passGrid .probTrack{height:4px;margin:8px 9px;display:block;position:relative;border-radius:3px;background:#c5dbdb}
+.probTrack i{position:absolute;background:#288c83;border-radius:3px;top:0;height:100%;min-width:1px}
+.probTrack em{position:absolute;background:#094f50;box-shadow:0 0 0 1px white;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:100%}
+.chamberGrid .shareRange{display:block;font-size:12px;color:#095c52;font-weight:600}
+@media(max-width:650px){.passGrid{grid-template-columns:minmax(50px,.76fr) repeat(3,minmax(0,1fr))}.passGrid small.passRange{font-size:10px;line-height:1.35}.passInfo .chamberGrid{grid-template-columns:1fr 1fr}.bandKey span{font-size:11px}.modelTop strong{flex-basis:100%}}
 
 #people-us,#people-eu,#laws-us,#laws-eu{display:none!important}
 .compareWith{width:100%;max-width:100%}
@@ -702,13 +720,15 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
  <div class="uNote" id="lawWarn" hidden></div>
  <div id="lawBody" hidden>
   <section class="panel lawModelPanel" id="lawModelPanel" hidden>
-   <div class="modelTop"><strong>美国国会 · 本届通过概率</strong><button id="modelInfo" type="button">模型与回测</button></div>
+   <div class="modelTop"><strong>美国国会 · 本届通过概率</strong><label class="rangeChoice">预测区间 <select id="lawLevel" aria-label="预测区间"><option value="95">95%</option><option value="80">80%</option></select></label><button id="modelInfo" type="button">模型与回测</button></div>
    <p id="modelSummary"></p>
    <div class="modelTop"><select id="lawModel" aria-label="预测范围">
     <option value="">全部记录</option><option value="irt">对华科技管制 · IRT</option><option value="waiting">IRT · 仍待一院或两院通过</option>
-    <option value="all">有成法预测</option><option value="high">成法基准 ≥ 50%</option><option value="mid">成法基准 10% 至不足 50%</option><option value="low">成法基准 &lt; 10%</option></select>
+    <option value="enacted">已成法 · 预测复盘</option><option value="all">有成法预测</option><option value="high">成法基准 ≥ 50%</option><option value="mid">成法基准 10% 至不足 50%</option><option value="low">成法基准 &lt; 10%</option></select>
    <select id="lawOrder" aria-label="预测排序"><option value="">最新进展优先</option><option value="base">成法基准从高到低</option><option value="both">两院通过概率从高到低</option><option value="scenario">IRT 成法情景从高到低</option><option value="house">众院预估支持占比从高到低</option><option value="senate">参院预估支持占比从高到低</option></select>
-   <button type="button" id="quickIrt">看对华科技法案</button></div>
+   <select id="reviewOrder" hidden aria-label="复盘排序"><option value="">最近成法优先</option><option value="first">首次预测从高到低</option><option value="retro">提出日回算从高到低</option><option value="rare">提出日回算从低到高</option></select>
+   <button type="button" id="quickIrt">看对华科技法案</button><button type="button" id="quickReview">已成法 · 预测复盘</button></div>
+   <div id="reviewStats" hidden></div>
   </section>
   <div class="panel" id="lawStats"></div>
   <div class="panel">
@@ -3066,6 +3086,88 @@ const probText=p=>!Number.isFinite(p)?'—':p===1?'已通过':p<.0001?'<0.01%':p
 const expectedShare=v=>Number.isFinite(v)?(v*100).toFixed(1)+'%':'—';
 const pdfPct=v=>esc(probText(v));
 const pgCache=new WeakMap();
+const rangeLevel=()=>document.getElementById('lawLevel')?.value||'95';
+function pctBound(p){
+ return p===0?'0':p>=1?'100':p<.0001?'＜0.01':p>.999?'＞99.9':(100*p).toFixed(p<.01?2:1);
+}
+function bandText(b){
+ if(!b)return '';
+ const low=pctBound(b[0]),high=pctBound(b[1]);
+ return low===high?low+'%':low+'–'+high+'%';
+}
+function bandLabel(b){
+ return b?'<small class="passRange">'+bandText(b)+'</small>':'';
+}
+function bandPoint(p,b){
+ if(!b||p===1)return '<b>'+pdfPct(p)+'</b>';
+ const clamp=n=>Math.max(0,Math.min(n*100,100)).toFixed(3)+'%';
+ return '<b>'+pdfPct(p)+'<span class="probTrack" aria-hidden="true"><i style="left:'+clamp(b[0])+';right:'+clamp(1-b[1])+'"></i><em style="left:'+clamp(p)+'"></em></span>'+bandLabel(b)+'</b>';
+}
+function bandsFor(r,level){
+ const m=projectBook(),d=m?.ranges,key=projection(r)?.key[0];
+ if(!key||!d)return {};
+ return {phase:d.stage[key]?.[level],base:d.groups[m.matches[r[0]]]?.[level],scenario:d.irt[r[0]]?.[level]};
+}
+const reviewMode=()=>!europe&&$('lawModel').value==='enacted';
+const reviewOf=r=>projectBook()?.review?.items[r[0]];
+const ratePct=p=>p==null?'—':(100*p).toFixed(2)+'%';
+function validationSummary(v,title,base){
+ if(!v?.n)return '';
+ const lead='<h3>'+title+'</h3><p>第 118 届留出 '+fmt(v.n)+' 件，成法 '+v.hits+' 件（'+ratePct(v.hits/v.n)+'）。';
+ if(!v.hits)return lead+'无正例，无法评价召回和平均精确率。</p>';
+ return lead+'平均精确率（AP）'+ratePct(v.ap)+'，相当于样本成法率的 '+v.lift+' 倍。'+
+ (v.brier!=null?'模型预计 '+v.expected+' 件，Brier 误差 '+v.brier+'。'+base+'的 AP 为 '+ratePct(v.baseAP)+'，Brier 为 '+v.simple+'。':'')+'</p>'+
+ v.top.map((x,j)=>'<p>排名前 '+[1,5][j]+'%（'+fmt(x.n)+' 件） · 精确率 '+ratePct(x.precision)+' · 召回率 '+ratePct(x.recall)+(x.tie?' · 边界同分按比例计入':'')+'</p>').join('');
+}
+function reviewNote(m){
+ const d=m.review;
+ if(!d)return '';
+ const v=d.check;
+ return '<h3>稀少成法事件如何评价</h3><p>训练保留真实成法比例，不复制正例。第 115–117 届各自只用更早届次训练，以三届平均 AP 最高选择层数，同分优先 Brier 更小、层数更少。第 118 届独立评价，第 119 届在办提案不当作负例。精确率看入选案件中多少成法，召回率看捕获了多少成法案件。AP 按各分数档的召回增量加权精确率，同分合并计算。Brier 衡量概率的均方误差，越小越好。</p>'+
+ validationSummary(m.check,'距离换届 '+m.left+' 天 · 全部在办案','只看阶段')+
+ validationSummary(m.check.early,'同一时点 · 尚未通过两院')+
+ validationSummary(v,'提出日 · 全部历史提案','统一历史比例')+
+ '<p>提出日回算使用第 111–118 届 '+fmt(d.n)+' 件历史提案，其中 '+fmt(d.hits)+' 件成法。从总体依次按主提人是否属多数党、提出日跨党联署、当日联署达 10 人、案型、提出院、提出时间（每 92 天一档）分组，最多 '+d.depth+' 层，沿用相同的平滑和区间方法。未使用后续进度、投票或最终署名数。回算依据事后整理的档案，不能当作当日发布记录。</p>'+
+ (v.buckets?'<p>提出日回测中，'+v.buckets+' 个至少有 20 件的组里，实际成法率落入 80% 和 95% 概率参考区间的分别为 '+v.inside[80]+' 和 '+v.inside[95]+' 组。范围未涵盖所有跨届变化及新一届抽样波动。</p>':'');
+}
+function firstLabel(f){
+ return f?'<b>'+ratePct(f[3])+'</b><small>'+esc(f[0])+' · '+esc(f[2])+'</small>'+(f[4]!=null?'<small>IRT 情景 '+ratePct(f[4])+'</small>':''):'<small>无事前存档</small>';
+}
+function reviewBand(x,lv,small=false){
+ const b=x.bands?.[lv];
+ if(!b)return '';
+ const s=ratePct(b[0])+'–'+ratePct(b[1]);
+ return small?'<small class="passRange">'+s+'</small>':s;
+}
+function reviewCard(x){
+ if(!x)return '';
+ const lv=rangeLevel(),k=x.key||[];
+ const labels=['总体',k[1]?'多数党主提':'非多数党主提',k[2]?'跨党联署':'无跨党联署',k[3]?'联署 ≥ 10 人':'联署 < 10 人',k[4]?'联合决议':'法案',k[5]?'参院发起':'众院发起','本届第 '+(k[6]*92+1)+'–'+(k[6]*92+92)+' 天'];
+ return '<section class="nextCard reviewCard"><b>成法复盘 · '+esc(x.day||'日期待核对')+'</b><p>首次公开预测　'+firstLabel(x.first)+'</p>'+
+ (x.p!=null?'<p>提出日回算　<b>'+ratePct(x.p)+'</b>　'+lv+'% 参考区间 '+reviewBand(x,lv)+'</p><p>历史同组 '+fmt(x.n)+' 件，成法 '+x.hits+' 件。按上级组平滑。'+labels.slice(0,k.length).join(' · ')+'。</p>':'')+
+ '<p>回算只使用提出时的特征。首次预测仅列成法日前的存档，日期按 UTC 记录。已成法清单只含成功案例，整体表现见“模型与回测”。</p></section>';
+}
+function reviewSummary(m){
+ const a=Object.values(m.review.items),n=a.filter(x=>x.first).length,v=m.review.check,s=v.top[1];
+ $('modelSummary').textContent='第 '+m.congress+' 届 · '+a.length+' 件已成法，'+n+' 件有成法日前的首次预测。'+(n<a.length?'无事前存档时不补填。':'')+'提出日回算只使用当日特征，不能代替原始预测。筛选后可导出 CSV。';
+ $('reviewStats').innerHTML='<b>提出日模型 · 第 118 届全部提案回测</b><div class="reviewGrid">'+
+ [['实际成法率',ratePct(v.hits/v.n),fmt(v.hits)+' / '+fmt(v.n)+' 件'],['平均精确率 AP',ratePct(v.ap),'成法率的 '+v.lift+' 倍'],['前 5% 精确率',ratePct(s?.precision),'入选提案中成法比例'],['前 5% 召回率',ratePct(s?.recall),'覆盖全部成法案的比例']].map(([name,value,hint])=>'<div>'+name+'<strong>'+value+'</strong>'+hint+'</div>').join('')+'</div><small>预计 '+Math.round(v.expected)+' 件成法，实际 '+v.hits+' 件。'+(v.expected>v.hits?'整体高估，低概率提案也可能成法。':'')+'边界同分按比例计入。下表只列成法案，不能单独用于评价模型。</small>';
+}
+function reviewTable(rows){
+ const lv=rangeLevel();
+ table('lawTable',['编号 / 提出日','法规名称','成法日期','首次预测 · 成法','提出日回算 · '+lv+'% 区间','历史成法 / 同组'],rows,r=>{
+  const x=reviewOf(r);
+  return ['<strong>'+esc(r[0])+'</strong><small>'+esc(r[5])+'</small>','<div class="uClamp">'+esc(r[1])+'</div>'+pills(r),esc(x.day||'待核对'),firstLabel(x.first),'<b>'+ratePct(x.p)+'</b>'+reviewBand(x,lv,true),x.n?x.hits+' / '+fmt(x.n):'—'];
+ },detailLaw);
+}
+function exportReview(rows){
+ const lv=rangeLevel();
+ saveCsv([['编号','名称','提出日','成法日','首次预测日期 UTC','当时数据日','当时阶段','首次预测成法概率','首次 IRT 情景','提出日回算概率',lv+'% 回算下限',lv+'% 回算上限','同组历史成法','历史组样本','官方链接'],...rows.map(r=>{
+ const x=reviewOf(r),f=x.first||[],s=p=>p==null?'':(100*p).toFixed(6)+'%';
+ return [r[0],r[1],r[5],x.day,f[0]||'',f[1]||'',f[2]||'',s(f[3]),s(f[4]),s(x.p),...(x.bands?.[lv]||[null,null]).map(s),x.hits??'',x.n??'',official(r)];
+ })],'美国已成法预测复盘.csv');
+}
+let directReview=new URLSearchParams(location.search).get('model')==='enacted';
 let directIrt=new URLSearchParams(location.search).get('model')==='irt';
 function projection(r){
  const m=projectBook();
@@ -3090,12 +3192,18 @@ function projection(r){
 function matchProjection(r){
  const f=$('lawModel').value;
  if(!f)return true;
+ if(f==='enacted')return !!reviewOf(r);
  const a=projection(r);
  if(!a)return false;
  const x=a.base[2];
  return f==='irt'?!!a.irt:f==='waiting'?a.waiting:f==='high'?x>=.5:f==='low'?x<.1:f==='mid'?x>=.1&&x<.5:true;
 }
 function orderProjection(found){
+ if(reviewMode()){
+  const k=$('reviewOrder').value;
+  const score=x=>k==='first'?x.first?.[3]??-1:x.p==null?-1:k==='rare'?-x.p:x.p;
+  found.sort((a,b)=>k?score(reviewOf(b))-score(reviewOf(a)):reviewOf(b).day.localeCompare(reviewOf(a).day));return;
+ }
  const k=$('lawOrder').value;
  if(!k)return;
  function get(r){
@@ -3105,10 +3213,22 @@ function orderProjection(found){
  }
  found.sort((a,b)=>get(b)-get(a));
 }
+function projectionHeaders(){
+ const fields=['只看阶段','细分基准','IRT情景'].flatMap(t=>['至少一院通过','两院均通过','同号成法'].map(k=>t+' · '+k));
+ return ['概率区间口径',...[...fields,'众院 IRT 支持占比','参院 IRT 支持占比'].flatMap(s=>[s,s+'下限',s+'上限'])];
+}
 function projectionCsv(r){
  const a=projection(r);
- if(!a)return Array(6).fill('');
- return [...a.base,a.scenario?.[2],a.irt?.[1].share,a.irt?.[2].share].map(p=>p==null?'':(p*100).toFixed(4)+'%');
+ if(!a)return Array(projectionHeaders().length).fill('');
+ const lv=rangeLevel(),d=bandsFor(r,lv),row=[];
+ function push(p,b){
+  row.push(p,...(p===1||!b?[null,null]:b));
+ }
+ for(const [values,intervals] of [[projectBook().stage[a.key[0]],d.phase],[a.base,d.base],[a.scenario,d.scenario]]){
+  for(let j=0;j<3;j++)push(values?.[j],intervals?.[j]);
+ }
+ for(const v of [a.irt?.[1],a.irt?.[2]])push(v?.share,v?.band?.[lv]);
+ return [lv+'%',...row.map(p=>p==null?'':(p*100).toFixed(6)+'%')];
 }
 function noProjection(r){
  if(isOrg(r))return '行政监管议程由主管机构推进，不适用国会表决模型。';
@@ -3119,7 +3239,8 @@ function noProjection(r){
 function passageLabel(r){
  const x=projection(r);
  if(!x)return !isOrg(r)&&r[2].endsWith('jres')&&/constitution/i.test(r[1])?'<small>修宪 · 不适用</small>':'';
- return '<span class="passTag">成法基准 '+pdfPct(x.base[2])+'</span>'+(x.irt?'<small class="irtTag">IRT · '+(x.waiting?'情景 '+pdfPct(x.scenario[2]):'两院已表决')+'</small>':'');
+ const b=bandsFor(r,rangeLevel());
+ return '<span class="passTag">成法基准 '+pdfPct(x.base[2])+'</span>'+bandLabel(b.base?.[2])+(x.irt?'<small class="irtTag">IRT · '+(x.waiting?'情景 '+pdfPct(x.scenario[2]):'两院已表决')+'</small>'+bandLabel(b.scenario?.[2]):'');
 }
 function modelNote(){
  const m=projectBook(),v=m.check;
@@ -3128,7 +3249,10 @@ function modelNote(){
  '<p>至少一院通过、两院各自通过、最终成法按三个结果分别计数。两院通过版本可能不同。送交总统之后仍有签署和否决等可能。行政规则与修宪不套用此模型，否决后不得简单判为失败。</p>'+
  '<h3>历史分组与回测</h3><p>从阶段开始，依次细分最近行动、提出院、主提人是否属多数党、跨党联署、联署是否达 10 人及案型。每层至少 20 案，最上层加半次成功与失败，逐层向上级收缩，子组权重为 n / [2 × (n + 80)]。联署按当时已出现的签名统计。第 115–117 届逐届向前验证以选择层数，本期最多 '+m.depth+' 层。</p>'+
  (v.n?'<p>第 118 届回测只用前七届拟合，覆盖 '+fmt(v.n)+' 件，实际成法 '+v.hits+' 件，模型期望 '+v.expected+' 件。成法 Brier 误差 '+v.brier+'，只按阶段为 '+v.simple+'，越低越好。'+compare+'罕见结果很多，总体误差小不表示每件预测都准确。</p>':'')+
- '<h3>科技立场 · 单参数 IRT</h3><p>按两院分开估计。赞成收紧的概率为 logistic（议员倾向 + 议题易获支持程度）。倾向与议题参数分别用标准差 1 和 2.5 的正态先验正则化。委员会票只用于估计倾向，同人同案优先保留全院票，排除代理票和本案投票。新案按全院历史议题平均，另给同主题各一份权重，整体均值占三份。当前主提及在册联署人假设支持，无票且未署名者排除。</p>'+
+ (m.ranges?'<h3>80% 与 95% 概率参考区间</h3><p>先按国会届次整组有放回抽样 '+fmt(m.ranges.reps)+' 次，同一届的法案一起保留。每次重新计算已经选定层数内的平滑概率，取中间 80% 或 95% 的结果。再与同组原始通过率的 Wilson 区间取外包范围，并保留点估计。这样即使同类法案从未成法，也能给出非零上限。</p>'+
+ (v.buckets?'<p>第 118 届按训练期匹配规则划分互不重叠的组，每组至少 20 件。在 '+v.buckets+' 组中，实际成法率落入 80% 区间的有 '+v.inside[80]+' 组，落入 95% 区间的有 '+v.inside[95]+' 组。实际比例还受当届样本量影响，不能据此检验单个法案的真实成法概率。</p>':'')+
+ '<p>每院按整场留出投票的“实际赞成比例减去预测比例”估计新表决的误差。假设残差独立且近似正态，以残差均值为中心，加减 t 临界值 × 样本标准差 × √(1+1/场数)，限制在已假设支持的人数占比至 100% 之间。少于 3 场或无法估计波动时展示全部可行范围。参院仅有 3 场，尤其需要谨慎。</p><p>IRT 情景把历史概率区间和两院支持范围同时代入尚未完成的步骤，固定一般支持水平，按最不利和最有利的边界估算。该范围未作联合覆盖校准。这里的百分比是计算口径，不保证同等命中率，也未计入制度变化、临时排期和所有模型误差。</p>':'')+
+ reviewNote(m)+'<h3>科技立场 · 单参数 IRT</h3><p>按两院分开估计。赞成收紧的概率为 logistic（议员倾向 + 议题易获支持程度）。倾向与议题参数分别用标准差 1 和 2.5 的正态先验正则化。委员会票只用于估计倾向，同人同案优先保留全院票，排除代理票和本案投票。新案按全院历史议题平均，另给同主题各一份权重，整体均值占三份。当前主提及在册联署人假设支持，无票且未署名者排除。</p>'+
  m.irt.validation.map((q,i)=>q.items?'<p>'+(i?'参院':'众院')+'逐案留出 '+q.items+' 次全院投票，'+fmt(q.votes)+' 张票。个票 Brier 误差 '+q.brier+'，院内历史均值为 '+q.simple+'。整场赞成占比平均绝对误差 '+q.mae+' 个百分点。</p>':'').join('')+
  '<p>逐案留出允许使用其他年份投票，不能替代按时间的前瞻检验。参院全院样本主要是修正案和决议信号。科技主题仅覆盖已核对限制方向的提案，支持占比不等于达到法定门槛、突破阻挠或获得排期的概率。</p>'+
  '<h3>立场情景如何影响结果</h3><p>每个仍待通过的院，将该步条件概率的赔率乘以“本案支持占比 ÷ 同一批议员对一般科技管制的支持占比”。先算提出院，再算另一院，保留历史两院通过后的成法比例。已经完成的步骤不再调整。这是敏感性假设，没有用历史成法结果校准。没有可比主题时不外推其他议题立场，主要差异来自署名。两院均已通过后只看立法进程。</p><p>'+
@@ -3139,7 +3263,11 @@ function setupProjection(){
  $('lawModelPanel').hidden=europe||!m;
  $('lawModel').value=$('lawOrder').value='';
  if(europe||!m)return;
- $('modelSummary').textContent=m.day+' · 距换届 '+m.left+' 天。'+fmt(Object.keys(m.matches).length)+' 件有历史基准，'+Object.keys(m.irt.bills).length+' 件对华科技提案另估议员支持。点击法案看分阶段概率。IRT 情景只用于敏感性分析。'+(m.check.brier>m.check.simple?'上届回测中，细分成法基准误差高于仅看阶段，详情可对照。':'');
+ $('reviewOrder').value='';
+ $('modelSummary').dataset.standard=m.day+' · 距换届 '+m.left+' 天。'+fmt(Object.keys(m.matches).length)+' 件有历史基准，'+Object.keys(m.irt.bills).length+' 件对华科技提案另估议员支持。点估计下方为概率参考区间，点击法案可切换区间并查看回测。IRT 情景只用于敏感性分析。'+(m.check.brier>m.check.simple?'上届回测中，细分成法基准误差高于仅看阶段，详情可对照。':'');
+ if(directReview&&m.review){$('lawModel').value='enacted';directReview=false}
+ $('quickReview').hidden=!m.review;
+ $('quickReview').onclick=()=>{const open=reviewMode();setup();if(!open){$('lawModel').value='enacted';filterLaw()}};
  if(directIrt){$('lawModel').value='irt';$('lawOrder').value='base';directIrt=false}
  $('modelInfo').onclick=()=>modal('成法概率 · 模型与回测',modelNote());
  $('quickIrt').onclick=()=>{setup();$('lawModel').value='irt';$('lawOrder').value='base';filterLaw()};
@@ -3152,21 +3280,34 @@ function relatedPassage(r){
 }
 function passageCard(r){
  const x=projection(r);
+ if(!x&&!isOrg(r)&&reviewOf(r))return reviewCard(reviewOf(r));
  if(!x)return '<div class="nextCard">'+esc(noProjection(r))+'</div>';
  const m=projectBook(),k=x.key,phase=m.stage[k[0]],labels=[k[0],['近 30 天内行动','上次行动距今 31–120 天','上次行动距今超过 120 天'][k[1]],k[2]?'参院发起':'众院发起',k[3]?'多数党主提':'非多数党主提',k[4]?'跨党联署':'无跨党联署',k[5]?'联署 ≥ 10 人':'联署 < 10 人',k[6]?'联合决议':'法案'];
- const summary=values=>values.map(p=>'<b>'+pdfPct(p)+'</b>').join('');
+ const lv=rangeLevel(),bands=bandsFor(r,lv);
+ const original=window.LAWBOOK.firstPassage?.[m.congress]?.[r[0]];
+ const summary=(values,intervals)=>values.map((p,i)=>bandPoint(p,intervals?.[i])).join('');
  return '<section class="passInfo nextCard"><b>第 '+m.congress+' 届 · 通过概率</b>　'+m.day+' · 距换届 '+m.left+' 天'+
- '<div class="passGrid"><span>估计口径</span><span>至少一院</span><span>两院各自</span><span>最终成法</span><span>只看阶段</span>'+summary(phase)+'<span>细分基准</span>'+summary(x.base)+(x.scenario?'<span>IRT 情景</span>'+summary(x.scenario):'')+'</div>'+
+ (bands.base?'<div class="bandKey"><label>概率参考区间 <select id="cardLevel" aria-label="详情预测区间">'+['95','80'].map(v=>'<option value="'+v+'" '+(v===lv?'selected':'')+'>'+v+'%</option>').join('')+'</select></label><span>圆点为估计值，横线为范围 · 0–100%</span></div>':'')+
+ '<div class="passGrid"><span>估计口径</span><span>至少一院</span><span>两院各自</span><span>最终成法</span><span>只看阶段</span>'+summary(phase,bands.phase)+'<span>细分基准</span>'+summary(x.base,bands.base)+(x.scenario?'<span>IRT 情景</span>'+summary(x.scenario,bands.scenario):'')+'</div>'+
+ (m.check.buckets?'<p class="passDiagnostic">上届回测 · '+m.check.buckets+' 个组中有 '+m.check.inside[lv]+' 组实际成法率落在 '+lv+'% 细分参考区间内。区间不保证覆盖，IRT 情景未经独立成法回测。</p>':'')+
  '<p>同期可比 '+fmt(x.n)+' 件，至少一院通过 '+fmt(x.first)+' 件，两院均通过 '+fmt(x.both)+' 件，成法 '+fmt(x.laws)+' 件。细分基准向上级组平滑。'+(x.laws<5?'成法样本稀少，结果不稳定。':'')+'</p><p>'+esc(labels.slice(0,k.length).join(' · '))+'。'+(m.check.brier>m.check.simple?'第 118 届回测中，只看阶段的整体成法误差较低。':'')+'</p>'+
  (x.irt?'<h3>对华科技管制 · '+esc(x.irt[0])+'</h3><div class="chamberGrid">'+x.irt.slice(1).map((a,i)=>{
   const known=a.values.filter(p=>p!=null).length;
-  return '<button data-irt="'+i+'">'+(i?'参议院':'众议院')+(x.base[1]===1||x.base[0]===1&&i===Number(r[2].startsWith('s'))?' · 已过院，模拟支持':' · 预估支持占比')+'<strong>'+expectedShare(a.share)+'</strong><small>一般管制 '+expectedShare(a.ref)+' · 覆盖 '+known+' / '+a.values.length+' 人<br>全院参考票 '+a.floor+' 次 · 同主题 '+a.same+' 次<br>查看议员与依据 ›</small></button>';
+  return '<button data-irt="'+i+'">'+(i?'参议院':'众议院')+(x.base[1]===1||x.base[0]===1&&i===Number(r[2].startsWith('s'))?' · 已过院，模拟支持':' · 预估支持占比')+'<strong>'+expectedShare(a.share)+'</strong>'+(a.band?'<span class="shareRange">'+lv+'% 参考范围 '+bandText(a.band[lv])+'</span>':'')+'<small>一般管制 '+expectedShare(a.ref)+' · 覆盖 '+known+' / '+a.values.length+' 人<br>全院参考票 '+a.floor+' 次 · 同主题 '+a.same+' 次<br>查看议员与依据 ›</small></button>';
  }).join('')+'</div><p>仅估计若交付表决时的支持，排除本案已知票型。参院样本少。'+(x.waiting?'立场情景只调整尚未通过的院，尚未经成法回测。':'两院已表决，议员立场不再改变成法估计。')+'</p>':'<p>无匹配的对华科技管制样本，仅按立法进度估计。</p>')+
+ (original?'<p>首次预测（UTC） · '+firstLabel(original)+'　当时数据日 '+esc(original[1])+'</p>':'')+
  (x.irt?relatedPassage(r):'')+'<button id="passHelp">模型、误差与适用范围</button></section>';
 }
 function bindProjection(r){
  const a=projection(r);
  if(!a||!$('passHelp'))return;
+ if($('cardLevel'))$('cardLevel').onchange=e=>{
+  const section=e.target.closest('section.passInfo');
+  $('lawLevel').value=e.target.value;
+  section.outerHTML=passageCard(r);
+  bindProjection(r);
+  if(!$('lawArea').hidden&&!europe)filterLaw();
+ };
  $('passHelp').onclick=()=>modal('本届成法预测 · 模型说明',modelNote());
  for(const b of document.querySelectorAll('#detail [data-related-law]'))b.onclick=()=>{
   const book=window.LAWBOOK.bills;
@@ -3222,10 +3363,12 @@ function showIrt(r,irt,i){
   bindVotes(r);directory.attach(r,europe);if(!europe)bindProjection(r);
  }
  function exportLaw(){
-  const h=['编号','名称','类型','领域','最近表决及次数','进展','预计下一步','后续流程说明',...(europe?[]:['至少一院通过','两院均通过','同号成法基准','IRT 立场情景成法','众院 IRT 支持占比','参院 IRT 支持占比']),'提出日','最新记录日期','提出人或机构',...(europe?['议会报告员','报告员党团']:['提案人党派']),'行动或计划','官方链接'];
+  if(reviewMode())return exportReview(filtered);
+  const h=['编号','名称','类型','领域','最近表决及次数','进展','预计下一步','后续流程说明',...(europe?[]:projectionHeaders()),'提出日','最新记录日期','提出人或机构',...(europe?['议会报告员','报告员党团']:['提案人党派']),'行动或计划','官方链接'];
   saveCsv([h,...filtered.map(r=>[r[0],r[1],kinds[r[2]],domains(r).join(' / '),shortVote(r),r[3],...forecast(r),...(europe?[]:projectionCsv(r)),r[5],latestDate(r),actor(r),...(europe?[people(r)]:[]),affiliations(r).map(p=>p==='org'?'机构':p==='unknown'?'未列明':party(p)).join(' / '),note(r),official(r)])],(europe?'欧盟':'美国')+'法规.csv');
  }
  function segments(){
+  if(reviewMode())return [['已成法',()=>true],['有首次预测',r=>!!reviewOf(r).first],['仅有回算',r=>!reviewOf(r).first&&reviewOf(r).p!=null],['标题涉及中国',r=>/\b(china|chinese|PRC)\b/i.test(r[1])]];
   return [['全部记录',()=>true],...(europe?[['普通立法',r=>r[2]==='COD'],['授权与审查',r=>['DEA','RPS'].includes(r[2])]]:
     [['国会提案',r=>!isOrg(r)],['监管议程',isOrg]]),['标题涉及中国',r=>/\b(china|chinese|PRC)\b/i.test(r[1])]];
  }
@@ -3233,14 +3376,29 @@ function showIrt(r,irt,i){
   const q=$('lawQ').value.trim().toLowerCase(),kind=$('lawKind').value,stage=$('lawStage').value,group=$('lawParty').value;
   const field=$('lawField').value,ballot=$('lawVote').value;
   const matchVote=r=>!ballot||(ballot==='veto'?!!datasets().alerts?.items?.[r[0]]||r[3].includes('否决'):ballot==='yes'?rolls(r).length||nonRoll(r).length:ballot==='roll'?rolls(r).some(v=>v.count):ballot==='rule'?rolls(r).some(v=>v.rule):blockedRule(r));
-  const extra=!europe&&(q||ballot==='veto')?(datasets().bills.archive||[]):[];
+  const review=reviewMode();
+  $('lawLegend').hidden=review;
+  if(!europe&&projectBook()){
+   $('lawOrder').hidden=review;
+   $('reviewOrder').hidden=$('reviewStats').hidden=!review;
+   $('quickReview').textContent=review?'返回在办提案':'已成法 · 预测复盘';
+   if(review)reviewSummary(projectBook());
+   else $('modelSummary').textContent=$('modelSummary').dataset.standard;
+  }
+  const extra=!europe&&(review||q||ballot==='veto')?(datasets().bills.archive||[]):[];
   for(const r of extra)if(!searches.has(r))searches.set(r,searchTerms(r));
-  const found=source.concat(extra).filter(r=>(europe||matchProjection(r))&&(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
+  const found=(review?extra:source.concat(extra)).filter(r=>(europe||matchProjection(r))&&(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
    (!q||searches.get(r).includes(q)));
   if(extra.length)found.sort((a,b)=>Number(b[0].toLowerCase()===q)-Number(a[0].toLowerCase()===q)||latestDate(b).localeCompare(latestDate(a)));
   if(!europe)orderProjection(found);
+  if(!europe&&$('lawStage').dataset.review!==String(review)){
+   $('lawStage').dataset.review=String(review);
+   menu('lawStage','全部进展',(review?extra.filter(reviewOf):source).map(r=>r[3]),s=>s);
+   mode=0;
+  }
   $('lawStats').innerHTML=segments().map(([label,match],i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+label+'<b>'+fmt(found.filter(match).length)+'</b></button>').join('');
   filtered=found.filter(segments()[mode][1]);
+  if(review)return reviewTable(filtered);
   table('lawTable',['编号','法规名称','领域','进展 / 表决 / 预计下一步',europe?'提出机构':'提出人 / 机构',europe?'议会报告员 / 党团':'提出人党派'],filtered,r=>[
    '<strong>'+esc(r[0])+'</strong><small>'+esc(kinds[r[2]])+'</small>'+(europe?'':passageLabel(r)),
    '<div class="uClamp">'+esc(r[1])+'</div>',
@@ -3281,6 +3439,7 @@ function showIrt(r,irt,i){
   menu('lawField','全部领域',source.flatMap(domains),k=>k);
   $('lawVote').value='';
   for(const o of $('lawVote').options)if(['rule','stop','veto'].includes(o.value))o.hidden=europe;
+  $('lawStage').dataset.review='false';
   menu('lawStage','全部进展',source.map(r=>r[3]),s=>s);
   menu('lawParty',europe?'全部报告员党团':'全部党派',source.flatMap(affiliations),p=>p==='org'?'机构':p==='unknown'?'未列明':party(p));
   $('lawQ').value=!europe&&!directUsed?direct:'';directUsed=true;mode=0;filterLaw();
@@ -3300,7 +3459,8 @@ function showIrt(r,irt,i){
  }
  $('lawStats').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){mode=+b.dataset.mode;filterLaw()}};
  $('lawReset').onclick=setup;
- for(const key of ['lawQ','lawField','lawKind','lawStage','lawParty','lawVote','lawModel','lawOrder'])$(key).oninput=filterLaw;
+ for(const key of ['lawQ','lawField','lawKind','lawStage','lawParty','lawVote','lawModel','lawOrder','reviewOrder','lawLevel'])$(key).oninput=filterLaw;
+ $('lawModel').oninput=()=>{mode=0;$('lawStage').value='';filterLaw()};
  function openRecord(row,isEU){
   const previous=europe;
   try{europe=isEU;detailLaw(row)}finally{europe=previous}

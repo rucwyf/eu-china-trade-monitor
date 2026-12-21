@@ -74,9 +74,11 @@ def bill_record(xml,index=None,archive=None,cn=None,tech=None,signals=None):
         if archive is not None:
             status=status or ("已成法" if b.find("laws/item") is not None or re.search(r"^(Became |Signed by President)",latest,re.I) else "未通过或终止")
             archive.append([KINDS[k]+" "+number,val(b,"title"),k,status,val(b,"latestAction/actionDate"),
-                            val(b,"introducedDate"),people,latest,val(b,"policyArea/name")])
+                            val(b,"introducedDate"),people,latest,val(b,"policyArea/name"),passage_archive.filed(b)])
             if index is not None:votes.collect(b,KINDS[k]+" "+number,index)
-    if b.find("laws/item") is not None or re.search(r"^(Became (Public|Private) Law|Signed by President)", latest, re.I):
+    # PLAW-119publ120 identifies S.766. The House file repeats that number without enactment.
+    conflict=k=="hr" and number=="766" and val(b,"laws/item/number")=="119-120"
+    if (not conflict and b.find("laws/item") is not None) or re.search(r"^(Became (Public|Private) Law|Signed by President)", latest, re.I):
         return close()
     acts = "\n".join(val(i,"text") for i in b.findall("actions/item"))+"\n"+latest
     if re.search(r"^(Became (?:Public|Private) Law|Signed by President)",acts,re.M|re.I):return close("已成法")

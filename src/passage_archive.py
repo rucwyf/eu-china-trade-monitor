@@ -16,6 +16,13 @@ def coalition(b):
             dates.append(d)
             if {party,x.findtext('party','')}=={'D','R'}:other.append(d)
     return [min(other,default=''),sorted(dates)[9] if len(dates)>=10 else '']
+def filed(b):
+    day=b.findtext("introducedDate","")
+    signed=min((a.findtext("actionDate") for a in b.findall("actions/item")
+                if a.findtext("actionDate") and (a.findtext("text") or "").strip().lower().startswith(
+                    ("became public law","became private law","signed by president","became law without"))),default="")
+    return dict(initial=[int(bool(d and d<=day)) for d in coalition(b)],signed=signed)
+
 def signals(b,collect_ids):
     cross,ten=coalition(b)
     ids=[s.findtext('bioguideId') for s in b.findall('cosponsors/item') if collect_ids and s.findtext('bioguideId') and not s.findtext('sponsorshipWithdrawnDate')] if collect_ids else []

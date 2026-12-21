@@ -53,3 +53,58 @@ class PassageTests(unittest.TestCase):
                 self.assertEqual(len(a['values']),len(m['irt']['members'][i]))
                 self.assertTrue(0<a['ref']<=1 and 0<a['share']<=1)
                 self.assertTrue(all(a['values'][j]==1 for j in a['sponsors']))
+
+class ReviewTests(unittest.TestCase):
+    def test_same_rank_and_rare_positive(self):
+        from passage_review import ranking
+        pairs=[(.9,1),(.9,0)]+[(.01,0)]*98
+        v=ranking(pairs)
+        self.assertEqual(v,ranking(reversed(pairs)))
+        self.assertEqual(v['ap'],.5)
+        self.assertEqual(v['top'][0]['found'],.5)
+        self.assertEqual(v['top'][1]['recall'],1)
+        self.assertEqual(v['lift'],50)
+        self.assertIsNone(ranking([(0,0)])['ap'])
+    def test_no_replacement_or_same_day_hindsight(self):
+        from passage_review import remember,first_before
+        model=dict(congress=119,matches={'S. 9':0},groups=[[['初审'],[.3,.2,.01]]],
+                   irt={'bills':{}},day='2026-10-01')
+        reg={}
+        remember(reg,model,'2026-10-02')
+        model['groups'][0][1][2]=.95
+        remember(reg,model,'2026-10-07')
+        args=reg['119'],'S. 9','2026-01-02'
+        self.assertEqual(first_before(*args,'2026-10-05')[3],.01)
+        self.assertIsNone(first_before(*args,'2026-10-02'))
+        self.assertIsNone(first_before(*args,'2026-09-20'))
+    def test_initial_signatures_only(self):
+        from passage_archive import filed
+        b=Et.fromstring('<bill><introducedDate>2025-02-03</introducedDate><sponsors><item><party>D</party></item></sponsors><cosponsors><item><party>R</party><sponsorshipDate>2025-02-04</sponsorshipDate></item></cosponsors></bill>')
+        self.assertEqual(filed(b)['initial'],[0,0])
+        b.find('cosponsors/item/sponsorshipDate').text='2025-02-03'
+        self.assertEqual(filed(b)['initial'],[1,0])
+    def test_duplicate_law_number(self):
+        from laws import bill_record
+        xml='<billStatus><bill><type>HR</type><number>766</number><laws><item><number>119-120</number></item></laws><latestAction><text>Referred to committee</text></latestAction></bill></billStatus>'
+        self.assertEqual(bill_record(xml)[3],'委员会审议')
+
+class ReferenceBands(unittest.TestCase):
+    def test_extremes_and_sparse_data(self):
+        from passage_ranges import wilson,share_bands,Z
+        lo,hi=wilson(0,28,Z[95])
+        self.assertEqual(lo,0)
+        self.assertAlmostEqual(hi,.1206433,places=6)
+        self.assertEqual(wilson(28,28,Z[95])[1],1.)
+        self.assertEqual(share_bands([0.,.2],.7,.1)[95],[.1,1.])
+    def test_same_term_draws_and_rare_outcomes(self):
+        from passage_ranges import interval_table,sample_terms
+        self.assertEqual(sample_terms([111,112]),sample_terms([111,112]))
+        rows=[(c,('一院',0),(1,0,0)) for c in range(111,119) for _ in range(10)]
+        table=interval_table(rows,[('一院',0)])
+        self.assertEqual(table['一院',0][95][0],[1.,1.])
+        self.assertGreater(table['一院',0][95][2][1],table['一院',0][80][2][1])
+    def test_no_change_for_neutral_odds(self):
+        from passage_ranges import propagate
+        model={'ref':.75,'band':{95:[.75,.75]}}
+        rates=[[1.,1.],[.1,.4],[.05,.2]]
+        self.assertEqual(propagate(rates,model,model,95),rates)

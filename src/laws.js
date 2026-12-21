@@ -65,10 +65,12 @@ const lawView=(()=>{
   bindVotes(r);directory.attach(r,europe);if(!europe)bindProjection(r);
  }
  function exportLaw(){
-  const h=['编号','名称','类型','领域','最近表决及次数','进展','预计下一步','后续流程说明',...(europe?[]:['至少一院通过','两院均通过','同号成法基准','IRT 立场情景成法','众院 IRT 支持占比','参院 IRT 支持占比']),'提出日','最新记录日期','提出人或机构',...(europe?['议会报告员','报告员党团']:['提案人党派']),'行动或计划','官方链接'];
+  if(reviewMode())return exportReview(filtered);
+  const h=['编号','名称','类型','领域','最近表决及次数','进展','预计下一步','后续流程说明',...(europe?[]:projectionHeaders()),'提出日','最新记录日期','提出人或机构',...(europe?['议会报告员','报告员党团']:['提案人党派']),'行动或计划','官方链接'];
   saveCsv([h,...filtered.map(r=>[r[0],r[1],kinds[r[2]],domains(r).join(' / '),shortVote(r),r[3],...forecast(r),...(europe?[]:projectionCsv(r)),r[5],latestDate(r),actor(r),...(europe?[people(r)]:[]),affiliations(r).map(p=>p==='org'?'机构':p==='unknown'?'未列明':party(p)).join(' / '),note(r),official(r)])],(europe?'欧盟':'美国')+'法规.csv');
  }
  function segments(){
+  if(reviewMode())return [['已成法',()=>true],['有首次预测',r=>!!reviewOf(r).first],['仅有回算',r=>!reviewOf(r).first&&reviewOf(r).p!=null],['标题涉及中国',r=>/\b(china|chinese|PRC)\b/i.test(r[1])]];
   return [['全部记录',()=>true],...(europe?[['普通立法',r=>r[2]==='COD'],['授权与审查',r=>['DEA','RPS'].includes(r[2])]]:
     [['国会提案',r=>!isOrg(r)],['监管议程',isOrg]]),['标题涉及中国',r=>/\b(china|chinese|PRC)\b/i.test(r[1])]];
  }
@@ -76,14 +78,29 @@ const lawView=(()=>{
   const q=$('lawQ').value.trim().toLowerCase(),kind=$('lawKind').value,stage=$('lawStage').value,group=$('lawParty').value;
   const field=$('lawField').value,ballot=$('lawVote').value;
   const matchVote=r=>!ballot||(ballot==='veto'?!!datasets().alerts?.items?.[r[0]]||r[3].includes('否决'):ballot==='yes'?rolls(r).length||nonRoll(r).length:ballot==='roll'?rolls(r).some(v=>v.count):ballot==='rule'?rolls(r).some(v=>v.rule):blockedRule(r));
-  const extra=!europe&&(q||ballot==='veto')?(datasets().bills.archive||[]):[];
+  const review=reviewMode();
+  $('lawLegend').hidden=review;
+  if(!europe&&projectBook()){
+   $('lawOrder').hidden=review;
+   $('reviewOrder').hidden=$('reviewStats').hidden=!review;
+   $('quickReview').textContent=review?'返回在办提案':'已成法 · 预测复盘';
+   if(review)reviewSummary(projectBook());
+   else $('modelSummary').textContent=$('modelSummary').dataset.standard;
+  }
+  const extra=!europe&&(review||q||ballot==='veto')?(datasets().bills.archive||[]):[];
   for(const r of extra)if(!searches.has(r))searches.set(r,searchTerms(r));
-  const found=source.concat(extra).filter(r=>(europe||matchProjection(r))&&(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
+  const found=(review?extra:source.concat(extra)).filter(r=>(europe||matchProjection(r))&&(!field||domains(r).includes(field))&&matchVote(r)&&(!kind||r[2]===kind)&&(!stage||r[3]===stage)&&(!group||affiliations(r).includes(group))&&
    (!q||searches.get(r).includes(q)));
   if(extra.length)found.sort((a,b)=>Number(b[0].toLowerCase()===q)-Number(a[0].toLowerCase()===q)||latestDate(b).localeCompare(latestDate(a)));
   if(!europe)orderProjection(found);
+  if(!europe&&$('lawStage').dataset.review!==String(review)){
+   $('lawStage').dataset.review=String(review);
+   menu('lawStage','全部进展',(review?extra.filter(reviewOf):source).map(r=>r[3]),s=>s);
+   mode=0;
+  }
   $('lawStats').innerHTML=segments().map(([label,match],i)=>'<button data-mode="'+i+'" aria-pressed="'+(i===mode)+'">'+label+'<b>'+fmt(found.filter(match).length)+'</b></button>').join('');
   filtered=found.filter(segments()[mode][1]);
+  if(review)return reviewTable(filtered);
   table('lawTable',['编号','法规名称','领域','进展 / 表决 / 预计下一步',europe?'提出机构':'提出人 / 机构',europe?'议会报告员 / 党团':'提出人党派'],filtered,r=>[
    '<strong>'+esc(r[0])+'</strong><small>'+esc(kinds[r[2]])+'</small>'+(europe?'':passageLabel(r)),
    '<div class="uClamp">'+esc(r[1])+'</div>',
@@ -124,6 +141,7 @@ const lawView=(()=>{
   menu('lawField','全部领域',source.flatMap(domains),k=>k);
   $('lawVote').value='';
   for(const o of $('lawVote').options)if(['rule','stop','veto'].includes(o.value))o.hidden=europe;
+  $('lawStage').dataset.review='false';
   menu('lawStage','全部进展',source.map(r=>r[3]),s=>s);
   menu('lawParty',europe?'全部报告员党团':'全部党派',source.flatMap(affiliations),p=>p==='org'?'机构':p==='unknown'?'未列明':party(p));
   $('lawQ').value=!europe&&!directUsed?direct:'';directUsed=true;mode=0;filterLaw();
@@ -143,7 +161,8 @@ const lawView=(()=>{
  }
  $('lawStats').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){mode=+b.dataset.mode;filterLaw()}};
  $('lawReset').onclick=setup;
- for(const key of ['lawQ','lawField','lawKind','lawStage','lawParty','lawVote','lawModel','lawOrder'])$(key).oninput=filterLaw;
+ for(const key of ['lawQ','lawField','lawKind','lawStage','lawParty','lawVote','lawModel','lawOrder','reviewOrder','lawLevel'])$(key).oninput=filterLaw;
+ $('lawModel').oninput=()=>{mode=0;$('lawStage').value='';filterLaw()};
  function openRecord(row,isEU){
   const previous=europe;
   try{europe=isEU;detailLaw(row)}finally{europe=previous}

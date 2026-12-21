@@ -130,6 +130,13 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
 .modelTop strong{margin-right:auto;font-size:17px}
 .modelTop button,.passInfo button,.passInfo input{background:white;border:1px solid #bad0db;color:#096856;border-radius:7px;padding:8px 12px}
 .modelTop select{max-width:100%;min-width:0}
+body:has(#lawArea:not([hidden])) #export{white-space:nowrap;flex-shrink:0}
+#reviewStats{margin-top:14px;padding:14px 16px;background:#f2f7fa;border-radius:9px;color:#385468;font-size:13px;line-height:1.6}
+.reviewGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 10px;font-size:12px}
+.reviewGrid strong{display:block;color:#08675f;font-size:21px;font-variant-numeric:tabular-nums}
+#reviewStats small{font-size:12px}
+#reviewOrder[hidden],#lawOrder[hidden],#reviewStats[hidden]{display:none}
+@media(max-width:650px){.reviewGrid{grid-template-columns:1fr 1fr}.reviewGrid strong{font-size:18px}}
 .modelTop #quickIrt{background:#126e66;color:white}
 .passTag,.irtTag{display:block;color:#076c63;font-weight:650;font-size:12px;line-height:1.55;margin-top:6px}
 #lawTable small.irtTag{color:#674184}
@@ -147,3 +154,14 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
 .irtPerson b{text-align:right;min-width:78px}
 .passInfo button:hover{background:#edf7f6}
 @media(max-width:650px){.passGrid{font-size:12px}.modelTop select{width:100%}.lawModelPanel{padding:13px}.passInfo .chamberGrid button{padding:7px}.chamberGrid strong{font-size:19px}.passGrid>*{padding:6px 1px}}
+
+.rangeChoice,.bandKey{font-size:13px;color:#38566b}
+.rangeChoice select,.bandKey select{padding:6px 7px;border:1px solid #b6ced5;border-radius:6px;background:white;color:#135c5c;font-size:13px}
+.bandKey{margin:13px 0 0;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.passInfo .passDiagnostic{font-size:12px;color:#4d576a}
+#lawTable small.passRange,.passGrid small.passRange{display:block;color:#47657b;font-size:12px;font-weight:400;font-variant-numeric:tabular-nums;line-height:1.5;margin:1px 0 4px}
+.passGrid .probTrack{height:4px;margin:8px 9px;display:block;position:relative;border-radius:3px;background:#c5dbdb}
+.probTrack i{position:absolute;background:#288c83;border-radius:3px;top:0;height:100%;min-width:1px}
+.probTrack em{position:absolute;background:#094f50;box-shadow:0 0 0 1px white;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border-radius:100%}
+.chamberGrid .shareRange{display:block;font-size:12px;color:#095c52;font-weight:600}
+@media(max-width:650px){.passGrid{grid-template-columns:minmax(50px,.76fr) repeat(3,minmax(0,1fr))}.passGrid small.passRange{font-size:10px;line-height:1.35}.passInfo .chamberGrid{grid-template-columns:1fr 1fr}.bandKey span{font-size:11px}.modelTop strong{flex-basis:100%}}
