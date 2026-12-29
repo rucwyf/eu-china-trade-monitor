@@ -75,3 +75,9 @@ python src/update.py
 页面用按钮切换栏目，来源以纯文本网址展示，点击旁边的“复制链接”即可复制。浏览器禁止剪贴板访问时可手动复制选中的网址。
 
 site 目录包含网页模板构建结果和 12 份 JSON 数据。catalog.json 存放固定来源、关税标签和分类。cases.json、us.json、flows.json 为关税及进口数据，构建时由根目录底稿生成。laws.json、people.json、techdata.json 分别为法规、人物和科技指标。holdings.json、stockhistory.json、trades.json、quotes.json、impact-prices.json 用于持仓、买卖与行情研究。Choice 私有数据仅供本机导入。
+
+### 单文件发布
+
+在 GitHub Pages 左侧目录点击“下载单文件版”，把下载的 index.html 直接上传至支持 HTML 和内嵌 JavaScript 的静态网站。也可用新版 Chrome 或 Edge 双击打开。文件内含打包时的全部 12 份公开数据，支持离线查询。其他网站上的副本需在数据更新后重新下载并替换。
+
+运行 python src/update.py --build-only 会同步生成 site/portable/index.html。GitHub Actions 在每次构建时生成该文件，逐项比对解压数据后随 Pages 发布。生成文件无需提交到仓库。仅打包公开数据目录中的指定文件，私人 Choice 数据和本地账号不打包。

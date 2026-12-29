@@ -195,6 +195,9 @@ def render(db):
         temp=out.with_suffix('.tmp')
         temp.write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':'))+'\n','utf8',newline='\n')
         temp.replace(out)
+    import portable
+    portable.build(ROOT/'site',page)
+    page=page.replace('/*reader.js*/',(ROOT/'src/reader.js').read_text('utf8'))
     target=ROOT/'site/index.html'
     target.with_suffix('.tmp').write_text(page,'utf8')
     DB.with_suffix('.tmp').write_text(json.dumps(db,ensure_ascii=False,indent=1)+'\n','utf8')

@@ -721,6 +721,9 @@ body .sourceRef button.copyUrl:hover{background:#e7f6f2;border-color:#208073}
 .sourceList .sourceLine{align-items:flex-start}
 .sourceList .sourceLine button.copyUrl{min-width:66px}
 @media(max-width:600px){.sourceRef{width:100%}.sourceRef .sourceUrl{flex:1}body .sourceRef button.copyUrl{min-height:34px}}
+#saveSnapshot{display:block;width:100%;margin-top:10px;padding:8px 4px;border:1px solid #b3d9ce;border-radius:7px;background:#f0faf7;color:#06675a;font-size:13px;font-weight:600}
+#saveSnapshot:hover{background:#daf4eb}
+
 </style></head>
 <body class="loading">
 <section id="boot" role="status"><strong>贸易防御观察</strong><p>准备加载数据…</p>
@@ -1032,10 +1035,34 @@ body .sourceRef button.copyUrl:hover{background:#e7f6f2;border-color:#208073}
 const dataKeys={laws:'LAWBOOK',people:'PEOPLE',techdata:'TECH',holdings:'FILINGS',
  stockhistory:'STOCKHISTORY',trades:'TRADES',quotes:'CLOSES','impact-prices':'EVENT_PRICES'};
 const requests=new Map();
-let localFiles=null;
 function loadData(name){
  if(requests.has(name))return requests.get(name);
  const task=(async()=>{
+  const data=await readData(name);
+  if(!data||Array.isArray(data)||typeof data!=='object')throw Error(name+'.json');
+  if(Object.hasOwn(dataKeys,name))window[dataKeys[name]]=data;
+  return data;
+ })().catch(error=>{requests.delete(name);throw error});
+ requests.set(name,task);
+ return task;
+}
+const boot=document.getElementById('boot');
+const bootMessage=boot.querySelector('p');
+async function launch(){
+ bootMessage.textContent='正在读取关税和贸易数据…';
+ try{
+  const core=await Promise.all(['cases','us','flows','catalog'].map(loadData));
+  document.body.classList.remove('loading');
+  start(...core);
+  boot.remove();
+ }catch(error){
+  console.error(error);
+  document.body.classList.add('loading');
+  dataFailure();
+ }
+}
+let localFiles=null;
+async function readData(name){
   const file=name+'.json';
   let data;
   if(localFiles){
@@ -1047,30 +1074,13 @@ function loadData(name){
    if(!response.ok)throw Error(file);
    data=await response.json();
   }
-  if(!data||Array.isArray(data)||typeof data!=='object')throw Error(file);
-  if(Object.hasOwn(dataKeys,name))window[dataKeys[name]]=data;
   return data;
- })().catch(error=>{requests.delete(name);throw error});
- requests.set(name,task);
- return task;
 }
-const boot=document.getElementById('boot');
-const bootMessage=boot.querySelector('p');
 const picker=document.getElementById('localFiles');
 const offline=location.protocol==='file:';
-async function launch(){
- bootMessage.textContent='正在读取关税和贸易数据…';
- try{
-  const core=await Promise.all(['cases','us','flows','catalog'].map(loadData));
-  document.body.classList.remove('loading');
-  start(...core);
-  boot.remove();
- }catch(error){
-  console.error(error);
-  document.body.classList.add('loading');
+function dataFailure(){
   bootMessage.textContent=offline?'请重新选择当前版本 site 目录下的全部 JSON 文件。':'数据暂时无法读取，请稍后重试。';
   document.getElementById('retryData').hidden=offline;
- }
 }
 if(offline){
  document.getElementById('localPicker').hidden=false;
@@ -1091,6 +1101,36 @@ if(offline){
  document.getElementById('retryData').onclick=launch;
  launch();
 }
+if(!offline&&!document.getElementById('profile')){
+ const download=document.createElement('button');
+ download.id='saveSnapshot';
+ download.type='button';
+ download.textContent='下载单文件版';
+ download.title='包含所有公开数据，可离线打开或上传到其他网站';
+ download.setAttribute('aria-live','polite');
+ document.querySelector('#markets .dirTitle').after(download);
+ download.onclick=async()=>{
+  download.disabled=true;
+  download.textContent='正在下载…';
+  try{
+   const response=await fetch('portable/index.html',{cache:'no-cache',mode:'same-origin',redirect:'error'});
+   if(!response.ok)throw Error(response.status);
+   const blob=await response.blob();
+   if(!(await blob.slice(0,1024*1024).text()).includes('id="snapshot-data"'))throw Error('Incomplete snapshot');
+   const item=document.createElement('a');
+   item.download='index.html';
+   item.href=URL.createObjectURL(blob);
+   item.click();
+   setTimeout(()=>URL.revokeObjectURL(item.href),60000);
+   download.textContent='已请求保存';
+  }catch{download.textContent='下载失败，请重试'}
+  finally{
+   setTimeout(()=>{download.disabled=false;download.textContent='下载单文件版'},2200);
+  }
+ };
+}
+
+
 function start(db,usData,flowData,catalog){
 const $=id=>document.getElementById(id),cases=db.cases,events=cases.flatMap(c=>c.events),latest=c=>c.events[0],esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),nameOf=c=>c.cn||c.en;
 const labels={provMeasures:'初裁节点',defMeasures:'终裁节点',measExpiryDate:'措施到期日'},today=new Date(Date.now()+28800000).toISOString().slice(0,10);

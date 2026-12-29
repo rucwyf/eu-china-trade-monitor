@@ -100,6 +100,8 @@ jobs:
         run: python src/flows.py
       - name: Generate HTML
         run: python src/update.py --build-only
+      - name: Verify all embedded JSON snapshots
+        run: node src/test_portable.cjs
       - name: Keep data history
         run: |
           git config user.name 'github-actions[bot]'

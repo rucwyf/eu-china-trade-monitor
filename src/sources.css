@@ -19,3 +19,5 @@ body .sourceRef button.copyUrl:hover{background:#e7f6f2;border-color:#208073}
 .sourceList .sourceLine{align-items:flex-start}
 .sourceList .sourceLine button.copyUrl{min-width:66px}
 @media(max-width:600px){.sourceRef{width:100%}.sourceRef .sourceUrl{flex:1}body .sourceRef button.copyUrl{min-height:34px}}
+#saveSnapshot{display:block;width:100%;margin-top:10px;padding:8px 4px;border:1px solid #b3d9ce;border-radius:7px;background:#f0faf7;color:#06675a;font-size:13px;font-weight:600}
+#saveSnapshot:hover{background:#daf4eb}
