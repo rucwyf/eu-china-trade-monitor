@@ -3,17 +3,14 @@ const listNames={EL:'实体清单',UVL:'未经核实名单',MEU:'军事最终用
 const partyText={R:'共和党',D:'民主党',RD:'两党',I:'独立人士','':'归属未核实'};
 const nums=items=>'<div class="nums">'+items.map(([a,b])=>'<div>'+esc(a)+'<b>'+esc(String(b))+'</b></div>').join('')+'</div>';
 const techLink=(url,label)=>/^https:\/\//.test(url)?link(url,label):'';
-const committeeUrl='https://chinaselectcommittee.house.gov/media/letters',screenUrl='https://www.trade.gov/consolidated-screening-list';
-const howTech='<h3>口径与来源</h3><p>行政端使用 '+link(screenUrl,'商务部 CSL')+' 当前名录和 '+link('https://www.federalregister.gov/agencies/industry-and-security-bureau','BIS 联邦公报')+'。名单以地址国家代码筛选，包含港澳，按记录计数。名单用途不同，许可、证券投资和最终用途限制须分别核对。</p><p>国会端汇总 2018 年以来的 '+link('https://www.govinfo.gov/app/collection/CHRG','GovInfo 听证记录')+'、议员与委员会公开信，并从 '+link(committeeUrl,'众院中国问题特别委员会')+' 的函件、调查报告和听证目录按科技词筛选，补查参院银行、商务、国土安全与政府事务等委员会、议员公开信和听证全文。新增参院银行、商务委员会听证和银行委员会两党新闻页按日筛查，其他参院来源为历史补录。含涉及出口管制、投资审查和技术安全的综合听证。按网址去重，听证采用召开日，函件优先使用公开日。部分更早听证在事后才公布全文。党派按标题、摘要中的议员名、党籍或 bipartisan 字样归类，未核实归属只计入总压力。跨机构重复、漏抓及委员会选样偏差均可能影响结果。</p><p>样本计量监督活动和清单扩张。行政清单存量、放松措施和许可个案不计入扩张分数。议员投票样本与新增规则方向须人工复核。所有指数均为本站研究口径。</p>';
+const committeeUrl=catalog.urls.letters,screenUrl=catalog.urls.screening;
+const howTech='<h3>口径与来源</h3><p>行政端使用 '+link(screenUrl,'商务部 CSL')+' 当前名录和 '+link(catalog.urls.bis,'BIS 联邦公报')+'。名单以地址国家代码筛选，包含港澳，按记录计数。名单用途不同，许可、证券投资和最终用途限制须分别核对。</p><p>国会端汇总 2018 年以来的 '+link(catalog.urls.hearings,'GovInfo 听证记录')+'、议员与委员会公开信，并从 '+link(committeeUrl,'众院中国问题特别委员会')+' 的函件、调查报告和听证目录按科技词筛选，补查参院银行、商务、国土安全与政府事务等委员会、议员公开信和听证全文。新增参院银行、商务委员会听证和银行委员会两党新闻页按日筛查，其他参院来源为历史补录。含涉及出口管制、投资审查和技术安全的综合听证。按网址去重，听证采用召开日，函件优先使用公开日。部分更早听证在事后才公布全文。党派按标题、摘要中的议员名、党籍或 bipartisan 字样归类，未核实归属只计入总压力。跨机构重复、漏抓及委员会选样偏差均可能影响结果。</p><p>样本计量监督活动和清单扩张。行政清单存量、放松措施和许可个案不计入扩张分数。议员投票样本与新增规则方向须人工复核。所有指数均为本站研究口径。</p>';
 let tReady;
 async function showTech(id){
  const title=techTitle[id];document.querySelector('h1').textContent=title;document.title=title+' · 贸易防御观察';
  $('export').hidden=true;$('help').onclick=()=>modal('科技管制 · 数据说明','<div class="uDetail">'+howTech+'</div>');
  $('asof').textContent='正在读取官方记录与样本…';
- if(!tReady)tReady=Promise.all(['techdata','people','laws'].map((s,i)=>new Promise((resolve,reject)=>{
-  if(window[['TECH','PEOPLE','LAWBOOK'][i]])return resolve();
-  const el=document.createElement('script');el.src=s+'.js';el.onload=resolve;el.onerror=reject;document.head.append(el)
- })));
+ if(!tReady)tReady=Promise.all(['techdata','people','laws'].map(loadData));
  try{await tReady}catch{tReady=null;$('asof').textContent='数据加载失败，请重试';return}
  if($(id).hidden||$('techArea').hidden)return;
  const a=window.TECH;
@@ -27,7 +24,7 @@ async function showTech(id){
 }
 function controlView(a){
  $('controls').innerHTML='<div class="panel"><h3>限制名单 · 中国内地及港澳</h3>'+nums(Object.entries(listNames).map(([k,v])=>[v,a.csl.filter(r=>r[1]===k).length]))+
- '<p>按地址代码筛选，已剔除列有截止日且到期的记录。可能有多条记录对应同一主体。EL、UVL、MEU 与 DPL 涉及出口合规，CMIC 涉及证券投资。列名不代表全面禁止交易。'+link(screenUrl,'下载官方清单')+'</p><details><summary>其他行政部门与管制范围</summary><p>'+link('https://home.treasury.gov/policy-issues/international/outbound-investment-program/','财政部 · 对外投资安全')+'　关注半导体、微电子、量子与人工智能领域的投资禁止及申报要求。</p><p>'+link('https://www.justice.gov/nsd/data-security','司法部 · 数据安全计划')+'　关注大规模敏感个人数据和政府相关数据交易限制。</p><p>'+link('https://www.fcc.gov/supplychain/coveredlist','联邦通信委员会 · Covered List')+'　关注通信及视频监控设备与服务。另见 '+link('https://www.war.gov/News/Releases/Release/Article/4511232/dow-releases-list-of-chinese-military-companies-in-accordance-with-section-1260/','国防部门 · 1260H 中国军事企业名录')+'。上述专题链接供查阅，未计入 BIS 强度指数。</p></details></div>'+
+ '<p>按地址代码筛选，已剔除列有截止日且到期的记录。可能有多条记录对应同一主体。EL、UVL、MEU 与 DPL 涉及出口合规，CMIC 涉及证券投资。列名不代表全面禁止交易。'+link(screenUrl,'下载官方清单')+'</p><details><summary>其他行政部门与管制范围</summary><p>'+link(catalog.urls.treasury,'财政部 · 对外投资安全')+'　关注半导体、微电子、量子与人工智能领域的投资禁止及申报要求。</p><p>'+link(catalog.urls.justice,'司法部 · 数据安全计划')+'　关注大规模敏感个人数据和政府相关数据交易限制。</p><p>'+link(catalog.urls.fcc,'联邦通信委员会 · Covered List')+'　关注通信及视频监控设备与服务。另见 '+link(catalog.urls.defense,'国防部门 · 1260H 中国军事企业名录')+'。上述专题链接供查阅，未计入 BIS 强度指数。</p></details></div>'+
  '<div class="panel"><div class="tool"><select id="ctView"><option>当前清单</option><option>规则与变动</option></select><input type="search" id="ctQ" placeholder="英文名称、别名、公告号或摘要"><select id="ctKind"></select><select id="ctRegion"><option value="">所有地区</option><option value="CN">中国内地</option><option value="HK">香港</option><option value="MO">澳门</option></select></div><p id="ctInfo"></p><div id="ctRows"></div></div>';
  function render(reset=false){
   const list=!$('ctView').selectedIndex,raw=list?a.csl:a.fr.concat(a.frHistory||[]);

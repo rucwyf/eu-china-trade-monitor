@@ -4,7 +4,7 @@ import unittest,json,subprocess,shutil
 ROOT=Path(__file__).resolve().parents[1]
 class People(unittest.TestCase):
     def test_roster(self):
-        b=json.loads((ROOT/'site/people.js').read_text('utf8').removeprefix('window.PEOPLE=').strip().removesuffix(';'))
+        b=json.loads((ROOT/'site/people.json').read_text('utf8'))
         self.assertEqual(len(b['rows'])+len(b['vacant']),591)
         self.assertEqual(len({r['area'] for r in b['rows'] if r['role']=='州长'}),50)
         self.assertEqual(len({r['area'] for r in b['eu'] if r['role']=='成员国'}),27)

@@ -53,7 +53,7 @@ class VoteTests(unittest.TestCase):
         import laws,json
         if not laws.TARGET.exists():
             self.skipTest("No local snapshot")
-        db=json.loads(laws.TARGET.read_text("utf8")[len(laws.PREFIX):].strip().rstrip(";"))
+        db=json.loads(laws.TARGET.read_text("utf8"))
         us=db.get("usVotes",{})
         for v in us.get("rolls",{}).values():
             if "by" in v:

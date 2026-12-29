@@ -1,15 +1,15 @@
 #markets{display:flex;align-items:center;gap:3px;padding:3px;background:#ffffff14;border-radius:9px;margin-right:auto;margin-left:26px}
-#markets a{font-weight:600;text-decoration:none;color:#dbe9f2;border-radius:6px;padding:5px 15px;white-space:nowrap}
-#markets a[aria-current]{background:#d5f7ef;color:#00594e}
+#markets [data-view]{font-weight:600;text-decoration:none;color:#dbe9f2;border-radius:6px;padding:5px 15px;white-space:nowrap}
+#markets [data-view][aria-current]{background:#d5f7ef;color:#00594e}
 #usnav{display:flex;gap:28px;border-bottom:1px solid #cfdae0;margin:0 0 18px}
-#usnav a{font-weight:600;font-size:15px;color:#5a7185;padding:5px 3px 11px;text-decoration:none;border-bottom:3px solid transparent}
-#usnav [aria-current],#usnav a:hover{color:var(--teal);border-color:var(--teal)}
+#usnav [data-view]{font-weight:600;font-size:15px;color:#5a7185;padding:5px 3px 11px;text-decoration:none;border-bottom:3px solid transparent}
+#usnav [aria-current],#usnav [data-view]:hover{color:var(--teal);border-color:var(--teal)}
 .usStats{display:grid;grid-template-columns:repeat(3,1fr) 1.65fr;padding:21px 0;margin-bottom:18px}
 .usStats>div{border-left:1px solid var(--line);padding:0 24px}
 .usStats>div:first-child{border:0}
 .usStats b{display:block;font:600 31px/1.4 Arial;color:#15334b}
 .usStats>div:first-child b,.uHead b,.uTable strong,#uKey b{color:var(--teal)}
-.usStats a{font-size:12px;text-decoration:none}
+.usStats .sourceRef{font-size:12px;text-decoration:none}
 .uBar{display:grid;grid-template-columns:104px 1fr 46px;align-items:center;gap:6px;color:#506679;font-size:12px;margin-top:3px;text-align:right}
 .uBar span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .uBar i{background:#28a493;height:7px;border-radius:2px}
@@ -50,9 +50,9 @@
 @media(max-width:760px){
 .nav{height:auto;min-height:54px;gap:6px;flex-wrap:wrap;padding:9px 0}
 #markets{order:3;flex-basis:100%;margin:0}
-#markets a{flex:1;text-align:center}
+#markets [data-view]{flex:1;text-align:center}
 #usnav{gap:0;justify-content:space-between}
-#usnav a{font-size:14px}
+#usnav [data-view]{font-size:14px}
 .usStats{grid-template-columns:repeat(3,1fr);padding:14px 0}
 .usStats>div{padding:0 9px;font-size:12px}
 .usStats>div:last-child{grid-column:1/-1;border:0;padding-top:12px}
@@ -96,7 +96,7 @@
 .flowHistory>*:nth-child(5n+1){text-align:left}
 #rateNote{padding:4px 0 13px}
 @media(max-width:760px){
-#usnav a,#views a{font-size:13px;padding-inline:0;white-space:nowrap}
+#usnav [data-view],#views [data-view]{font-size:13px;padding-inline:0;white-space:nowrap}
 .flowStats>div{padding:0 6px}
 .flowStats b{font-size:16px;overflow-wrap:anywhere}
 .flowStats small{font-size:11px}
@@ -112,8 +112,8 @@
 #flowGraph .uHead{justify-content:flex-end}
 #flowGraph output{font-weight:500;line-height:1.8}
 @media(max-width:760px){.historyExport{gap:5px;padding:0 12px}.historyExport small{font-size:11px}}
-#markets a:hover{background:#ffffff1a;color:#fff}
-#markets a[aria-current]:hover{color:#00594e;background:#dcfff7}
+#markets [data-view]:hover{background:#ffffff1a;color:#fff}
+#markets [data-view][aria-current]:hover{color:#00594e;background:#dcfff7}
 #ulist th:nth-child(2),#glist th:nth-child(2){width:18%}
 #ulist th:nth-child(3),#glist th:nth-child(3){width:21%}
 .zhLabel{font-weight:600;color:#173852}
@@ -135,13 +135,13 @@
 .reading{grid-column:1/-1;gap:10px 24px;flex-wrap:wrap;background:#f4f8f9;padding:10px 14px;margin:12px 0;font-size:14px;border-radius:7px}
 @media(min-width:761px) and (max-width:1100px){
 #markets{margin-left:5px}
-#markets a{padding:6px 11px}
+#markets [data-view]{padding:6px 11px}
 #ulist table,#glist table{min-width:990px}
 .brand small{display:none}
 }
 @media(max-width:980px){#flowGraph.split{grid-template-columns:1fr}}
 @media(max-width:760px){
-#markets a{font-size:13px;padding:7px 3px}
+#markets [data-view]{font-size:13px;padding:7px 3px}
 #ulist td:nth-child(3),#glist td:nth-child(3){grid-column:1/-1;color:var(--dim)}
 #ulist td:nth-child(3):before,#glist td:nth-child(3):before{display:none}
 #ulist td:nth-child(2),#glist td:nth-child(2){font-size:15px}

@@ -173,7 +173,7 @@ function modelNote(){
  m.irt.validation.map((q,i)=>q.items?'<p>'+(i?'参院':'众院')+'逐案留出 '+q.items+' 次全院投票，'+fmt(q.votes)+' 张票。个票 Brier 误差 '+q.brier+'，院内历史均值为 '+q.simple+'。整场赞成占比平均绝对误差 '+q.mae+' 个百分点。</p>':'').join('')+
  '<p>逐案留出允许使用其他年份投票，不能替代按时间的前瞻检验。参院全院样本主要是修正案和决议信号。科技主题仅覆盖已核对限制方向的提案，支持占比不等于达到法定门槛、突破阻挠或获得排期的概率。</p>'+
  '<h3>立场情景如何影响结果</h3><p>每个仍待通过的院，将该步条件概率的赔率乘以“本案支持占比 ÷ 同一批议员对一般科技管制的支持占比”。先算提出院，再算另一院，保留历史两院通过后的成法比例。已经完成的步骤不再调整。这是敏感性假设，没有用历史成法结果校准。没有可比主题时不外推其他议题立场，主要差异来自署名。两院均已通过后只看立法进程。</p><p>'+
- link('https://www.govinfo.gov/bulkdata/BILLSTATUS','GovInfo 历史状态')+'　'+link('https://mc-stan.org/docs/2_31/stan-users-guide/item-response-models.html','IRT 方法')+'</p></div>';
+ link(catalog.urls.billStatus,'GovInfo 历史状态')+'　'+link(catalog.urls.irt,'IRT 方法')+'</p></div>';
 }
 function setupProjection(){
  const m=projectBook();

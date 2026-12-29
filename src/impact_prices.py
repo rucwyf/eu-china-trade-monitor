@@ -8,8 +8,7 @@ from urllib.parse import quote
 from zoneinfo import ZoneInfo
 from quotes import ROOT,requests
 
-PATH=ROOT/'site/impact-prices.js'
-PREFIX='window.EVENT_PRICES='
+PATH=ROOT/'site/impact-prices.json'
 MAX_LAG=252
 INDEX='^GSPC'
 def read_market(symbol,cache,cutoff):
@@ -55,7 +54,7 @@ def build(cache=None):
     else:
         now=datetime.now(ZoneInfo('America/New_York'))
         cutoff=(now.date()-timedelta(days=int((now.hour,now.minute)<(16,30)))).isoformat()
-    old=json.loads(PATH.read_text('utf8')[len(PREFIX):].strip()[:-1]) if PATH.exists() else {}
+    old=json.loads(PATH.read_text('utf8')) if PATH.exists() else {}
     market=read_market(INDEX,cache,cutoff)
     days=sorted(market)
     if len(days)<3000 or (old and days[-1]<old['days'][-1]):raise ValueError('incomplete benchmark')
@@ -86,6 +85,6 @@ def build(cache=None):
             count+=fetched
     print('Calendar end',days[-1],'symbols',len(data['stocks']),'updated',count,flush=True)
     if not data['stocks'] or (not count and prev and prev[-1]<days[-1]):raise ValueError('no fresh history')
-    PATH.write_text(PREFIX+json.dumps(data,separators=(',',':'),sort_keys=True)+';\n','utf8',newline='\n')
+    PATH.write_text(json.dumps(data,separators=(',',':'),sort_keys=True)+'\n','utf8',newline='\n')
 
 if __name__=='__main__':build(Path(sys.argv[1]) if len(sys.argv)>1 else None)

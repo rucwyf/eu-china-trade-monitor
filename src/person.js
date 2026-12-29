@@ -16,11 +16,7 @@ const directory=(()=>{
   for(const k of [...new Set(data.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh')))option(key,k,fmt(k));
  };
  function load(){
-  if(!promise)promise=new Promise((resolve,reject)=>{
-   const el=document.createElement('script');el.src='people.js';
-   el.onload=()=>{const b=window.PEOPLE;if(!b)return reject();all=[...b.rows,...b.eu];resolve()};
-   el.onerror=()=>{promise=null;reject()};document.head.append(el);
-  });
+  if(!promise)promise=loadData('people').then(b=>{all=[...b.rows,...b.eu]}).catch(e=>{promise=null;throw e});
   return promise;
  }
  const roleLabel=x=>x.role==='议会委员会'?'欧洲议会':x.role;
@@ -121,7 +117,7 @@ const directory=(()=>{
   selected='';for(const id of ['personQ','pArea','pParty','pGroup','pChina'])$(id).value='';filter();
  }
  function help(){
-  modal('政治人物 · 资料口径','<div class="uDetail"><h3>美国</h3><p>众参两院以官方名册为准，州长限五十州。众议院非投票代表另列。国会任期按年份合并连续届次，委员会按公开成员表归纳，可能滞后于人员变更。蓝色为民主党，红色为共和党。</p><h3>欧洲</h3><p>欧盟机构列欧洲理事会主席、欧洲议会议长和欧洲央行行长。欧委会主席与外交高级代表计入欧委会。议会列常设委员会和分委会主席。成员国列欧洲理事会各国代表，并补充法国、立陶宛与罗马尼亚总理。</p><p>欧洲政党、议会党团及政治家族分开理解。颜色按欧洲归属粗分，不能用于推断个人立场。名册定期比对，履历与党派由人工整理，变动需复核。</p><h3>来源</h3><p>美国中文名参考 Wikidata 并补充音译，履历为中文摘要，详情保留英文资料。国会履历和委员会资料参考 UnitedStates/congress-legislators。任前经历、学历和部分党籍摘编自各人物及名单所链接的英文维基百科，改编文本按 '+link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')+' 提供。名单链接见表尾，条目历史列出贡献者。</p></div>');
+  modal('政治人物 · 资料口径','<div class="uDetail"><h3>美国</h3><p>众参两院以官方名册为准，州长限五十州。众议院非投票代表另列。国会任期按年份合并连续届次，委员会按公开成员表归纳，可能滞后于人员变更。蓝色为民主党，红色为共和党。</p><h3>欧洲</h3><p>欧盟机构列欧洲理事会主席、欧洲议会议长和欧洲央行行长。欧委会主席与外交高级代表计入欧委会。议会列常设委员会和分委会主席。成员国列欧洲理事会各国代表，并补充法国、立陶宛与罗马尼亚总理。</p><p>欧洲政党、议会党团及政治家族分开理解。颜色按欧洲归属粗分，不能用于推断个人立场。名册定期比对，履历与党派由人工整理，变动需复核。</p><h3>来源</h3><p>美国中文名参考 Wikidata 并补充音译，履历为中文摘要，详情保留英文资料。国会履历和委员会资料参考 UnitedStates/congress-legislators。任前经历、学历和部分党籍摘编自各人物及名单所链接的英文维基百科，改编文本按 '+link(catalog.urls.ccBySa,'CC BY-SA 4.0')+' 提供。名单链接见表尾，条目历史列出贡献者。</p></div>');
  }
  async function show(id){
   $('personBody').hidden=true;
@@ -143,7 +139,7 @@ const directory=(()=>{
   $('pNote').textContent=(Date.parse(b.checked.replace(' ','T')+'+08:00')<Date.now()-48*3600000?'名册超过 48 小时未刷新，请核对来源。 ':'')+(eu?'覆盖欧盟 27 国。欧委会主席归入欧委会，党派下方标注欧洲政治家族或党团。'+(rows.some(x=>x.check)?'部分任职待复核。':''):'众议院空缺 '+b.vacant.length+' 席 '+b.vacant.join('、')+'。支持中英文检索，点击姓名查看关系图、提案与表决。');
   $('pNote').textContent+=' ¹ 涉华施压议案净分，仅反映所列样本。点击人物查看计分依据，不宜跨院比较。';
   const sources=eu?[['ec','欧委会'],['euc','欧洲理事会成员'],['comm','欧委会党派'],['chairs','议会委员会'],['leaders','政府首脑']]:[['house','众议院'],['sen','参议院'],['nga','州长协会'],['mem','国会履历'],['cm','委员会名册'],['hlist','众院背景'],['slist','参院背景'],['gov','州长履历']];
-  $('pFoot').innerHTML='资料来源　'+sources.map(([k,label])=>link(b.sources[k],label)).join(' · ')+'　'+link('https://creativecommons.org/licenses/by-sa/4.0/','维基百科改编 CC BY-SA 4.0');
+  $('pFoot').innerHTML='<strong>数据来源</strong><div class="sourceList">'+sources.map(([k,label])=>link(b.sources[k],label)).join('')+link(catalog.urls.ccBySa,'维基百科改编 CC BY-SA 4.0')+'</div>';
   setMenu('pArea',eu?'全部国家':'全部州与辖区',rows.map(x=>x.area));
   setMenu('pParty','全部党派',rows.map(party));
   if(eu)setMenu('pGroup','全部欧洲归属',rows.map(x=>x.bloc));

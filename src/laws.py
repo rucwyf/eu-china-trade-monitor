@@ -18,8 +18,7 @@ import committee
 from defusedxml import ElementTree as ET
 from lxml import html
 
-TARGET = Path(__file__).resolve().parents[1] / "site/laws.js"
-PREFIX = "window.LAWBOOK="
+TARGET = Path(__file__).resolve().parents[1] / "site/laws.json"
 EP = "https://oeil.europarl.europa.eu/oeil/en/"
 GPO = "https://www.govinfo.gov/bulkdata/BILLSTATUS/"
 KINDS = {"hr":"H.R.", "s":"S.", "hjres":"H.J.Res.", "sjres":"S.J.Res."}
@@ -267,7 +266,7 @@ def parliament(old):
 
 
 def main():
-    data = json.loads(TARGET.read_text(encoding="utf8")[len(PREFIX):].strip().rstrip(";")) if TARGET.exists() else {}
+    data = json.loads(TARGET.read_text(encoding="utf8")) if TARGET.exists() else {}
     jobs = {"bills":bills,"agenda":agenda,"eu":parliament}
     errors = []
     with ThreadPoolExecutor(3) as pool:
@@ -318,7 +317,7 @@ def main():
     data["checkedBJ"]=datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
     TARGET.parent.mkdir(exist_ok=True)
     raw = json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")
-    TARGET.write_text(PREFIX+raw+";\n",encoding="utf-8",newline="\n")
+    TARGET.write_text(raw+"\n",encoding="utf-8",newline="\n")
     if errors:
         sys.exit("Failed sources: "+",".join(errors))
 

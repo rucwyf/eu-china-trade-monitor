@@ -9,11 +9,7 @@ function renderFlow(rows){
 let lagRows=[],studyLoad,lagVersion=0,lagSignature='';
 function loadStudy(){
  if(window.EVENT_PRICES)return Promise.resolve(window.EVENT_PRICES);
- if(!studyLoad)studyLoad=new Promise((resolve,reject)=>{
-  const el=document.createElement('script');el.src='impact-prices.js';
-  el.onload=()=>window.EVENT_PRICES?resolve(window.EVENT_PRICES):reject();
-  el.onerror=reject;document.head.append(el)
- }).catch(e=>{studyLoad=null;throw e});
+ if(!studyLoad)studyLoad=loadData('impact-prices').catch(e=>{studyLoad=null;throw e});
  return studyLoad;
 }
 function refreshStudy(rows){

@@ -1,0 +1,21 @@
+body.loading>:not(#boot){display:none!important}
+body.loading{padding-left:0}
+#boot{margin:12vh auto;max-width:min(480px,92vw);background:white;border:1px solid var(--line);padding:24px;border-radius:12px}
+#boot strong{font-size:18px}
+#boot input{max-width:100%}
+button[data-view]{background:transparent;border:0;border-radius:0;color:var(--teal)}
+#markets button[data-view]{width:100%;cursor:pointer}
+#views button[data-view],#usnav button[data-view]{border-radius:0}
+:not(nav)>button[data-view]:not(#usnav *){font-size:13px;padding:4px 8px;white-space:nowrap}
+.sourceRef{display:inline-flex;flex-direction:column;vertical-align:middle;gap:3px;max-width:100%;min-width:0;text-align:left;white-space:normal;margin:4px 0;line-height:1.5;font-size:12px;color:#385568;font-weight:400}
+.sourceRef .sourceTitle{font-size:12px;font-weight:600;color:#28546a;overflow-wrap:anywhere}
+.sourceRef .sourceLine{display:flex;align-items:center;min-width:0;gap:7px}
+.sourceRef .sourceUrl{min-width:0;max-width:100%;padding:3px 6px;border-radius:4px;background:#eff4f7;color:#304d62;font:12px/1.45 Consolas,monospace;white-space:normal;overflow-wrap:anywhere;user-select:all;cursor:text}
+body .sourceRef button.copyUrl{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:4px;width:auto;min-height:27px;padding:4px 8px;margin:0;color:#05685d;background:#fff;border:1px solid #abcfc8;border-radius:6px;white-space:nowrap;font:600 12px/1.4 "Microsoft YaHei",sans-serif}
+body .sourceRef button.copyUrl:hover{background:#e7f6f2;border-color:#208073}
+.sourceList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(325px,100%),1fr));gap:12px 22px;margin:10px 0 14px}
+.sourceList .sourceRef{margin:0;justify-content:space-between;gap:5px}
+.sourceList .sourceUrl{flex:1}
+.sourceList .sourceLine{align-items:flex-start}
+.sourceList .sourceLine button.copyUrl{min-width:66px}
+@media(max-width:600px){.sourceRef{width:100%}.sourceRef .sourceUrl{flex:1}body .sourceRef button.copyUrl{min-height:34px}}

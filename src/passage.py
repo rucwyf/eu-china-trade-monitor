@@ -9,7 +9,7 @@ from passage_irt import technology
 from passage_ranges import interval_table,rates,propagate,LEVELS,REPS
 ROOT=Path(__file__).resolve().parents[1]
 def load(name):
-    return json.loads((ROOT/f'site/{name}.js').read_text('utf8').split('=',1)[1].strip().rstrip(';'))
+    return json.loads((ROOT/f'site/{name}.json').read_text('utf8'))
 def ending(c):
     return date(1789+2*c,1,3)
 def filing_key(ch,joint,maj,day,flags):
@@ -198,8 +198,8 @@ def build():
     data['review']=review(b,register)
     print('filing',data['review']['depth'],data['review']['check'])
     book['passage']=data
-    text='window.LAWBOOK='+json.dumps(book,separators=(',',':'),ensure_ascii=False).replace('<',r'\u003c')+';\n'
-    target=ROOT/'site/laws.js'
+    text=json.dumps(book,separators=(',',':'),ensure_ascii=False).replace('<',r'\u003c')+'\n'
+    target=ROOT/'site/laws.json'
     temp=target.with_suffix('.passage.tmp')
     temp.write_text(text,'utf8',newline='\n')
     temp.replace(target)

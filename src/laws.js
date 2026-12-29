@@ -13,7 +13,7 @@ const lawView=(()=>{
  }
  $('directory').onclick=()=>sidebar($('markets').hidden,true);
  $('veil').onclick=$('fold').onclick=()=>{sidebar(false,true);$('directory').focus()};
- $('markets').onclick=e=>{if(narrow.matches&&e.target.closest('a'))sidebar(false)};
+ $('markets').onclick=e=>{if(narrow.matches&&e.target.closest('[data-view]'))sidebar(false)};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('veil').hidden&&!$('dialog').open)$('veil').click()});
  narrow.addEventListener('change',restore);restore();
 
@@ -23,9 +23,9 @@ const lawView=(()=>{
  const wing=p=>['D','S&D','PSE','The Left','GUE/NGL','Greens/EFA','Verts/ALE','The Left - GUE/NGL'].includes(p)?'left':['R','EPP','PPE','PPE-DE','ECR','PfE','ESN','ID','ENF'].includes(p)?'rightWing':['Renew','Renew Europe','ALDE','ELDR'].includes(p)?'center':'none';
  const badge=p=>'<span class="lawChip '+wing(p)+'">'+esc(p==='org'?'机构提案':p==='unknown'?'待核实':party(p))+'</span>';
  const isOrg=r=>r[2]==='rin';
- const epUrl='https://oeil.europarl.europa.eu/oeil/en/';
- const official=r=>isOrg(r)?'https://www.reginfo.gov/public/do/eAgendaViewRule?pubId='+window.LAWBOOK.agenda.edition+'&RIN='+encodeURIComponent(r[0]):
-  kindsUS[r[2]]?'https://www.congress.gov/bill/'+window.LAWBOOK.bills.congress+'th-congress/'+kindsUS[r[2]]+'/'+r[0].split(' ').at(-1):
+ const epUrl=catalog.urls.ep;
+ const official=r=>isOrg(r)?catalog.urls.agendaRule+window.LAWBOOK.agenda.edition+'&RIN='+encodeURIComponent(r[0]):
+  kindsUS[r[2]]?catalog.urls.congress+window.LAWBOOK.bills.congress+'th-congress/'+kindsUS[r[2]]+'/'+r[0].split(' ').at(-1):
   epUrl+'procedure-file?reference='+encodeURIComponent(r[0]);
  const kindsUS={hr:'house-bill',s:'senate-bill',hjres:'house-joint-resolution',sjres:'senate-joint-resolution'};
  const people=r=>r[6].map(p=>p[0]+(p[2]?' · '+p[2]:'')).join(' / ');
@@ -135,8 +135,8 @@ const lawView=(()=>{
    if(alerts.failed?.length){$('lawWarn').hidden=false;$('lawWarn').textContent+=' '+alerts.failed.join('、')+'本轮快讯检查失败，保留已核实记录。'}
   }
   $('lawLegend').textContent=europe?'颜色对应议会报告员党团，提出机构单列。':'默认显示在办事项，输入关键词可同时检索结案法案。总统退回否决后，分别跟踪两院复议。监管议程含 '+fmt(agenda.rows.filter(r=>r[3]==='长期计划').length)+' 项长期计划。议程日期为快照生成日。';
-  $('lawFoot').innerHTML=europe?'来源　'+link(epUrl+'search?procedureStage=PROC_V','欧洲议会立法观察站')+'　·　'+epCredit()+'　·　表决数据按周更新。':
-   '来源　'+link('https://www.govinfo.gov/bulkdata/BILLSTATUS','美国国会法案状态')+'　·　'+link('https://www.reginfo.gov/public/do/eAgendaXmlReport','统一监管议程')+'　·　'+link('https://clerk.house.gov/Votes','众议院')+'　·　'+link('https://rules.house.gov/legislation','规则委员会')+'　·　'+link('https://www.senate.gov/legislative/votes_new.htm','参议院');
+  $('lawFoot').innerHTML=europe?'<strong>数据来源</strong><div class="sourceList">'+link(epUrl+'search?procedureStage=PROC_V','欧洲议会立法观察站')+link(catalog.urls.howTheyVote,'欧洲议会表决 · HowTheyVote.eu')+link(catalog.urls.odbl,'表决子集许可 · ODbL 1.0')+'</div>表决数据按周更新。':
+   '<strong>数据来源</strong><div class="sourceList">'+link(catalog.urls.billStatus,'美国国会法案状态')+link(catalog.urls.agenda,'统一监管议程')+link(catalog.urls.houseVotes,'众议院')+link(catalog.urls.rulesCommittee,'规则委员会')+link(catalog.urls.senateVotes,'参议院')+'</div>';
   menu('lawKind','全部类型',source.map(r=>r[2]),k=>kinds[k]||k);
   menu('lawField','全部领域',source.flatMap(domains),k=>k);
   $('lawVote').value='';
@@ -154,10 +154,11 @@ const lawView=(()=>{
   $('lawBody').hidden=true;$('lawWarn').hidden=true;$('asof').textContent='正在读取法规数据…';
   if(window.LAWBOOK){setup();return}
   if(loading)return;
-  loading=document.createElement('script');loading.src='laws.js';
-  loading.onload=()=>{loading=null;if(!$('lawArea').hidden)setup()};
-  loading.onerror=()=>{loading=null;if(!$('lawArea').hidden){$('asof').textContent='法规数据读取失败，请刷新重试。离线使用时请保留同目录下的 laws.js。'}};
-  document.head.append(loading);
+  loading=loadData('laws');
+  loading.then(()=>{loading=null;if(!$('lawArea').hidden)setup()},()=>{
+   loading=null;
+   if(!$('lawArea').hidden)$('asof').textContent='法规数据读取失败，请重新选择栏目重试。';
+  });
  }
  $('lawStats').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){mode=+b.dataset.mode;filterLaw()}};
  $('lawReset').onclick=setup;

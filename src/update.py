@@ -182,17 +182,19 @@ def render(db):
     for c in db['cases']:
         if not c['url'].startswith(TRON) or not all(e['url'].startswith(('https://eur-lex.europa.eu/','https://tron.trade.ec.europa.eu/')) for e in c['events']):
             raise ValueError('Unexpected link '+c['no'])
-    data=json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     page=(ROOT/'src/page.html').read_text('utf8')
-    for asset in ('views.css', 'views.html', 'views.js', 'usa.css', 'usa.html', 'usa.js', 'flows.js', 'laws.css', 'laws.html', 'laws.js', 'fields.js', 'votes.js', 'next.js', 'passage.js', 'person.js', 'person.css', 'person.html', 'compare.js', 'network.js', 'records.js', 'china.js', 'stocks.js', 'stocks.css', 'ledger.js', 'ledger.css', 'series.js', 'eventstudy.js', 'impact.js', 'rankstats.js', 'ranking.js', 'tech.js','ballots.js','inference.js','tech.css'):
+    for asset in ('views.css', 'views.html', 'views.js', 'usa.css', 'usa.html', 'usa.js', 'flows.js', 'laws.css', 'laws.html', 'laws.js', 'fields.js', 'votes.js', 'next.js', 'passage.js', 'person.js', 'person.css', 'person.html', 'compare.js', 'network.js', 'records.js', 'china.js', 'stocks.js', 'stocks.css', 'ledger.js', 'ledger.css', 'series.js', 'eventstudy.js', 'impact.js', 'rankstats.js', 'ranking.js', 'tech.js','ballots.js','inference.js','tech.css','loader.js','sources.js','sources.css'):
         page=page.replace('/*'+asset+'*/',(ROOT/'src'/asset).read_text('utf8'))
     us=json.loads((ROOT/'us.json').read_text('utf8'))
     if len(us['lines'])<18000:raise ValueError('Incomplete US schedule')
-    page=page.replace('/*DATA*/',data).replace('/*USA*/',json.dumps(us,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
     flows=json.loads((ROOT/'flows.json').read_text('utf8'))
     flows['zh']=json.loads((ROOT/'hs-zh.json').read_text('utf8'))
     if not flows['us'] or not flows['eu']:raise ValueError('Empty monthly data')
-    page=page.replace('/*FLOWS*/',json.dumps(flows,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c'))
+    for name,payload in [('cases',db),('us',us),('flows',flows)]:
+        out=ROOT/'site'/f'{name}.json'
+        temp=out.with_suffix('.tmp')
+        temp.write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':'))+'\n','utf8',newline='\n')
+        temp.replace(out)
     target=ROOT/'site/index.html'
     target.with_suffix('.tmp').write_text(page,'utf8')
     DB.with_suffix('.tmp').write_text(json.dumps(db,ensure_ascii=False,indent=1)+'\n','utf8')
@@ -209,7 +211,7 @@ if __name__=='__main__':
     args=parser.parse_args()
     db=json.loads(DB.read_text('utf8'))
     if not args.build_only: update(db,Source(args.cache),args.backfill)
-    if all((ROOT/'site'/f'{name}.js').exists() for name in ('laws','people','techdata')):
+    if all((ROOT/'site'/f'{name}.json').exists() for name in ('laws','people','techdata')):
         import passage
         passage.build()
     render(db)

@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(f,'utf8');
-const book=JSON.parse(read('site/laws.js').trim().slice(15,-1));
+const book=JSON.parse(read('site/laws.json'));
 const ctx={window:{LAWBOOK:book},kindsUS:{hr:1,s:1,hjres:1,sjres:1},isOrg:r=>r[2]==='rin'};
 vm.runInNewContext(read('src/votes.js')+'\n'+read('src/next.js'),ctx);
 for(const key of ['bills','agenda','eu']){

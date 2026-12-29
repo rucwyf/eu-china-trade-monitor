@@ -1,12 +1,6 @@
 // Roll calls are stored by name/party/state. Exclude ambiguous roster matches.
-let ballotsReady;
-async function loadBallots(){
- if(window.LAWBOOK)return;
- if(!ballotsReady)ballotsReady=new Promise((resolve,reject)=>{
-  const js=document.createElement('script');js.src='laws.js';
-  js.onload=resolve;js.onerror=()=>{ballotsReady=null;reject()};document.head.append(js);
- });
- await ballotsReady;
+function loadBallots(){
+ return loadData('laws');
 }
 const chamberLists=new WeakMap();
 function voteIndex(z,votes){
@@ -60,7 +54,7 @@ function bindCompare(x){
    n++;if(l===m)same++;
    else if(examples.length<3){
     const num=Number(id.slice(6)),year=Number(id.slice(1,5)),c=window.LAWBOOK.bills.congress,s=year-1789-2*(c-1)+1;
-    const href=chamber==='H'?'https://clerk.house.gov/evs/'+year+'/roll'+String(num).padStart(3,'0'):'https://www.senate.gov/legislative/LIS/roll_call_votes/vote'+c+s+'/vote_'+c+'_'+s+'_'+String(num).padStart(5,'0')+'.htm';
+    const href=chamber==='H'?catalog.urls.houseBallot+year+'/roll'+String(num).padStart(3,'0'):catalog.urls.senateBallot+c+s+'/vote_'+c+'_'+s+'_'+String(num).padStart(5,'0')+'.htm';
     examples.push('<p>'+link(href,v.date+' #'+num)+'　'+esc(x.last)+' '+(l?'反对':'赞成')+' / '+esc(y.last)+' '+(m?'反对':'赞成')+'<br>'+esc(v.q)+'</p>');
    }
   }

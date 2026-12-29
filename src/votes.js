@@ -1,5 +1,5 @@
 const datasets=()=>window.LAWBOOK;
-const epCredit=()=>link('https://howtheyvote.eu/','HowTheyVote.eu')+'（欧洲议会表决子集，沿用 '+link('https://opendatacommons.org/licenses/odbl/1-0/','ODbL 1.0')+'）';
+const epCredit=()=>link(catalog.urls.howTheyVote,'HowTheyVote.eu')+'（欧洲议会表决子集，沿用 '+link(catalog.urls.odbl,'ODbL 1.0')+'）';
 const castNames=['赞成','反对','出席未表态','未投票'];
 const caucus=p=>({majority:'多数党',minority:'少数党'}[p]||party(p));
 const historyCache=new WeakMap();
@@ -16,11 +16,11 @@ function rolls(r){
 }
 const nonRoll=r=>datasets().usVotes?.voice?.[r[0]]||[];
 function voteURL(v){
- if(v.committee)return 'https://rules.house.gov'+v.committee;
- if(v.id)return 'https://howtheyvote.eu/votes/'+v.id;
+ if(v.committee)return catalog.urls.houseRules+v.committee;
+ if(v.id)return catalog.urls.euVotes+v.id;
  const year=+v.key.slice(1,5),c=datasets().bills.congress,s=year-(1789+2*(c-1))+1;
- return v.key[0]==='H'?'https://clerk.house.gov/evs/'+year+'/roll'+String(v.number).padStart(3,'0'):
-  'https://www.senate.gov/legislative/LIS/roll_call_votes/vote'+c+s+'/vote_'+c+'_'+s+'_'+String(v.number).padStart(5,'0')+'.htm';
+ return v.key[0]==='H'?catalog.urls.houseBallot+year+'/roll'+String(v.number).padStart(3,'0'):
+  catalog.urls.senateBallot+c+s+'/vote_'+c+'_'+s+'_'+String(v.number).padStart(5,'0')+'.htm';
 }
 function epSubject(v){
  const q=v.q||'';
@@ -100,7 +100,7 @@ function bindVotes(r){
  const root=$('detail'),list=rolls(r),down=root.querySelector('.exportVotes');
  if(down)down.onclick=()=>saveCsv([['编号','日期','阶段','关联规则','议题','结果','合计或党派','赞成','反对',isEP?'弃权':'出席未表态','未投票','来源'],...list.flatMap(v=>
   [['合计',v.count||Array(4).fill(null)],...Object.entries(v.by||{})].map(([p,a])=>[r[0],v.date,voteTitle(v),v.rule,v.q,outcome(v),caucus(p),...a,voteURL(v)])),
-  ...(isEP?[['来源 HowTheyVote.eu · ODbL 1.0','https://howtheyvote.eu/data']]:[])],r[0].replaceAll('/','-')+'_表决.csv');
+  ...(isEP?[['来源 HowTheyVote.eu · ODbL 1.0',catalog.urls.voteData]]:[])],r[0].replaceAll('/','-')+'_表决.csv');
  for(const box of root.querySelectorAll('.vNames')){
   const v=list[+box.dataset.vote],search=box.querySelector('input'),choice=box.querySelector('select');
   const rows=v.ballots.flatMap((ids,index)=>ids.map(id=>[...(Array.isArray(id)?id:datasets().usVotes.members[id]),index]));

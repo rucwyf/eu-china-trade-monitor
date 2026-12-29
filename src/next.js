@@ -48,6 +48,6 @@ function forecast(r){
 }
 function planCard(r){
  const [title,body]=forecast(r);
- const ref=isOrg(r)?'https://www.reginfo.gov/public/jsp/eAgenda/StaticContent/UA_About.jsp':!europe?'https://www.house.gov/the-house-explained/the-legislative-process':r[2]==='COD'?'https://www.europarl.europa.eu/infographic/legislative-procedure/index_en.html':official(r);
+ const ref=isOrg(r)?catalog.urls.agendaProcess:!europe?catalog.urls.houseProcess:r[2]==='COD'?catalog.urls.euProcess:official(r);
  return '<div class="nextCard"><b>预计下一步 · '+esc(title)+'</b><p>'+esc(body)+'</p><small>根据当前阶段推断，不代表已排期。'+(isOrg(r)?'议程计划可能已过期，请核对实际公告。':!europe?'本届结束仍未完成的提案通常需重新提出。':'')+' '+link(ref,'程序依据')+'</small></div>';
 }

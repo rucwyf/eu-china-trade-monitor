@@ -28,7 +28,7 @@ class TransactionTests(unittest.TestCase):
 
     def test_archive_cutoff(self):
         from disclosure_archive import load
-        if not (t.h.ROOT/'site/stockhistory.js').exists():self.skipTest('archive not present')
+        if not (t.h.ROOT/'site/stockhistory.json').exists():self.skipTest('archive not present')
         archive=load('stockhistory')
         self.assertTrue(all(int(y)<2025 for y in archive['years']))
         for report in archive['reports'].values():
@@ -40,7 +40,7 @@ class TransactionTests(unittest.TestCase):
 
     def test_snapshot_nonoverlap(self):
         if not t.FILE.exists():self.skipTest('no snapshot')
-        db=json.loads(t.FILE.read_text('utf8')[len(t.PREFIX):].strip()[:-1])
+        db=json.loads(t.FILE.read_text('utf8'))
         for report in db['reports'].values():
             self.assertTrue(report['url'].startswith((t.PTR,t.h.HOME)))
             for row in report['rows']:

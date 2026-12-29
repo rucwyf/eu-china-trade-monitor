@@ -181,11 +181,11 @@ function drawGuide(){
     output.innerHTML+='<div class="durRow">'+row+'</div>';
   }
 }
-function switchView(){
-  const links=[...document.querySelectorAll('#views a,#usnav a,#markets a')];
-  const pageId=links.find(b=>b.hash===location.hash)?.hash.slice(1)||'us';
-  for(const b of links){
-    const id=b.hash.slice(1);$(id).hidden=id!==pageId;
+function switchView(target=location.hash.slice(1)||document.body.dataset.defaultView){
+  const tabs=document.querySelectorAll('#views [data-view],#usnav [data-view],#markets [data-view]');
+  const pageId=Array.from(tabs).some(b=>b.dataset.view===target)?target:'us';
+  for(const b of tabs){
+    const id=b.dataset.view;$(id).hidden=id!==pageId;
     if(id===pageId)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   }
   $('export').hidden=pageId==='guide';
@@ -200,5 +200,9 @@ $('interval').onchange=paintCharts;
 $('more').onclick=()=>{limit+=20;renderRows()};
 $('downloadEvents').onclick=exportMatches;
 $('resetStats').onclick=resetStats;
-window.addEventListener('hashchange',switchView);
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button[data-view]');
+ if(button)switchView(button.dataset.view);
+});
+window.addEventListener('hashchange',()=>switchView());
 buildFilters();resetStats();drawGuide();switchView();

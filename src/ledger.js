@@ -96,11 +96,7 @@ function buildLedger(data){
 }
 async function getLedger(){
  if(ledger)return ledger;
- if(!tradeReady)tradeReady=new Promise((resolve,reject)=>{
-  const el=document.createElement('script');el.src='trades.js';
-  el.onload=()=>window.TRADES?resolve():reject();
-  el.onerror=()=>{tradeReady=null;reject()};document.head.append(el);
- });
+ if(!tradeReady)tradeReady=loadData('trades').catch(e=>{tradeReady=null;throw e});
  await Promise.all([load(),readStocks(),tradeReady]);
  return ledger||=(buildLedger(window.TRADES));
 }
@@ -223,10 +219,10 @@ async function showActivity(id){
  $('activityLead').textContent=recent?'股票与期权交易':'2025 年末持仓与后续交易';
  $('activityDates').textContent='最新可识别交易 '+(ledger.events[0]?.day||'—')+' · 最新相关披露 '+(ledger.events.map(r=>r.filed).sort().at(-1)||'—');
  $('activityAlt').textContent=recent?'查看持仓推算 ›':'查看近期买卖 ›';
- $('activityAlt').onclick=()=>{location.hash=recent?'positions':'trades'};
+ $('activityAlt').onclick=()=>{switchView(recent?'positions':'trades')};
  $('activityNote').textContent=(recent?(stockArchive.failed?'历史文件未加载。':'交易最早可查到 '+(ledger.events.at(-1)?.day||'—')+'。')+' 以现任议员为范围，按申报方向计笔数，期权买卖不代表买卖正股。早期数据覆盖有限。':'持仓按最近交易方向推断，未计市价变化。普通卖出不直接判为清仓。年末期权仅含可核对的部分合约。')+
   ' '+ledger.missing.filter(a=>(recent||!a.report.historical)&&a.report.paper).length+' 份交易扫描件、'+ledger.missing.filter(a=>(recent||!a.report.historical)&&!a.report.paper).length+' 份待提取报告未纳入。'+(ledger.issues.length?'本轮读取不完整：'+ledger.issues.join('、'):'');
- $('tradeSources').innerHTML='数据来源　'+link(stockPortal({}),'众议院 PTR')+'　'+link(stockPortal({role:'参议员'}),'参议院 eFD')+'　·　仅供非商业公开研究。';
+ $('tradeSources').innerHTML='<strong>数据来源</strong><div class="sourceList">'+link(stockPortal({}),'众议院 PTR')+link(stockPortal({role:'参议员'}),'参议院 eFD')+'</div>仅供非商业公开研究。';
  for(const key of ['tradeTime','tradeClock'])$(key).hidden=!recent;
  const entries=recent?{'':'全部方向',buy:'买入',sales:'全部卖出方向',partial:'部分卖出',full:'明确售清',sell:'一般卖出',exchange:'交换'}:{'':'全部状态',active:'推定持有',change:'有交易变动',...states};
  $('tradeAction').replaceChildren();for(const [k,label] of Object.entries(entries))option('tradeAction',k,label);

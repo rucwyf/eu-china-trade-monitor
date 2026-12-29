@@ -8,7 +8,7 @@
 
 [欧盟法规](https://rucwyf.github.io/eu-china-trade-monitor/#laws-eu)取自 [欧洲议会立法观察站](https://oeil.europarl.europa.eu/oeil/en/search?procedureStage=PROC_V)。按在办阶段检索，超过 500 条时按程序类型拆分，取普通、特别立法、授权及相关程序。未纳入单纯政治决议、议员豁免事项等。提出机构取自提案文件或程序类别，另列议会报告员及所属党团。颜色对党派大致分组，不代表具体议案倾向。机构和党派不详者不推测立场。
 
-以上不覆盖州、成员国国内立法和登记册以外的行政措施。标题和行动保留原文。标题涉华筛选仅匹配 China、Chinese 或 PRC。每日独立检查三个来源，单一来源失败时尽量使用旧快照，并在网页提示。法规数据独立存放在 site/laws.js，首次打开法规时加载。
+以上不覆盖州、成员国国内立法和登记册以外的行政措施。标题和行动保留原文。标题涉华筛选仅匹配 China、Chinese 或 PRC。每日独立检查三个来源，单一来源失败时尽量使用旧快照，并在网页提示。法规数据独立存放在 site/laws.json，首次打开法规时加载。
 
 ### 领域与历次投票
 
@@ -16,7 +16,7 @@
 
 美国以法案编号关联 [众议院书记员](https://clerk.house.gov/Votes)、[参议院点名记录](https://www.senate.gov/legislative/votes_new.htm)及[众议院规则委员会](https://rules.house.gov/legislation)。按正式程序关系及规则标题关联 H.Res.，分开显示规则报出、终止辩论动议、全院审议规则和法案表决。同一审议规则可涉及多个法案，统计不应跨案简单加总。议员党籍按表决当日记录。委员会只列多数党与少数党时保留原口径。部分行动仅有文字记载，缺失记录不代表未表决。
 
-欧洲议会表决数据来自 [HowTheyVote.eu](https://howtheyvote.eu/data)，按在办程序号筛选并汇总党团，表决子集继续采用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)，单项内容按 [DbCL 1.0](https://opendatacommons.org/licenses/dbcl/1-0/)。该子集可从 site/laws.js 中 epVotes.items 读取。仅在分组与总票数一致时显示党团小计。每周更新，不含欧盟理事会或成员国投票。
+欧洲议会表决数据来自 [HowTheyVote.eu](https://howtheyvote.eu/data)，按在办程序号筛选并汇总党团，表决子集继续采用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)，单项内容按 [DbCL 1.0](https://opendatacommons.org/licenses/dbcl/1-0/)。该子集可从 site/laws.json 中 epVotes.items 读取。仅在分组与总票数一致时显示党团小计。每周更新，不含欧盟理事会或成员国投票。
 
 ## 关税
 
@@ -24,7 +24,7 @@
 
 双反征税令底表来自 [DutyTrade](https://www.dutytrade.com/tools/us-adcvd) 的美国商务部数据索引，历史底表通过 `python src/usa.py --refresh-baseline` 单独刷新。云端每日从 [Federal Register](https://www.federalregister.gov/) 收录带 A-570、C-570 案号的公告，并按标题补入新令及标记疑似撤销。无法根据标题自动判定部分撤销的范围。企业保证金率及征税令有效性请查阅原文。美国月度序列取自 [ETRX — US Effective Tariff Rate Index (ETRX-CN)](https://etrxindex.com/series/etrx-cn.html)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 换算成百分比并绘图。月度自算税率见[综合税率](https://rucwyf.github.io/eu-china-trade-monitor/#rates)和[分商品](https://rucwyf.github.io/eu-china-trade-monitor/#goods)。按原产地中国大陆、HS 六位商品计算。美国采用 Census 消费进口额及计算税额，欧盟采用 Eurostat DS-045409 月度进口额及欧委会 TARIC 快照。欧盟常规情景将可匹配的自主暂停纳入，另列条件减免和双反高档压力测试。前五个月缺同期存档，按 2026 年 6 月快照及生效日期回推，可能遗漏已失效的条款。无法折算为从价税的记录从计税样本排除。跨市场估算采用 ECB EXR.M.USD.EUR.SP00.A 月平均汇率。
 
-直接打开 [site/index.html](site/index.html) 即可离线使用。页面不加载第三方脚本、字体或统计服务。点击案号所在行查看对应公告、企业税率与官方链接。CSV 导出当前筛选下的全部案件，每案一行。
+离线使用时，打开 site/index.html 后一次选中同目录下所有 JSON 文件。使用 GitHub Pages 时，网页会自动按需读取 JSON。页面不加载第三方脚本、字体或统计服务。点击案号所在行查看对应公告、企业税率与官方网址。CSV 导出当前筛选下的全部案件，每案一行。
 
 顶部四个栏目分别为[美国对华](https://rucwyf.github.io/eu-china-trade-monitor/#us)、[欧盟对华](https://rucwyf.github.io/eu-china-trade-monitor/#cases)、[分商品](https://rucwyf.github.io/eu-china-trade-monitor/#goods)和[税率](https://rucwyf.github.io/eu-china-trade-monitor/#rates)。月度自算图支持同轴对比和分图查看，各线只显示数据可用的月份。中文品名表 hs-zh.json 由[香港政府统计处 2026 年货物协调制度中英文目录](https://www.censtatd.gov.hk/en/data/stat_report/product/B2XX0023/att/B2XX00232026XXXXB0100.csv)按前六位归并、转为简体并对常见品类作了简写。美国十位税号的中文列展示所属六位类别，具体规格以英文税则为准。
 
@@ -64,7 +64,14 @@ python src/update.py
 
 ### 政治人物和法规后续流程
 
-- 人物名册入口为 #people-us 和 #people-eu。GitHub Actions 每天 01:43 UTC 触发的工作流尝试更新人物，失败时保留上次成功的 site/people.js。运行 python src/people.py 可手工同步。
+- 人物名册入口为 #people-us 和 #people-eu。GitHub Actions 每天 01:43 UTC 触发的工作流尝试更新人物，失败时保留上次成功的 site/people.json。运行 python src/people.py 可手工同步。
 - 美国名册基于众议院书记官、参议院、州长协会、UnitedStates/congress-legislators 和英文维基百科。欧洲履历与党籍维护在 src/europe.tsv，逐次比对欧委会名单和百科名册，变动须人工核查。议会委员会只含常设及其分委会。人物条目及来源链接见网页，维基百科改编内容按 CC BY-SA 4.0 提供。
 - 表决对比只采用已收录的同院点名记录，姓名、州和党派匹配不唯一时跳过。地区或委员会交集不等于政治联盟。
 - src/next.js 根据法定程序与最新阶段生成条件性说明，不给出未经证实的表决日期。使用 python -m unittest discover -s src 进行覆盖测试。
+
+
+### 网页数据与来源
+
+页面用按钮切换栏目，来源以纯文本网址展示，点击旁边的“复制链接”即可复制。浏览器禁止剪贴板访问时可手动复制选中的网址。
+
+site 目录包含网页模板构建结果和 12 份 JSON 数据。catalog.json 存放固定来源、关税标签和分类。cases.json、us.json、flows.json 为关税及进口数据，构建时由根目录底稿生成。laws.json、people.json、techdata.json 分别为法规、人物和科技指标。holdings.json、stockhistory.json、trades.json、quotes.json、impact-prices.json 用于持仓、买卖与行情研究。Choice 私有数据仅供本机导入。

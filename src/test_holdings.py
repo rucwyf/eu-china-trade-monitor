@@ -26,7 +26,7 @@ class HoldingsTest(unittest.TestCase):
 
     def test_public_snapshot(self):
         if not h.FILE.exists():self.skipTest('no filings')
-        for year,reports in json.loads(h.FILE.read_text('utf8')[len(h.PREFIX):].strip()[:-1])['years'].items():
+        for year,reports in json.loads(h.FILE.read_text('utf8'))['years'].items():
             for key,r in reports.items():
                 self.assertRegex(key,r'^[A-Z]\d{6}$')
                 self.assertTrue(r['url'].startswith((h.HOUSE,h.HOME)))

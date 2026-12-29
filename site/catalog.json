@@ -1,0 +1,337 @@
+{
+ "sources": {
+  "tron": [
+   "https://tron.trade.ec.europa.eu/investigations/home",
+   "欧委会 TRON"
+  ],
+  "eurLex": [
+   "https://eur-lex.europa.eu/",
+   "EUR-Lex 欧盟公报"
+  ],
+  "exclusions": [
+   "https://www.federalregister.gov/d/2026-22925",
+   "排除公告"
+  ],
+  "etrx": [
+   "https://etrxindex.com/series/etrx-cn.html",
+   "ETRX — US Effective Tariff Rate Index (ETRX-CN)"
+  ],
+  "ccBy": [
+   "https://creativecommons.org/licenses/by/4.0/",
+   "CC BY 4.0"
+  ],
+  "census": [
+   "https://www.census.gov/foreign-trade/data/dataproducts.html",
+   "美国人口普查局"
+  ],
+  "eurostat": [
+   "https://ec.europa.eu/eurostat/databrowser/view/ds-045409/default/table?lang=en",
+   "欧盟统计局"
+  ],
+  "ecb": [
+   "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+   "欧洲央行"
+  ],
+  "productNames": [
+   "https://data.gov.hk/tc-data/dataset/hk-censtatd-tablechart-b2xx0023",
+   "中文品名来源"
+  ],
+  "hts": [
+   "https://hts.usitc.gov/",
+   "USITC 税则"
+  ],
+  "htsArchive": [
+   "https://www.usitc.gov/harmonized_tariff_information/hts/archive/list",
+   "历次修订"
+  ],
+  "access": [
+   "https://access.trade.gov/adcvd",
+   "美国商务部双反查询"
+  ],
+  "actions": [
+   "https://github.com/rucwyf/eu-china-trade-monitor/actions",
+   "更新日志"
+  ],
+  "dumping": [
+   "https://eur-lex.europa.eu/eli/reg/2016/1036",
+   "反倾销基本条例"
+  ],
+  "subsidy": [
+   "https://eur-lex.europa.eu/eli/reg/2016/1037",
+   "反补贴基本条例"
+  ],
+  "dumpingReview": [
+   "https://policy.trade.ec.europa.eu/enforcement-and-protection/trade-defence/anti-dumping-measures/anti-dumping-reviews_en",
+   "反倾销复审"
+  ],
+  "subsidyReview": [
+   "https://policy.trade.ec.europa.eu/enforcement-and-protection/trade-defence/anti-subsidy-measures/anti-subsidy-reviews_en",
+   "反补贴复审"
+  ]
+ },
+ "chapters": [
+  "全部",
+  "活动物",
+  "肉及杂碎",
+  "鱼虾水产",
+  "乳蛋蜂蜜",
+  "其他动物产品",
+  "活树花卉",
+  "蔬菜",
+  "水果坚果",
+  "咖啡茶香料",
+  "谷物",
+  "制粉淀粉",
+  "油籽植物",
+  "胶树脂",
+  "编结材料",
+  "动植物油脂",
+  "肉鱼制品",
+  "糖及糖食",
+  "可可巧克力",
+  "谷物食品",
+  "果蔬制品",
+  "杂项食品",
+  "饮料酒醋",
+  "食品残渣饲料",
+  "烟草",
+  "盐硫水泥",
+  "矿砂矿渣",
+  "煤炭石油能源",
+  "无机化学品",
+  "有机化学品",
+  "药品",
+  "肥料",
+  "染料颜料",
+  "香料化妆品",
+  "洗涤剂",
+  "润滑胶酶",
+  "火药火柴",
+  "摄影材料",
+  "杂项化学品",
+  "塑料",
+  "橡胶",
+  "生皮皮革",
+  "箱包皮具",
+  "毛皮",
+  "木材木制品",
+  "软木",
+  "编织品",
+  "纸浆",
+  "纸及纸板",
+  "印刷品",
+  "丝",
+  "毛",
+  "棉",
+  "其他植物纤维",
+  "化纤长丝",
+  "化纤短纤",
+  "无纺布绳索",
+  "地毯",
+  "特种织物",
+  "浸涂织物",
+  "针织物",
+  "针织服装",
+  "梭织服装",
+  "其他纺织品",
+  "鞋靴",
+  "帽",
+  "雨伞手杖",
+  "羽毛人造花",
+  "石料制品",
+  "陶瓷",
+  "玻璃",
+  "珠宝贵金属",
+  "钢铁",
+  "钢铁制品",
+  "铜及制品",
+  "镍及制品",
+  "铝及制品",
+  "保留",
+  "铅及制品",
+  "锌及制品",
+  "锡及制品",
+  "其他贱金属",
+  "工具刀具",
+  "五金制品",
+  "机械设备",
+  "电子电气",
+  "铁路设备",
+  "汽车车辆",
+  "航空航天",
+  "船舶",
+  "光学医疗仪器",
+  "钟表",
+  "乐器",
+  "军品",
+  "家具灯具",
+  "玩具运动",
+  "杂项制品",
+  "艺术品"
+ ],
+ "aliases": {
+  "电动车": "870380",
+  "新能源汽车": "870380",
+  "电动汽车": "870380",
+  "锂电池": "850760",
+  "锂离子电池": "850760",
+  "手机": "851713",
+  "智能手机": "851713",
+  "电脑": "8471",
+  "光伏": "85414",
+  "太阳能电池": "85414",
+  "多晶硅": "280461",
+  "集成电路": "8542",
+  "半导体": "854",
+  "芯片": "8542",
+  "无人机": "8806",
+  "汽车零件": "8708",
+  "轮胎": "4011",
+  "稀土": "2846",
+  "永磁体": "850511",
+  "风电": "850231"
+ },
+ "sectors": {
+  "M50": [
+   "金属 +50%",
+   "82.02"
+  ],
+  "M25": [
+   "金属衍生品 +25%",
+   "82.09"
+  ],
+  "M15": [
+   "金属衍生品 15% 下限",
+   "82.10 82.11"
+  ],
+  "CAR": [
+   "乘用车及轻卡 +25%",
+   "94.01"
+  ],
+  "PART": [
+   "汽车零件 +25%",
+   "94.05"
+  ],
+  "TRUCK": [
+   "中重型车 +25%",
+   "74.01"
+  ],
+  "BUS": [
+   "客车 +10%",
+   "74.02"
+  ],
+  "TPART": [
+   "中重型车零件 +25%",
+   "74.08"
+  ],
+  "WOOD": [
+   "软木材 +10%",
+   "76.01"
+  ],
+  "FURN": [
+   "木制家具 +25%",
+   "76.02 76.03"
+  ],
+  "CHIP": [
+   "特定先进芯片 +25%",
+   "79.01"
+  ],
+  "RX": [
+   "专利药品 100% 等",
+   "04.60 04.61 04.62 04.63 04.64 04.65 04.66 04.67 04.68 04.69 04.70"
+  ],
+  "PV": [
+   "多晶硅与光伏 · 分档",
+   "45.40 45.41 45.42 45.43 45.44 45.45 45.46 45.47 45.48 45.49 45.50 45.51 45.52 45.53"
+  ]
+ },
+ "other": {
+  "UAS": [
+   "无人机等 +100%",
+   "08.20 08.21 08.23 08.24 08.25 08.26"
+  ],
+  "UAS25": [
+   "特定无人机 +25%",
+   "08.22"
+  ],
+  "QUARTZ": [
+   "石英配额 25% / 50%",
+   "45.30 45.31"
+  ],
+  "FIBER": [
+   "涤纶短纤 · 暂准进口配额",
+   "55.01"
+  ]
+ },
+ "exceptions": {
+  "B": [
+   "税号排除",
+   "05.86"
+  ],
+  "C": [
+   "特定品目排除",
+   "05.87"
+  ],
+  "D": [
+   "民用航空用途排除",
+   "05.88"
+  ],
+  "E": [
+   "药品用途排除",
+   "05.89"
+  ],
+  "EX69": [
+   "特定商品排除",
+   "88.69"
+  ],
+  "EX70": [
+   "特定商品排除",
+   "88.70"
+  ]
+ },
+ "urls": {
+  "epProcedure": "https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference=",
+  "houseBallot": "https://clerk.house.gov/evs/",
+  "senateBallot": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote",
+  "cnNames": "https://www.censtatd.gov.hk/en/data/stat_report/product/B2XX0023/att/B2XX00232026XXXXB0100.csv",
+  "taric": "https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp?Lang=en&Taric=",
+  "tariffArchive": "https://github.com/rousseauxy/taric-opendata/releases",
+  "ecbRates": "https://data.ecb.europa.eu/data/datasets/EXR/EXR.M.USD.EUR.SP00.A",
+  "ep": "https://oeil.europarl.europa.eu/oeil/en/",
+  "agendaRule": "https://www.reginfo.gov/public/do/eAgendaViewRule?pubId=",
+  "congress": "https://www.congress.gov/bill/",
+  "howTheyVote": "https://howtheyvote.eu/",
+  "odbl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "billStatus": "https://www.govinfo.gov/bulkdata/BILLSTATUS",
+  "agenda": "https://www.reginfo.gov/public/do/eAgendaXmlReport",
+  "houseVotes": "https://clerk.house.gov/Votes",
+  "rulesCommittee": "https://rules.house.gov/legislation",
+  "senateVotes": "https://www.senate.gov/legislative/votes_new.htm",
+  "agendaProcess": "https://www.reginfo.gov/public/jsp/eAgenda/StaticContent/UA_About.jsp",
+  "houseProcess": "https://www.house.gov/the-house-explained/the-legislative-process",
+  "euProcess": "https://www.europarl.europa.eu/infographic/legislative-procedure/index_en.html",
+  "irt": "https://mc-stan.org/docs/2_31/stan-users-guide/item-response-models.html",
+  "ccBySa": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "site": "https://rucwyf.github.io/eu-china-trade-monitor/",
+  "senateDisclosure": "https://efdsearch.senate.gov/search/",
+  "houseDisclosure": "https://disclosures-clerk.house.gov/FinancialDisclosure",
+  "letters": "https://chinaselectcommittee.house.gov/media/letters",
+  "screening": "https://www.trade.gov/consolidated-screening-list",
+  "bis": "https://www.federalregister.gov/agencies/industry-and-security-bureau",
+  "hearings": "https://www.govinfo.gov/app/collection/CHRG",
+  "treasury": "https://home.treasury.gov/policy-issues/international/outbound-investment-program/",
+  "justice": "https://www.justice.gov/nsd/data-security",
+  "fcc": "https://www.fcc.gov/supplychain/coveredlist",
+  "defense": "https://www.war.gov/News/Releases/Release/Article/4511232/dow-releases-list-of-chinese-military-companies-in-accordance-with-section-1260/",
+  "htsFile": "https://hts.usitc.gov/reststop/file?release=currentRelease&filename=",
+  "federalRegister": "https://www.federalregister.gov/d/",
+  "htsQuery": "https://hts.usitc.gov/search?query=",
+  "dutyGuide": "https://content.govdelivery.com/accounts/USDHSCBP/bulletins/434f9d4",
+  "customsGuide": "https://content.govdelivery.com/accounts/USDHSCBP/bulletins/4281ea7",
+  "dutyTrade": "https://www.dutytrade.com/tools/us-adcvd",
+  "orders": "https://www.trade.gov/data-visualization/adcvd-orders-and-suspension-agreements",
+  "houseRules": "https://rules.house.gov",
+  "euVotes": "https://howtheyvote.eu/votes/",
+  "voteData": "https://howtheyvote.eu/data"
+ }
+}

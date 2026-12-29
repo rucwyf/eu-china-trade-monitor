@@ -13,10 +13,9 @@ import re,time,sys,json,unicodedata,logging,os
 from laws import fetch
 logging.getLogger("pdfminer").setLevel(logging.ERROR)
 ROOT=Path(__file__).resolve().parents[1]
-FILE=ROOT/'site/holdings.js'
+FILE=ROOT/'site/holdings.json'
 HOUSE='https://disclosures-clerk.house.gov/public_disc/financial-pdfs/'
 HOME='https://efdsearch.senate.gov/search/'
-PREFIX='window.FILINGS='
 YEAR=2025
 def norm(name):
     return re.sub('[^a-z]','',unicodedata.normalize('NFKD',name).lower())
@@ -205,9 +204,9 @@ def selected(rows,house):
     return result
 
 def build(cache=None):
-    people=json.loads((ROOT/'site/people.js').read_text('utf8')[len('window.PEOPLE='):].strip().rstrip(';'))['rows']
+    people=json.loads((ROOT/'site/people.json').read_text('utf8'))['rows']
     now=datetime.now(timezone(timedelta(hours=8)))
-    db=json.loads(FILE.read_text('utf8')[len(PREFIX):].strip().rstrip(';')) if FILE.exists() else {'years':{}}
+    db=json.loads(FILE.read_text('utf8')) if FILE.exists() else {'years':{}}
     issues=[]
     years=[YEAR]
     if not cache and now.year-1>YEAR and now.month>=5:years=[now.year-1]
@@ -263,7 +262,7 @@ def build(cache=None):
     db.update(checked=now.strftime('%Y-%m-%d %H:%M'),issues=issues)
     for y,group in db['years'].items():
         print(y,'reports',len(group),'positions',sum(len(r['rows']) for r in group.values()),'pending',sum(bool(r.get('pending')) for r in group.values()))
-    FILE.write_text(PREFIX+json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+';\n',encoding='utf8',newline='\n')
+    FILE.write_text(json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+'\n',encoding='utf8',newline='\n')
     if issues:sys.exit('Incomplete annual refresh: '+str(issues))
 
 if __name__=='__main__':build()

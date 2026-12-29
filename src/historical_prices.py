@@ -7,8 +7,8 @@ import quotes
 def merge(root):
     dates=quotes.requests(True)
     dates['^GSPC']=set().union(*dates.values())
-    file=quotes.ROOT/'site/quotes.js'
-    db=json.loads(file.read_text('utf8').split('=',1)[1].strip()[:-1])
+    file=quotes.ROOT/'site/quotes.json'
+    db=json.loads(file.read_text('utf8'))
     for file_in in root.glob('price-*'):
         k=file_in.name[6:].replace('%5E','^')
         if k not in dates:continue
@@ -21,5 +21,5 @@ def merge(root):
                 db.setdefault(k,{})[day]=round(p,4)
     print('Index coverage',len(set(db['^GSPC'])&dates['^GSPC']),len(dates['^GSPC']))
     print('Matching stock dates',sum(len(dates[k]&set(db.get(k,{}))) for k in dates if k!='^GSPC'))
-    file.write_text('window.CLOSES='+json.dumps(db,sort_keys=True,separators=(',',':'))+';\n','utf8',newline='\n')
+    file.write_text(json.dumps(db,sort_keys=True,separators=(',',':'))+'\n','utf8',newline='\n')
 if __name__=='__main__':merge(Path(sys.argv[1]))

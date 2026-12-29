@@ -128,6 +128,6 @@ def refresh(data,fetch):
     print("Veto records",len(items),"failed",failures)
 
 if __name__=="__main__":
-    data=json.loads(laws.TARGET.read_text("utf8")[len(laws.PREFIX):].strip().rstrip(";"))
+    data=json.loads(laws.TARGET.read_text("utf8"))
     refresh(data,laws.fetch)
-    laws.TARGET.write_text(laws.PREFIX+json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")+";\n",encoding="utf8",newline="\n")
+    laws.TARGET.write_text(json.dumps(data,ensure_ascii=False,separators=(",",":")).replace("<",r"\u003c")+"\n",encoding="utf8",newline="\n")

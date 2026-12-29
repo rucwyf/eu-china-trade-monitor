@@ -151,8 +151,8 @@ def history_panel(db):
     return db
 
 def main(seed):
-    target=ROOT/'site/techdata.js'
-    db=json.loads(target.read_text('utf8').split('=',1)[1].strip().rstrip(';')) if target.exists() else {}
+    target=ROOT/'site/techdata.json'
+    db=json.loads(target.read_text('utf8')) if target.exists() else {}
     history_panel(db)
     db['failed']=[]
     now=datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
@@ -166,6 +166,6 @@ def main(seed):
             print(k,e);db['failed'].append(k)
             if not db.get(k):raise
     if not seed:update_senate(db,now)
-    target.write_text('window.TECH='+json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+';\n','utf8',newline='\n')
+    target.write_text(json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+'\n','utf8',newline='\n')
     if db['failed']:sys.exit(1)
 if __name__=='__main__':main('--seed' in sys.argv)

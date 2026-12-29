@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const book=JSON.parse(fs.readFileSync('site/laws.js','utf8').trim().slice(15,-1));
+const book=JSON.parse(fs.readFileSync('site/laws.json','utf8'));
 const ctx={URLSearchParams,location:{search:''},window:{LAWBOOK:book},isOrg:r=>r[2]==='rin'};
 vm.runInNewContext(fs.readFileSync('src/passage.js','utf8'),ctx);
 let level='95';

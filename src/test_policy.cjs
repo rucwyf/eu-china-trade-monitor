@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(f,'utf8');
 const ctx={window:{LAWBOOK:{checkedBJ:'2026-12-19',bills:{}}}};
-vm.runInNewContext(read('site/techdata.js'),ctx);
+ctx.window.TECH=JSON.parse(read('site/techdata.json'));
 const code=read('src/tech.js').replace('/*inference.js*/',read('src/inference.js'));
 vm.runInNewContext(read('src/ballots.js'),ctx);
 vm.runInNewContext(code.slice(code.indexOf('function techEvents('),code.indexOf('function policyChart(')),ctx);

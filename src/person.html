@@ -3,7 +3,7 @@
  <div id="positions" hidden></div><div id="trades" hidden></div>
  <div id="ranking" class="tech" hidden>
   <div class="panel">
-   <div class="stockHeading"><div><strong>议员投资能力排行榜</strong><small>按公开申报的正股买卖，衡量之后相对标普 500 的表现</small></div><a href="#trades">查看近期买卖 ›</a></div>
+   <div class="stockHeading"><div><strong>议员投资能力排行榜</strong><small>按公开申报的正股买卖，衡量之后相对标普 500 的表现</small></div><button type="button" data-view="trades">查看近期买卖</button></div>
    <form id="rankForm">
     <label>事件日期<select id="rankClock"><option value="day">交易日</option><option value="filed">披露日</option></select></label>
     <label>滞后交易日<input id="rankLag" type="number" min="1" max="252" step="1" value="5" required></label>
@@ -58,7 +58,7 @@
 <div id="seriesGraph" class="chartScroll"></div><b id="seriesDay"></b><p id="seriesNote"></p>
 <details><summary>导入本机 Choice 收盘价</summary><p>选择 quotes.py --choice 生成的 choice-close.json，仅保留在本页内存中，刷新后清除。</p><input id="localPrice" type="file" accept=".json"></details>
 <section id="lagPanel" aria-labelledby="lagTitle">
-<div class="stockHeading"><h3 id="lagTitle">买卖后的股价表现</h3><a href="#ranking">议员投资能力榜 ›</a></div>
+<div class="stockHeading"><h3 id="lagTitle">买卖后的股价表现</h3><button type="button" data-view="ranking">议员投资能力榜</button></div>
 <p id="lagScope"></p>
 <form id="lagForm" class="tool">
 <label>滞后 <input id="lagDays" type="number" min="1" max="252" step="1" required value="5" aria-label="滞后交易日数"> 个交易日</label>
@@ -87,7 +87,7 @@
   </div>
   <div class="panel">
    <div id="stockFilters">
-    <div class="stockTabs"><button data-view="stock" aria-pressed="true">按股票查</button><button data-view="member" aria-pressed="false">按议员查</button></div>
+    <div class="stockTabs"><button data-stock-view="stock" aria-pressed="true">按股票查</button><button data-stock-view="member" aria-pressed="false">按议员查</button></div>
     <input type="search" id="stockQ" placeholder="股票代码或公司名，如 NVDA、英伟达" aria-label="搜索股票或议员">
     <select id="stockHouse" aria-label="筛选院别"><option value="">两院</option><option>众议院</option><option>参议院</option></select>
     <select id="stockParty" aria-label="筛选党派"><option value="">全部党派</option><option value="D">民主党</option><option value="R">共和党</option><option value="I">独立人士</option></select>

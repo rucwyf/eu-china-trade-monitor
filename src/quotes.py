@@ -7,12 +7,12 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import defaultdict,Counter
 ROOT=Path(__file__).resolve().parents[1]
 def requests(archive=False):
-    a=json.loads((ROOT/'site/trades.js').read_text('utf8').split('=',1)[1].strip().rstrip(';'))
+    a=json.loads((ROOT/'site/trades.json').read_text('utf8'))
     days=defaultdict(set)
     reports=list(a['reports'].values())
-    hist=ROOT/'site/stockhistory.js'
+    hist=ROOT/'site/stockhistory.json'
     if archive and hist.exists():
-        reports.extend(json.loads(hist.read_text('utf8').split('=',1)[1].strip().rstrip(';'))['reports'].values())
+        reports.extend(json.loads(hist.read_text('utf8'))['reports'].values())
     for r in reports:
         for t in r.get('rows',[]):
             if (archive or t[3]>str(a['base'])+'-12-31') and re.fullmatch('[A-Z][A-Z.\\-]{0,7}',t[0]):
@@ -68,24 +68,21 @@ def choice_batch(days,db,save):
 def local_page(db):
     if not db:return
     html=(ROOT/'site/index.html').read_text('utf8')
-    html=html.replace("el.src=s+'.js'", "el.src='../site/'+s+'.js'")
-    html=re.sub(r"\.src='([a-z-]+\.js)'",r".src='../site/\1'",html)
-    script="<script>window.LOCALCHOICE="+json.dumps(db).replace('<',r'\u003c')+";if(!location.hash)location.hash='trades';</script>"
-    html=html.replace('<head>','<head>'+script,1)
+    html=html.replace('<body class="loading">','<body class="loading" data-default-view="trades">',1)
+    # Keep licensed Choice quotes in the private local JSON file selected via the price import.
     (ROOT/'.venv/Choice.html').write_text(html,'utf8')
 
 def main(local):
     days=requests('--archive' in sys.argv)
-    target=ROOT/('.venv/choice-close.json' if local else 'site/quotes.js')
-    prefix='' if local else 'window.CLOSES='
-    db=json.loads(target.read_text('utf8')[len(prefix):].strip().rstrip(';')) if target.exists() else {}
+    target=ROOT/('.venv/choice-close.json' if local else 'site/quotes.json')
+    db=json.loads(target.read_text('utf8')) if target.exists() else {}
     if local:
         from EmQuantAPI import c
         login=c.start(logcallback=lambda _:1)
         if login.ErrorCode:raise RuntimeError("Choice login error "+str(login.ErrorCode))
     if not local:days['^GSPC']=set().union(*days.values())
     def save():
-        target.write_text(prefix+json.dumps(db,sort_keys=True,separators=(',',':'))+('' if local else ';\n'),'utf8',newline='\n')
+        target.write_text(json.dumps(db,sort_keys=True,separators=(',',':'))+'\n','utf8',newline='\n')
     failures=Counter()
     def get(k):
         missing=days[k]-db.get(k,{}).keys()

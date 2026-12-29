@@ -12,9 +12,9 @@ header{position:sticky;top:0;z-index:14}
 #markets h2{font-size:15px;gap:9px;padding:12px 10px 7px}
 #markets h2:not(:first-of-type){margin-top:17px;border-top:1px solid var(--line);padding-top:20px}
 #markets h2 svg{width:18px;height:18px;stroke:#44687e;fill:none;stroke-width:1.7;stroke-linejoin:round}
-#markets a{display:block;font-size:14px;text-align:left;padding:9px 0 9px 37px;margin:3px 0;color:#526b80;font-weight:500}
-#markets a:hover{background:#f2f6f9;color:#17364d}
-#markets a[aria-current]{background:#e2f5f0;color:#00665c;font-weight:650;box-shadow:inset 3px 0 #088679}
+#markets [data-view]{display:block;font-size:14px;text-align:left;padding:9px 0 9px 37px;margin:3px 0;color:#526b80;font-weight:500}
+#markets [data-view]:hover{background:#f2f6f9;color:#17364d}
+#markets [data-view][aria-current]{background:#e2f5f0;color:#00665c;font-weight:650;box-shadow:inset 3px 0 #088679}
 body:not(.folded){padding-left:var(--rail)}
 body:not(.folded) header{margin-left:calc(-1 * var(--rail))}
 #veil{position:fixed;inset:var(--bar) 0 0;background:#0c283f66;border:none;border-radius:0;z-index:12}
@@ -89,7 +89,7 @@ html{scroll-padding-top:calc(var(--bar) + 10px)}
 .voteHead,.vTools{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:8px}
 .lawVote h4{margin:4px 0}
 .lawVote small{display:block;line-height:1.55;overflow-wrap:anywhere}
-.lawVote a{font-size:12px}
+.lawVote .sourceRef{font-size:12px}
 .voteHead b{font-size:13px;white-space:nowrap;padding:2px 9px;border-radius:5px}
 .votePass{background:#e4f5ee;color:#086844}
 .voteFail{background:#fff1e8;color:#a93b15}

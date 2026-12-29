@@ -69,7 +69,7 @@ function drawStance(root,x){
  '<small>主提案 +2，联署 +1，赞成 +2，反对 −2。同案取一次。'+(!yes&&!no?'暂缺可计分的个人票。':'')+'</small></div>'+help);
  if(!evidence.length){root.insertAdjacentHTML('beforeend','<p>没有匹配记录，不能据此判定中立。</p>');return}
  const card=e=>'<article><span class="cnMark">'+(e.score?signed(e.score):'不计分')+'</span><b>'+esc(e.topic)+'</b>　'+esc([e.role,e.vote,e.exclude].filter(Boolean).join(' · '))+'<div>'+esc(e.why)+'</div>'+
-  '<small>'+esc(e.date)+'　'+(e.row?'<button class="cnOpen" data-cn="'+evidence.indexOf(e)+'">'+esc(e.ref)+' ›</button>':link('https://oeil.europarl.europa.eu/oeil/en/procedure-file?reference='+encodeURIComponent(e.ref),e.ref))+'　'+
+  '<small>'+esc(e.date)+'　'+(e.row?'<button class="cnOpen" data-cn="'+evidence.indexOf(e)+'">'+esc(e.ref)+' ›</button>':link(catalog.urls.epProcedure+encodeURIComponent(e.ref),e.ref))+'　'+
   (e.v?link(lawView.voteURL(e.v),'核对表决')+'　':'')+(e.row?link(lawView.official(e.row),'核对原案'):'')+'</small></article>';
  const primary=evidence.filter(e=>e.score),rest=evidence.filter(e=>!e.score);
  root.insertAdjacentHTML('beforeend',primary.map(card).join('')+(rest.length?'<details><summary>未计分记录 · '+rest.length+'</summary>'+rest.map(card).join('')+'</details>':''));

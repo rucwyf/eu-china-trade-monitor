@@ -8,7 +8,7 @@ from lxml import html
 from defusedxml import ElementTree as ET
 from laws import fetch
 ROOT=Path(__file__).resolve().parents[1]
-TARGET=ROOT/'site/people.js'
+TARGET=ROOT/'site/people.json'
 URLS={
   "mem": "https://unitedstates.github.io/congress-legislators/legislators-current.json",
   "cm": "https://unitedstates.github.io/congress-legislators/committee-membership-current.json",
@@ -210,4 +210,4 @@ if __name__=='__main__':
         if not x['url'].startswith('https://') or x['wiki'] and not x['wiki'].startswith('https://en.wikipedia.org/wiki/'):
             raise ValueError('Unexpected source URL')
         if not x['party'] or not (x.get('prior') or x.get('history')):raise ValueError('Missing identity')
-    TARGET.write_text('window.PEOPLE='+json.dumps(book,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf8')
+    TARGET.write_text(json.dumps(book,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf8')

@@ -54,7 +54,7 @@ def main(root,partial=False):
     years={k:v for k,v in years.items() if any(r['rows'] for r in v.values())}
     obj={'years':years,'reports':reports}
     text=json.dumps(obj,ensure_ascii=False,separators=(',',':'),sort_keys=True).replace('<',r'\u003c')
-    (h.ROOT/'site/stockhistory.js').write_text('window.STOCKHISTORY='+text+';\n','utf8',newline='\n')
+    (h.ROOT/'site/stockhistory.json').write_text(text+'\n','utf8',newline='\n')
     print('annual:',sorted((y,sum(len(r['rows']) for r in items.values())) for y,items in years.items()))
     print('trades:',sorted(Counter(t[3][:4] for r in reports.values() for t in r['rows']).items()))
 

@@ -7,7 +7,7 @@ import holdings as h
 import trades as t
 
 def load(name):
-    return json.loads((h.ROOT/'site'/(name+'.js')).read_text('utf8').split('=',1)[1].strip()[:-1])
+    return json.loads((h.ROOT/'site'/(name+'.json')).read_text('utf8'))
 
 def roster(year,chamber):
     people=load('people')['rows']

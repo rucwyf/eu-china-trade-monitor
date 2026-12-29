@@ -7,8 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 import holdings as h
 from lxml import html
-FILE=h.ROOT/'site/trades.js'
-PREFIX='window.TRADES='
+FILE=h.ROOT/'site/trades.json'
 PTR=h.HOUSE.replace('financial-pdfs','ptr-pdfs')
 BASE=2025
 def pages(raw):
@@ -148,9 +147,9 @@ def base_options(mid,report):
 def build(cache=None):
     now=datetime.now(timezone(timedelta(hours=8)))
     start=str(BASE+1)+'-01-01'
-    roster=json.loads((h.ROOT/'site/people.js').read_text('utf8')[14:].strip()[:-1])['rows']
-    annual=json.loads(h.FILE.read_text('utf8')[len(h.PREFIX):].strip()[:-1])['years'][str(BASE)]
-    prev=json.loads(FILE.read_text('utf8')[len(PREFIX):].strip()[:-1]) if FILE.exists() else {}
+    roster=json.loads((h.ROOT/'site/people.json').read_text('utf8'))['rows']
+    annual=json.loads(h.FILE.read_text('utf8'))['years'][str(BASE)]
+    prev=json.loads(FILE.read_text('utf8')) if FILE.exists() else {}
     old={} if cache else prev.get('reports',{})
     issues=[]
     records={}
@@ -199,7 +198,7 @@ def build(cache=None):
     db=dict(base=BASE,checked=now.strftime('%Y-%m-%d %H:%M'),issues=issues,
             options=[o for mid,r in annual.items() for o in base_options(mid,r)],
             reports=dict(sorted({**old,**records}.items())))
-    FILE.write_text(PREFIX+json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+';\n',encoding='utf8',newline='\n')
+    FILE.write_text(json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+'\n',encoding='utf8',newline='\n')
     print('PTR reports',len(db['reports']),'pending',sum(bool(r.get('pending')) for r in db['reports'].values()))
     if issues:sys.exit('Source missing: '+str(issues))
 

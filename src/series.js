@@ -23,9 +23,9 @@ function setupSeries(recent){
    privateClose=obj;enableChoice();paintActivity();
   }catch{$('seriesNote').textContent='收盘价文件格式错误，请使用本地 Choice 导出文件。'}
  };
- if(!window.CLOSES&&!document.getElementById('publicClose')){
-  const el=document.createElement('script');el.id='publicClose';el.src='quotes.js';el.onload=()=>{if(activityMode==='trades')paintActivity()};document.head.append(el)
- }
+ if(!window.CLOSES)loadData('quotes').then(()=>{
+  if(activityMode==='trades')paintActivity();
+ },()=>{$('seriesNote').textContent='收盘价数据暂时无法读取。'});
 }
 function seriesPlot(rows,cutoff,until){
  const clock=$('tradeClock').value,label=clock==='filed'?'披露日':'交易日';
