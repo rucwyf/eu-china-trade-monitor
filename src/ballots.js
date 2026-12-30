@@ -36,6 +36,59 @@ function scoreMember(pool,x,domain){
  }
  return {x,n,y,votes,hawk:n?Math.round(100*y/n):null,score:n?Math.round(100*(s+1)/(w+2)):null};
 }
+// Each topic carries one vote in the speech index, even with many related bills.
+function policyMean(items){
+ const topics=new Map();
+ for(const e of items){
+  if(!topics.has(e.topic))topics.set(e.topic,[]);
+  topics.get(e.topic).push(e.score);
+ }
+ return topics.size?Array.from(topics.values()).reduce((sum,values)=>
+  sum+values.reduce((a,b)=>a+b,0)/values.length,0)/topics.size:null;
+}
+function techScores(members,pool,domain,positions,statementsOnly=false){
+ const groups=new Map(),index=new Map();
+ for(const e of positions?.items||[]){
+  if(statementsOnly&&e.ref)continue;
+  for(const id of [...e.ids,...Object.keys(e.signed||{})]){
+   if(!index.has(id))index.set(id,[]);
+   const signed=e.signed?.[id];
+   index.get(id).push({...e,day:signed||e.day,kind:e.ref?(signed?'联署':'主提'):e.kind});
+  }
+ }
+ const result=members.map(x=>{
+  const vote=scoreMember(pool,x,domain),key=x.role+x.party;
+  const ratio=vote.n?100*vote.y/vote.n:null;
+  if(vote.n){
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(ratio);
+  }
+  // A personal vote supersedes sponsorship of that very measure only in the composite.
+  const refs=new Set(vote.votes.map(v=>Math.floor((+v[0].slice(0,4)-1789)/2+1)+'-'+v[1].split(' · ')[0]));
+  const evidence=(index.get(x.id)||index.get(x.electionId)||[]).map(e=>({...e,overlap:refs.has(e.ref)}))
+   .sort((a,b)=>b.day.localeCompare(a.day));
+  const speech=policyMean(evidence),independent=policyMean(evidence.filter(e=>!e.overlap));
+  const combined=ratio==null?speech:independent==null?ratio:(2*ratio+independent)/3;
+  const basis=ratio==null?speech==null?'缺少个人证据':'仅言论':independent==null?'仅投票':'投票＋言论';
+  return {...vote,ratio,speech,combined,basis,evidence,independent};
+ });
+ // Calculate before applying UI filters. Never include peer estimates in personal averages.
+ for(const row of result){
+  const {x}=row,peers=groups.get(x.role+x.party)||[];
+  if(row.combined==null&&peers.length>=10){
+   row.peer=peers.reduce((a,b)=>a+b,0)/peers.length;
+   row.peerN=peers.length;
+   row.basis='同组参考';
+  }
+ }
+ return result;
+}
+function techNumber(v){return v==null?'—':+v.toFixed(1)}
+function techAverage(rows,key){
+ const valid=rows.filter(r=>r[key]!=null);
+ return valid.length?techNumber(valid.reduce((sum,r)=>sum+r[key],0)/valid.length):'—';
+}
+
 function voteSource(url){
  if(/\.senate\.gov\/|CHRG-\d+shrg|CRPT-\d+srpt|\/senate-(bill|joint)/.test(url))return '参院';
  if(/\.house\.gov\/|CHRG-\d+hhrg|CRPT-\d+hrpt|\/house-(bill|joint)/.test(url))return '众院';

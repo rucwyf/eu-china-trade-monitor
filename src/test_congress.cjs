@@ -23,3 +23,34 @@ if(next.preview){
  assert.ok(members.filter(x=>x.id.startsWith('elect120-')).every(x=>score(x.id).score===null));
 }
 console.log('Congress roster and cross-term scoring passed');
+
+// Speech, sponsorship, and peer means must remain distinguishable from personal votes.
+const positions=require('./techpositions.json');
+assert.equal(JSON.stringify(positions),JSON.stringify(tech.positions));
+for(const e of positions.items){
+ assert.ok(/^https:\/\//.test(e.url)&&e.topic&&e.day&&e.summary);
+ assert.ok(Number.isFinite(e.score)&&e.score>=0&&e.score<=100);
+ assert.ok(!e.ids.some(id=>e.signed?.[id]));
+}
+const members=Array.from({length:13},(_,i)=>({id:'id'+i,role:'众议员',party:i===12?'D':'R'}));
+const voters=Object.fromEntries(members.slice(0,10).map((x,i)=>[x.id,i%2]));
+const roll=['2026-10-01','H.R.5 · test','设备','',voters,'政策表决','众院',null,null,1,[]];
+const word={topic:'芯片出口',kind:'竞选政纲',day:'2026',ids:['id0','id10'],score:100};
+const bill={topic:'应用',ref:'119-H.R.5',ids:['id1'],signed:{id0:'2026-04-03'},day:'2026-04-01',score:0};
+const evidence={items:[word,bill]};
+const result=api.techScores(members,[roll],'',evidence);
+assert.equal(result[0].speech,50);
+assert.equal(result[0].independent,100);
+assert.ok(Math.abs(result[0].combined-100/3)<1e-8);
+assert.equal(result[1].speech,0);
+assert.equal(result[1].combined,100);
+assert.equal(result[10].ratio,null);
+assert.equal(result[10].combined,100);
+assert.equal(result[11].combined,null);
+assert.equal(result[11].peer,50);
+assert.equal(result[12].peer,undefined);
+assert.equal(api.techAverage(result.slice(10),'combined'),100);
+assert.equal(api.techScores(members,[roll],'',evidence,true)[1].speech,null);
+assert.equal(api.policyMean([word,word,bill]),50);
+assert.equal(api.techScores([{id:'new',electionId:'id10'}],[],'',evidence)[0].speech,100);
+console.log('Verified speech, same-bill deduplication, missing data and reference groups');

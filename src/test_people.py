@@ -23,7 +23,10 @@ class People(unittest.TestCase):
         self.assertEqual(len({r['code'] for r in rows if r['role']!='参议员'}),441)
         for state in {r['code'] for r in rows if r['role']=='参议员'}:
             self.assertEqual(sum(x['code']==state for x in rows),2)
-        self.assertTrue(all(x['zh'] and x['bio'] and not x['groups'] for x in rows))
+        self.assertTrue(all(x['zh'] and x['bio'] for x in rows))
+        self.assertEqual(sum(len(x['groups']) for x in rows),267)
+        self.assertEqual(sum(any(g[0]=='SSBK' for g in x['groups']) for x in rows),13)
+        self.assertTrue(any(g[:2]==['SSBK','主席'] for x in rows if x['last']=='Warren' for g in x['groups']))
         fresh=next(x for x in rows if x['code']=='AZ01')
         self.assertTrue(fresh['id'].startswith('elect120-'))
         current=dict(congress=120,rows=[dict(fresh,id='official',zh='',bio='')])

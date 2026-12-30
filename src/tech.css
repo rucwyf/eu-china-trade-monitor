@@ -11,6 +11,18 @@
 .tech .tool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .tech .tool>*{max-width:100%;min-width:0}
 .tech .tool input{min-width:min(240px,100%)}
+#hawk .tool input[type=checkbox]{min-width:0;width:auto;accent-color:#137f78}
+#hRows .composite{color:#00695e;font-size:17px}
+#hRows small{display:block;color:#52697e;line-height:1.55}
+#hRows th{white-space:normal}
+@media(min-width:1000px){
+ #hRows th:first-child{width:22%}
+ #hRows th:nth-child(2){width:17%}
+ #hRows th:nth-child(3),#hRows th:nth-child(4){width:15%}
+ #hRows th:nth-child(5){width:13%}
+}
+.techEvidence{border-bottom:1px solid var(--line);padding:12px 0}
+.techEvidence p{margin:5px 0}
 .tech .tool select{max-width:min(100%,365px)}
 .tech .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(122px,100%),1fr));gap:10px;margin:14px 0}
 .tech .nums div{padding:12px;border-left:3px solid #338e86;background:#f2f7f8;font-size:12px;color:#516979}

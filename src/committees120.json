@@ -1,0 +1,363 @@
+{
+  "checked": "2026-12-29",
+  "sources": {
+  "senD": "https://www.democrats.senate.gov/newsroom/press-releases/leader-schumer-unveils-democratic-committee-assignments-for-the-120th-congress-as-senate-democratic-majority-prepares-to-hit-the-ground-running",
+  "senChair": "https://www.democrats.senate.gov/newsroom/press-releases/leader-schumer-announces-committee-chairmanships-for-the-120th-congress",
+  "houseR": "https://rollcall.com/2026/12/16/jim-jordan-rounds-out-top-gop-committee-posts/",
+  "tracker": "https://foundrypublicaffairs.com/resources/120th-congress/",
+  "houseD": "https://newdemocratcoalition.house.gov/media-center/press-releases/new-dem-chair-elect-budzinski-congratulates-house-democratic-committee-chairs-for-the-120th-congress"
+},
+  "groups": {
+    "SSAF": [
+      ["B000944", "主席", "senD", "Sherrod Brown"],
+      ["B001267", "委员", "senD", "Michael F. Bennet"],
+      ["B001288", "委员", "senD", "Cory A. Booker"],
+      ["L000570", "委员", "senD", "Ben Ray Luján"],
+      ["W000790", "委员", "senD", "Raphael G. Warnock"],
+      ["W000800", "委员", "senD", "Peter Welch"],
+      ["S001150", "委员", "senD", "Adam B. Schiff"],
+      ["S001208", "委员", "senD", "Elissa Slotkin"],
+      ["elect120-IL-julianastratton", "委员", "senD", "Juliana Stratton"],
+      ["elect120-MN-peggyflanagan", "委员", "senD", "Peggy Flanagan"],
+      ["elect120-IA-joshturek", "委员", "senD", "Josh Turek"],
+      ["elect120-KS-adamhamilton", "委员", "senD", "Adam Hamilton"],
+      ["elect120-MS-scottcolom", "委员", "senD", "Scott Colom"]
+    ],
+    "SSAP": [
+      ["M001111", "主席", "senD", "Patty Murray"],
+      ["R000122", "委员", "senD", "Jack Reed"],
+      ["M001176", "委员", "senD", "Jeff Merkley"],
+      ["C001088", "委员", "senD", "Christopher A. Coons"],
+      ["S001194", "委员", "senD", "Brian Schatz"],
+      ["B001230", "委员", "senD", "Tammy Baldwin"],
+      ["M001169", "委员", "senD", "Christopher Murphy"],
+      ["V000128", "委员", "senD", "Chris Van Hollen"],
+      ["H001046", "委员", "senD", "Martin Heinrich"],
+      ["G000555", "委员", "senD", "Kirsten E. Gillibrand"],
+      ["O000174", "委员", "senD", "Jon Ossoff"],
+      ["D000622", "委员", "senD", "Tammy Duckworth"],
+      ["P000145", "委员", "senD", "Alex Padilla"],
+      ["R000608", "委员", "senD", "Jacky Rosen"],
+      ["P000619", "委员", "senD", "Mary Peltola"],
+      ["elect120-MS-scottcolom", "委员", "senD", "Scott Colom"]
+    ],
+    "SSAS": [
+      ["R000122", "主席", "senD", "Jack Reed"],
+      ["G000555", "委员", "senD", "Kirsten E. Gillibrand"],
+      ["B001277", "委员", "senD", "Richard Blumenthal"],
+      ["H001042", "委员", "senD", "Mazie K. Hirono"],
+      ["K000384", "委员", "senD", "Tim Kaine"],
+      ["K000383", "委员", "senD", "Angus S., Jr. King"],
+      ["W000817", "委员", "senD", "Elizabeth Warren"],
+      ["D000622", "委员", "senD", "Tammy Duckworth"],
+      ["R000608", "委员", "senD", "Jacky Rosen"],
+      ["K000377", "委员", "senD", "Mark Kelly"],
+      ["S001208", "委员", "senD", "Elissa Slotkin"],
+      ["A000382", "委员", "senD", "Angela D. Alsobrooks"],
+      ["elect120-NC-roycooper", "委员", "senD", "Roy Cooper"],
+      ["elect120-TX-jamestalarico", "委员", "senD", "James Talarico"],
+      ["M001234", "候任委员", "senD", "Kelly Morrison"]
+    ],
+    "SSBK": [
+      ["W000817", "主席", "senD", "Elizabeth Warren"],
+      ["R000122", "委员", "senD", "Jack Reed"],
+      ["W000805", "委员", "senD", "Mark R. Warner"],
+      ["V000128", "委员", "senD", "Chris Van Hollen"],
+      ["C001113", "委员", "senD", "Catherine Cortez Masto"],
+      ["G000574", "委员", "senD", "Ruben Gallego"],
+      ["A000382", "委员", "senD", "Angela D. Alsobrooks"],
+      ["B000944", "委员", "senD", "Sherrod Brown"],
+      ["P000614", "委员", "senD", "Chris Pappas"],
+      ["elect120-TX-jamestalarico", "委员", "senD", "James Talarico"],
+      ["elect120-MI-abdulelsayed", "委员", "senD", "Abdul El-Sayed"],
+      ["elect120-MN-peggyflanagan", "委员", "senD", "Peggy Flanagan"],
+      ["elect120-ME-troyjackson", "委员", "senD", "Troy Jackson"]
+    ],
+    "SSCM": [
+      ["C000127", "主席", "senD", "Maria Cantwell"],
+      ["S001194", "委员", "senD", "Brian Schatz"],
+      ["M000133", "委员", "senD", "Edward J. Markey"],
+      ["B001230", "委员", "senD", "Tammy Baldwin"],
+      ["D000622", "委员", "senD", "Tammy Duckworth"],
+      ["R000608", "委员", "senD", "Jacky Rosen"],
+      ["L000570", "委员", "senD", "Ben Ray Luján"],
+      ["H000273", "委员", "senD", "John W. Hickenlooper"],
+      ["F000479", "委员", "senD", "John Fetterman"],
+      ["B001303", "委员", "senD", "Lisa Blunt Rochester"],
+      ["P000619", "委员", "senD", "Mary Peltola"],
+      ["elect120-NC-roycooper", "委员", "senD", "Roy Cooper"],
+      ["elect120-MI-abdulelsayed", "委员", "senD", "Abdul El-Sayed"],
+      ["elect120-SC-annieandrews", "委员", "senD", "Annie Andrews"],
+      ["elect120-ME-troyjackson", "委员", "senD", "Troy Jackson"],
+      ["M001234", "候任委员", "senD", "Kelly Morrison"]
+    ],
+    "SSEG": [
+      ["H001046", "主席", "senD", "Martin Heinrich"],
+      ["W000779", "委员", "senD", "Ron Wyden"],
+      ["C000127", "委员", "senD", "Maria Cantwell"],
+      ["H001042", "委员", "senD", "Mazie K. Hirono"],
+      ["K000383", "委员", "senD", "Angus S., Jr. King"],
+      ["C001113", "委员", "senD", "Catherine Cortez Masto"],
+      ["H000273", "委员", "senD", "John W. Hickenlooper"],
+      ["P000145", "委员", "senD", "Alex Padilla"],
+      ["G000574", "委员", "senD", "Ruben Gallego"],
+      ["elect120-NC-roycooper", "委员", "senD", "Roy Cooper"],
+      ["elect120-SC-annieandrews", "委员", "senD", "Annie Andrews"]
+    ],
+    "SSEV": [
+      ["M001176", "主席", "senD", "Jeff Merkley"],
+      ["W000802", "委员", "senD", "Sheldon Whitehouse"],
+      ["S000033", "委员", "senD", "Bernard Sanders"],
+      ["M000133", "委员", "senD", "Edward J. Markey"],
+      ["K000377", "委员", "senD", "Mark Kelly"],
+      ["H001046", "委员", "senD", "Martin Heinrich"],
+      ["P000614", "委员", "senD", "Chris Pappas"],
+      ["P000619", "委员", "senD", "Mary Peltola"],
+      ["elect120-IL-julianastratton", "委员", "senD", "Juliana Stratton"],
+      ["elect120-ME-troyjackson", "委员", "senD", "Troy Jackson"],
+      ["M001234", "候任委员", "senD", "Kelly Morrison"]
+    ],
+    "SSFI": [
+      ["W000779", "主席", "senD", "Ron Wyden"],
+      ["C000127", "委员", "senD", "Maria Cantwell"],
+      ["B001267", "委员", "senD", "Michael F. Bennet"],
+      ["W000805", "委员", "senD", "Mark R. Warner"],
+      ["W000802", "委员", "senD", "Sheldon Whitehouse"],
+      ["H001076", "委员", "senD", "Margaret Wood Hassan"],
+      ["C001113", "委员", "senD", "Catherine Cortez Masto"],
+      ["W000817", "委员", "senD", "Elizabeth Warren"],
+      ["S000033", "委员", "senD", "Bernard Sanders"],
+      ["L000570", "委员", "senD", "Ben Ray Luján"],
+      ["W000790", "委员", "senD", "Raphael G. Warnock"],
+      ["W000800", "委员", "senD", "Peter Welch"],
+      ["B001303", "委员", "senD", "Lisa Blunt Rochester"],
+      ["A000382", "委员", "senD", "Angela D. Alsobrooks"],
+      ["B000944", "委员", "senD", "Sherrod Brown"]
+    ],
+    "SSFR": [
+      ["C001088", "主席", "senD", "Christopher A. Coons"],
+      ["M001169", "委员", "senD", "Christopher Murphy"],
+      ["K000384", "委员", "senD", "Tim Kaine"],
+      ["M001176", "委员", "senD", "Jeff Merkley"],
+      ["B001288", "委员", "senD", "Cory A. Booker"],
+      ["V000128", "委员", "senD", "Chris Van Hollen"],
+      ["W000790", "委员", "senD", "Raphael G. Warnock"],
+      ["F000479", "委员", "senD", "John Fetterman"],
+      ["K000394", "委员", "senD", "Andy Kim"],
+      ["G000574", "委员", "senD", "Ruben Gallego"],
+      ["P000614", "委员", "senD", "Chris Pappas"],
+      ["elect120-KS-adamhamilton", "委员", "senD", "Adam Hamilton"]
+    ],
+    "SSHR": [
+      ["S000033", "主席", "senD", "Bernard Sanders"],
+      ["M001111", "委员", "senD", "Patty Murray"],
+      ["B001230", "委员", "senD", "Tammy Baldwin"],
+      ["M001169", "委员", "senD", "Christopher Murphy"],
+      ["K000384", "委员", "senD", "Tim Kaine"],
+      ["H001076", "委员", "senD", "Margaret Wood Hassan"],
+      ["H000273", "委员", "senD", "John W. Hickenlooper"],
+      ["M000133", "委员", "senD", "Edward J. Markey"],
+      ["K000394", "委员", "senD", "Andy Kim"],
+      ["B001303", "委员", "senD", "Lisa Blunt Rochester"],
+      ["elect120-MI-abdulelsayed", "委员", "senD", "Abdul El-Sayed"],
+      ["elect120-IA-joshturek", "委员", "senD", "Josh Turek"],
+      ["elect120-SC-annieandrews", "委员", "senD", "Annie Andrews"]
+    ],
+    "SSGA": [
+      ["H001076", "主席", "senD", "Margaret Wood Hassan"],
+      ["B001277", "委员", "senD", "Richard Blumenthal"],
+      ["F000479", "委员", "senD", "John Fetterman"],
+      ["K000394", "委员", "senD", "Andy Kim"],
+      ["S001208", "委员", "senD", "Elissa Slotkin"],
+      ["elect120-TX-jamestalarico", "委员", "senD", "James Talarico"],
+      ["elect120-MS-scottcolom", "委员", "senD", "Scott Colom"]
+    ],
+    "SLIN": [
+      ["W000805", "主席", "senD", "Mark R. Warner"],
+      ["W000779", "委员", "senD", "Ron Wyden"],
+      ["K000383", "委员", "senD", "Angus S., Jr. King"],
+      ["B001267", "委员", "senD", "Michael F. Bennet"],
+      ["G000555", "委员", "senD", "Kirsten E. Gillibrand"],
+      ["O000174", "委员", "senD", "Jon Ossoff"],
+      ["K000377", "委员", "senD", "Mark Kelly"],
+      ["S001150", "委员", "senD", "Adam B. Schiff"],
+      ["elect120-KS-adamhamilton", "委员", "senD", "Adam Hamilton"]
+    ],
+    "SSJU": [
+      ["W000802", "主席", "senD", "Sheldon Whitehouse"],
+      ["C001088", "委员", "senD", "Christopher A. Coons"],
+      ["B001277", "委员", "senD", "Richard Blumenthal"],
+      ["H001042", "委员", "senD", "Mazie K. Hirono"],
+      ["B001288", "委员", "senD", "Cory A. Booker"],
+      ["P000145", "委员", "senD", "Alex Padilla"],
+      ["W000800", "委员", "senD", "Peter Welch"],
+      ["S001150", "委员", "senD", "Adam B. Schiff"],
+      ["elect120-IL-julianastratton", "委员", "senD", "Juliana Stratton"],
+      ["elect120-MN-peggyflanagan", "委员", "senD", "Peggy Flanagan"],
+      ["elect120-IA-joshturek", "委员", "senD", "Josh Turek"]
+    ],
+    "SPAG": [
+      ["G000555", "主席", "senD", "Kirsten E. Gillibrand"],
+      ["W000817", "委员", "senD", "Elizabeth Warren"],
+      ["K000377", "委员", "senD", "Mark Kelly"],
+      ["W000790", "委员", "senD", "Raphael G. Warnock"],
+      ["K000394", "委员", "senD", "Andy Kim"],
+      ["elect120-TX-jamestalarico", "委员", "senD", "James Talarico"],
+      ["elect120-IL-julianastratton", "委员", "senD", "Juliana Stratton"]
+    ],
+    "SSBU": [
+      ["K000384", "主席", "senD", "Tim Kaine"],
+      ["M001111", "委员", "senD", "Patty Murray"],
+      ["W000779", "委员", "senD", "Ron Wyden"],
+      ["S000033", "委员", "senD", "Bernard Sanders"],
+      ["W000802", "委员", "senD", "Sheldon Whitehouse"],
+      ["W000805", "委员", "senD", "Mark R. Warner"],
+      ["M001176", "委员", "senD", "Jeff Merkley"],
+      ["V000128", "委员", "senD", "Chris Van Hollen"],
+      ["L000570", "委员", "senD", "Ben Ray Luján"],
+      ["P000145", "委员", "senD", "Alex Padilla"],
+      ["elect120-NC-roycooper", "委员", "senD", "Roy Cooper"],
+      ["elect120-KS-adamhamilton", "委员", "senD", "Adam Hamilton"]
+    ],
+    "JSEC": [
+      ["K000377", "主席", "senD", "Mark Kelly"],
+      ["H001076", "委员", "senD", "Margaret Wood Hassan"],
+      ["H001046", "委员", "senD", "Martin Heinrich"],
+      ["elect120-IA-joshturek", "委员", "senD", "Josh Turek"],
+      ["elect120-ME-troyjackson", "委员", "senD", "Troy Jackson"],
+      ["M001234", "候任委员", "senD", "Kelly Morrison"]
+    ],
+    "SSRA": [
+      ["P000145", "主席", "senD", "Alex Padilla"],
+      ["S000148", "委员", "senD", "Charles E. Schumer"],
+      ["W000805", "委员", "senD", "Mark R. Warner"],
+      ["M001176", "委员", "senD", "Jeff Merkley"],
+      ["O000174", "委员", "senD", "Jon Ossoff"],
+      ["B001267", "委员", "senD", "Michael F. Bennet"],
+      ["W000800", "委员", "senD", "Peter Welch"],
+      ["A000382", "委员", "senD", "Angela D. Alsobrooks"],
+      ["elect120-IL-julianastratton", "委员", "senD", "Juliana Stratton"],
+      ["elect120-SC-annieandrews", "委员", "senD", "Annie Andrews"]
+    ],
+    "SSSB": [
+      ["M000133", "主席", "senD", "Edward J. Markey"],
+      ["C000127", "委员", "senD", "Maria Cantwell"],
+      ["B001288", "委员", "senD", "Cory A. Booker"],
+      ["C001088", "委员", "senD", "Christopher A. Coons"],
+      ["H001042", "委员", "senD", "Mazie K. Hirono"],
+      ["R000608", "委员", "senD", "Jacky Rosen"],
+      ["H000273", "委员", "senD", "John W. Hickenlooper"],
+      ["P000619", "委员", "senD", "Mary Peltola"],
+      ["elect120-MI-abdulelsayed", "委员", "senD", "Abdul El-Sayed"],
+      ["elect120-SC-annieandrews", "委员", "senD", "Annie Andrews"],
+      ["elect120-MS-scottcolom", "委员", "senD", "Scott Colom"]
+    ],
+    "SSVA": [
+      ["B001277", "主席", "senD", "Richard Blumenthal"],
+      ["M001111", "委员", "senD", "Patty Murray"],
+      ["S000033", "委员", "senD", "Bernard Sanders"],
+      ["H001042", "委员", "senD", "Mazie K. Hirono"],
+      ["H001076", "委员", "senD", "Margaret Wood Hassan"],
+      ["K000383", "委员", "senD", "Angus S., Jr. King"],
+      ["D000622", "委员", "senD", "Tammy Duckworth"],
+      ["G000574", "委员", "senD", "Ruben Gallego"],
+      ["S001208", "委员", "senD", "Elissa Slotkin"],
+      ["P000614", "委员", "senD", "Chris Pappas"],
+      ["elect120-ME-troyjackson", "委员", "senD", "Troy Jackson"]
+    ],
+    "SLIA": [
+      ["C001113", "主席", "senD", "Catherine Cortez Masto"],
+      ["C000127", "委员", "senD", "Maria Cantwell"],
+      ["S001194", "委员", "senD", "Brian Schatz"],
+      ["L000570", "委员", "senD", "Ben Ray Luján"],
+      ["S001150", "委员", "senD", "Adam B. Schiff"],
+      ["elect120-MN-peggyflanagan", "委员", "senD", "Peggy Flanagan"]
+    ],
+    "SLET": [
+      ["C001088", "主席", "senChair", "Christopher A. Coons"]
+    ],
+    "HSAG": [
+      ["B001313", "主席", "houseD", "Shontel M. Brown"],
+      ["M000871", "少数党首席委员", "houseR", "Tracey Mann"]
+    ],
+    "HSAP": [
+      ["D000216", "主席", "houseD", "Rosa L. DeLauro"],
+      ["C001053", "少数党首席委员", "houseR", "Tom Cole"]
+    ],
+    "HSAS": [
+      ["S000510", "主席", "houseD", "Adam Smith"],
+      ["K000388", "少数党首席委员", "houseR", "Trent Kelly"]
+    ],
+    "HSBU": [
+      ["B001296", "主席", "houseD", "Brendan F. Boyle"],
+      ["S001199", "少数党首席委员", "houseR", "Lloyd Smucker"]
+    ],
+    "HSED": [
+      ["H001081", "主席", "houseD", "Jahana Hayes"],
+      ["W000798", "少数党首席委员", "houseR", "Tim Walberg"]
+    ],
+    "HSIF": [
+      ["P000034", "主席", "houseD", "Frank Pallone, Jr."],
+      ["G000558", "少数党首席委员", "houseR", "Brett Guthrie"]
+    ],
+    "HSSO": [
+      ["S001228", "少数党首席委员", "houseR", "Derek Schmidt"]
+    ],
+    "HSBA": [
+      ["W000187", "主席", "houseD", "Maxine Waters"],
+      ["H001072", "少数党首席委员", "houseR", "J. French Hill"]
+    ],
+    "HSFA": [
+      ["M001137", "主席", "houseD", "Gregory W. Meeks"],
+      ["M001199", "少数党首席委员", "houseR", "Brian J. Mast"]
+    ],
+    "HSHM": [
+      ["T000193", "主席", "houseD", "Bennie G. Thompson"],
+      ["G000597", "少数党首席委员", "houseR", "Andrew R. Garbarino"]
+    ],
+    "HSHA": [
+      ["M001206", "主席", "houseD", "Joseph D. Morelle"],
+      ["B000740", "少数党首席委员", "houseR", "Stephanie I. Bice"]
+    ],
+    "HSJU": [
+      ["R000606", "主席", "houseD", "Jamie Raskin"],
+      ["L000597", "少数党首席委员", "houseR", "Laurel M. Lee"]
+    ],
+    "HSII": [
+      ["H001068", "主席", "houseD", "Jared Huffman"],
+      ["S001212", "少数党首席委员", "houseR", "Pete Stauber"]
+    ],
+    "HSGO": [
+      ["G000598", "主席", "houseD", "Robert Garcia"],
+      ["G000603", "少数党首席委员", "houseR", "Brandon Gill"]
+    ],
+    "HSRU": [
+      ["M000312", "主席", "houseD", "James P. McGovern"],
+      ["L000600", "少数党首席委员", "houseR", "Nicholas A. Langworthy"]
+    ],
+    "HSSY": [
+      ["L000397", "主席", "houseD", "Zoe Lofgren"],
+      ["B001291", "少数党首席委员", "houseR", "Brian Babin"]
+    ],
+    "HSSM": [
+      ["D000629", "主席", "houseD", "Sharice Davids"],
+      ["W000816", "少数党首席委员", "houseR", "Roger Williams"]
+    ],
+    "HSPW": [
+      ["L000560", "主席", "houseD", "Rick Larsen"],
+      ["R000603", "少数党首席委员", "houseR", "David Rouzer"]
+    ],
+    "HSVR": [
+      ["T000472", "主席", "houseD", "Mark Takano"],
+      ["B001301", "少数党首席委员", "houseR", "Jack Bergman"]
+    ],
+    "HSWM": [
+      ["N000015", "主席", "houseD", "Richard E. Neal"],
+      ["S001195", "少数党首席委员", "houseR", "Jason Smith"]
+    ],
+    "HLIG": [
+      ["H001047", "主席", "tracker", "James A. Himes"],
+      ["C001087", "少数党首席委员", "houseR", "Eric A. \"Rick\" Crawford"]
+    ]
+  }
+}

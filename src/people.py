@@ -90,6 +90,24 @@ def election_roster():
     with Path(__file__).with_name('congress120.tsv').open(encoding='utf8') as f:
         return list(csv.DictReader((line for line in f if not line.startswith('#')),delimiter='\t'))
 
+def committee_preview(book):
+    info=json.loads(Path(__file__).with_name('committees120.json').read_text('utf8'))
+    people={x['id']:x for x in book['rows']}
+    aliases={x.get('electionId'):x for x in book['rows'] if x.get('electionId')}
+    listed=set()
+    for code,items in info['groups'].items():
+        for uid,title,source,name in items:
+            x=people.get(uid) or aliases.get(uid)
+            if not x:
+                if book.get('preview'):raise ValueError('Unmatched committee member '+name)
+                continue
+            if (uid,code) in listed:raise ValueError('Duplicate assignment '+name)
+            listed.add((uid,code))
+            if title=='候任委员' and x['role']=='参议员':title='委员'
+            x['groups'].append([code,title,source])
+    book['committeeDate']=info['checked']
+    book['committeeSources']=info['sources']
+
 def add_congress(book,previous):
     # Keep the live roster untouched for filings, roll calls and passage models.
     term=book['congress']
@@ -126,6 +144,7 @@ def add_congress(book,previous):
             {'参议员':100,'众议员':435,'非投票代表':6}):raise ValueError('Invalid election roster')
         book['alternate']=dict(congress=120,rows=rows,checked='2026-12-30',preview=True,
                                sources=ELECTION_SOURCES,vacant=[])
+        committee_preview(book['alternate'])
     elif term==120:
         if previous and previous.get('congress',119)==119:
             book['alternate']=dict(congress=119,checked=previous['checked'],vacant=previous['vacant'],
@@ -133,7 +152,7 @@ def add_congress(book,previous):
         elif 'alternate' in previous:book['alternate']=previous['alternate']
         # Match first-time members to their official IDs only after the switchover.
         for x in book['rows']:
-            if x.get('zh') or x['role']=='州长':continue
+            if x['role']=='州长':continue
             def matches(e):
                 if e['bioguide']:return e['bioguide']==x['id']
                 if e['code']!=x['code']:return False
@@ -142,7 +161,15 @@ def add_congress(book,previous):
                            (norm(a).startswith(parts[0]) and norm(a).endswith(parts[1]))
                            for a in (x['name'],x.get('alias','')))
             hits=[e for e in election if e['zh'] and matches(e)]
-            if len(hits)==1:x.update(zh=hits[0]['zh'],bio=hits[0]['bio'])
+            if len(hits)==1:
+                e=hits[0]
+                if not x.get('zh'):x.update(zh=e['zh'],bio=e['bio'])
+                if not e['bioguide']:x['electionId']='elect120-'+e['code']+'-'+norm(e['name'])
+        # A House rollover can precede the separate membership feed.
+        if book.pop('pendingCommittees',False):
+            for x in book['rows']:
+                if x['role']!='州长':x['groups']=[]
+            committee_preview(book)
 
 def us(data):
     house=ET.fromstring(data['house'])
@@ -219,7 +246,17 @@ def us(data):
         rows.append(dict(id='gov'+k,role='州长',name=txt(r[2]),area=STATES[k],code=k,party=txt(r[4])[0],history=[txt(r[7])+' 起任州长'],prior=split(r[6]),url=links[state],wiki=wiki(r[2])))
     assert len({r['id'] for r in rows})==len(rows)
     localize(rows)
-    return dict(congress=congress,rows=rows,committees=com,vacant=vacant,houseDate=house.get('publish-date'))
+    book=dict(congress=congress,rows=rows,committees=com,vacant=vacant,houseDate=house.get('publish-date'))
+    if congress==120:
+        # The public committee feed can roll over later than the two official rosters.
+        # Check several incoming chairs in each chamber before replacing the preview.
+        chairs={'SSBK':'W000817','SSFI':'W000779','SSFR':'C001088',
+                'HSFA':'M001137','HSJU':'R000606','HSBA':'W000187'}
+        def updated(code):
+            return any(m.get('bioguide')==chairs[code] and (m.get('title') or '').startswith('Chair')
+                       for m in data['cm'].get(code,[]))
+        book['pendingCommittees']=any(sum(updated(k) for k in chairs if k.startswith(c))<2 for c in 'HS')
+    return book
 
 def load(k):
     raw=(cache/k).read_bytes() if cache else fetch(URLS[k])

@@ -142,6 +142,7 @@ def update_senate(db,now):
 
 def history_panel(db):
     db.pop('bills119',None)
+    db['positions']=json.loads((ROOT/'src/techpositions.json').read_text('utf8'))
     db.update(json.loads((ROOT/'src/history.json').read_text('utf8')))
     # Keep the universe and the scoring subset separate, keyed by the official record.
     records=json.loads((ROOT/'src/techvotes.json').read_text('utf8'))
