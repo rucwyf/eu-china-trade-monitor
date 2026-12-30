@@ -1,3 +1,41 @@
+// Keep the historical electorate separate from the live disclosure/legislation roster.
+function congressBook(term){
+ const b=window.PEOPLE;
+ return b.alternate?.congress===+term?b.alternate:b;
+}
+function congressMenu(id,selected){
+ const el=$(id),b=window.PEOPLE;
+ el.replaceChildren();
+ for(const book of [b,b.alternate].filter(Boolean).sort((a,b)=>b.congress-a.congress)){
+  const label=book.preview?'预编名单':book===b?'在任':'历史快照';
+  option(id,book.congress,'第 '+book.congress+' 届 · '+label);
+ }
+ if(selected)el.value=String(congressBook(selected).congress);
+}
+function congressCohorts(term){
+ const groups=new Map();
+ if(+term!==120||congressBook(119).congress!==119)return groups;
+ const prior=new Map(congressBook(119).rows.map(x=>[x.id,x.role]));
+ for(const x of congressBook(term).rows){
+  if(x.role==='州长')continue;
+  const role=prior.get(x.id);
+  groups.set(x.id,!role?'新增':role!==x.role?'转院':'留任');
+ }
+ return groups;
+}
+function congressNote(book){
+ const cohort=book.congress===120?'新增含往届回归，转院单列，均与第 119 届名册对照。':'';
+ return (book.preview?'第 120 届将于 2027 年 1 月 3 日开会。按选举结果及未改选席位统计，莫里森暂列众院 MN03，明尼苏达、田纳西两州参院后续接替待更新。':'')+cohort;
+}
+function scoreMember(pool,x,domain){
+ const votes=scoredVotes(pool,x.id),n=votes.length;
+ let y=0,w=0,s=0;
+ for(const v of votes){
+  const t=domain&&v[2]===domain?2:1,support=v[9]<0?1-v[4][x.id]:v[4][x.id];
+  y+=support;w+=t;s+=t*support;
+ }
+ return {x,n,y,votes,hawk:n?Math.round(100*y/n):null,score:n?Math.round(100*(s+1)/(w+2)):null};
+}
 function voteSource(url){
  if(/\.senate\.gov\/|CHRG-\d+shrg|CRPT-\d+srpt|\/senate-(bill|joint)/.test(url))return '参院';
  if(/\.house\.gov\/|CHRG-\d+hhrg|CRPT-\d+hrpt|\/house-(bill|joint)/.test(url))return '众院';

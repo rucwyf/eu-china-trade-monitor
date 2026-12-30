@@ -18,6 +18,7 @@ const signed=n=>n>0?'+'+n:String(n);
 function assessment(x){
  const db=window.LAWBOOK;
  if(!db?.bills?.china)return null;
+ if(x.last)x=congressBook(db.bills.congress).rows.find(m=>m.id===x.id)||x;
  const {actions,ep,profiles}=chinaIndex(db);
  if(profiles.has(x.id))return profiles.get(x.id);
  const evidence=[];

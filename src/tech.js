@@ -40,34 +40,55 @@ function controlView(a){
 }
 /*ballots.js*/
 function hawkView(a,bills){
- const members=window.PEOPLE.rows.filter(x=>['众议员','参议员'].includes(x.role));
+ const params=new URLSearchParams(location.search),person=params.get('person');
  const plans=bills.filter(b=>b.code.length===2&&!['已成法','未通过或终止'].includes(b.r[3]));
- $('hawk').innerHTML='<div class="panel"><h3>过往表决与潜在政策支持</h3><div class="tool"><select id="hMode" aria-label="计分范围"><option value="base">默认 · 全院与委员会</option><option value="floor">仅全院政策表决</option><option value="wide">扩展 · 含间接与程序信号</option></select><select id="hPlan"  aria-label="拟议政策"><option value="">全部科技管制政策</option></select></div><p id="hExplain"></p><div id="hStats"></div><p id="vNote"></p><details><summary>查看投票样本及算法</summary><p>鹰派指数 = 100 × 支持票 / 有效票。默认计入政策方向可判读的全院表决，以及委员会是否报出法案的点名表决。包含以外国对手为对象的限制、外资审查、拨款条件、谈判指示和预算修正案等代理指标。同人同案优先全院票。扩展模式加入间接和程序信号，搁置动议按反向计分。缺席、未表态、仅供记录的代理票和口头表决不计分。</p><p>倾向分 = 100 ×（加权支持 + 1）/（加权有效 + 2），同领域权重 2，其他为 1。无票不估计。跨届按议员身份合并，不能解读为通过概率。参院样本仍少，尤其是未参加相关委员会的议员。</p></details></div>'+
+ $('hawk').innerHTML='<div class="panel"><h3>过往表决与潜在政策支持</h3><div class="tool"><select id="hTerm" aria-label="国会届次"></select><select id="hCohort" aria-label="议员变动"><option value="">全部议员</option><option>新增</option><option>转院</option><option>留任</option></select><select id="hMode" aria-label="计分范围"><option value="base">默认 · 全院与委员会</option><option value="floor">仅全院政策表决</option><option value="wide">扩展 · 含间接与程序信号</option></select><select id="hPlan"  aria-label="拟议政策"><option value="">全部科技管制政策</option></select></div><p id="hRoster"></p><p id="hExplain"></p><div id="hStats"></div><p id="hCoverage"></p><p id="vNote"></p><details><summary>查看投票样本及算法</summary><p>鹰派指数 = 100 × 支持票 / 有效票。默认计入政策方向可判读的全院表决，以及委员会是否报出法案的点名表决。包含以外国对手为对象的限制、外资审查、拨款条件、谈判指示和预算修正案等代理指标。同人同案优先全院票。扩展模式加入间接和程序信号，搁置动议按反向计分。缺席、未表态、仅供记录的代理票和口头表决不计分。</p><p>倾向分 = 100 ×（加权支持 + 1）/（加权有效 + 2），同领域权重 2，其他为 1。无票不估计。跨届按议员身份合并，不能解读为通过概率。参院样本仍少，尤其是未参加相关委员会的议员。</p></details></div>'+
  '<div class="panel"><div class="tool"><input id="hQ" placeholder="议员姓名、州或选区"><select id="hRole"><option value="">两院</option><option>众议员</option><option>参议员</option></select><select id="hParty"><option value="">全部党派</option><option value="D">民主党</option><option value="R">共和党</option><option value="I">独立人士</option></select><select id="hMin"><option value="0">全部样本</option><option value="1">至少 1 票</option><option value="2">至少 2 票</option><option value="3">至少 3 票</option></select></div><div id="hRows"></div></div>'+
  '<div class="panel"><h3>逐票核对 · 哪些表决进入指数？</h3><p>原 83 次关联记名表决由法案号匹配。复核后，12 次计入默认指数，39 次是程序表决，20 次是综合法案，9 次非专项，3 次仅作间接信号。原指数的 13 次中有 10 次来自此表，其余 3 次是另查的参院决议和修正案。复核新增两项众院政策票，涉及中国物流平台和电信设备。另补查委员会、修正案及综合法案。新票需核实方向后计分。</p><div class="tool"><select id="vScope"><option value="">全部核对记录</option><option value="old">原 83 次关联表决</option><option value="prev">原指数 13 次</option><option value="core">现默认计分</option><option value="out">默认排除</option></select><select id="vHouse"><option value="">两院</option><option>参院</option><option>众院</option></select><select id="vGroup"><option value="">全部分类</option></select><input type="search" id="vSearch" placeholder="年份、法案号或表决事项"></div><p id="vSize"></p><div id="vRows"></div></div>';
  voteAudit(a);
  for(const b of plans)option('hPlan',b.r[0],b.r[0]+' · '+b.code[1]);
  function draw(){
+  const book=congressBook($('hTerm').value),cohorts=congressCohorts(book.congress);
+  const members=book.rows.filter(x=>['众议员','参议员'].includes(x.role));
+  $('hCohort').hidden=!cohorts.size;
+  if(!cohorts.size)$('hCohort').value='';
   const pool=ballotPool(a,$('hMode').value),sen=pool.filter(v=>v[6]==='参院').length;
+  $('asof').textContent='第 '+book.congress+' 届 · '+(book.preview?'预编名单':'名册')+'核对 '+book.checked+'　·　最新计分表决 '+(pool[0]?.[0]||'无');
+  $('hRoster').textContent=congressNote(book)+' 仅统计有表决权的两院议员，按本人历史记录跨届、跨院计分。无票不估计，不沿用前任选区得分。';
   $('vNote').textContent='计分范围共 '+pool.length+' 次 · 参院 '+sen+' 次 · 众院 '+(pool.length-sen)+' 次。参院委员会表决只覆盖委员。页面下方可核对完整表决库。';
   const plan=plans.find(b=>b.r[0]===$('hPlan').value),q=$('hQ').value.trim().toLowerCase();
   const domain=!plan?'':/软件|应用程序/.test(plan.code[1])?'软件':/采购|光收发器|电脑/.test(plan.code[1])?'设备':'';
   $('hExplain').textContent=plan?plan.code[1]+'。'+(domain?'提高'+domain+'类表决的权重。':'无同领域直接投票，沿用一般科技管制倾向。'):'选择一项拟议政策查看议员支持倾向。点开议员可核对每张票。';
   const rows=[];
   for(const x of members){
+   if($('hCohort').value&&cohorts.get(x.id)!==$('hCohort').value)continue;
    if($('hRole').value&&x.role!==$('hRole').value||$('hParty').value&&x.party!==$('hParty').value||![x.name,x.zh,x.alias,x.code,x.area].join(' ').toLowerCase().includes(q))continue;
-   const votes=scoredVotes(pool,x.id),n=votes.length;
-   if(n<+$('hMin').value)continue;
-   let y=0,w=0,s=0;
-   for(const v of votes){const t=v[2]===domain?2:1;const support=v[9]<0?1-v[4][x.id]:v[4][x.id];y+=support;w+=t;s+=t*support}
-   rows.push({x,n,y,votes,hawk:n?Math.round(100*y/n):null,score:n?Math.round(100*(s+1)/(w+2)):null,role:plan?.r[6].some(p=>p[3]===x.id)?'主提':plan?.sign[x.id]?'联署':'—'});
+   const result=scoreMember(pool,x,domain);
+   if(result.n<+$('hMin').value)continue;
+   rows.push({...result,role:plan?.r[6].some(p=>p[3]===x.id)?'主提':plan?.sign[x.id]?'联署':'—'});
   }
   rows.sort((a,b)=>(b.score??-1)-(a.score??-1)||b.n-a.n);
-  $('hStats').innerHTML=nums([['当前议员',rows.length],['有投票样本',rows.filter(r=>r.n).length],['仅一票',rows.filter(r=>r.n===1).length],['无可比票',rows.filter(r=>!r.n).length]]);
-  table('hRows',['议员','党派 / 选区','支持 / 反对','鹰派指数','支持倾向分','所选提案'],rows,r=>['<b>'+esc(r.x.zh||r.x.name)+'</b><small>'+esc(r.x.name)+'</small>',esc((partyText[r.x.party]||r.x.party)+' · '+r.x.code),r.n?r.y+' / '+(r.n-r.y):'无样本',r.hawk??'—',r.score??'—',r.role],r=>modal(r.x.zh||r.x.name,'<div class="uDetail"><h3>逐票依据</h3>'+pool.map(v=>'<p>'+v[0]+' · '+v[6]+' · '+v[5]+' · '+(['反对','赞成'][v[4][r.x.id]]||(v[10].includes(r.x.id)?'代理票 · 不计':'无有效票'))+(v[4][r.x.id]!=null&&!r.votes.includes(v)?' · 已采用全院票':'')+'　'+link(v[3],v[1])+'</p>').join('')+(plan?'<p>'+link('?bill='+encodeURIComponent(plan.r[0])+'#laws-us',plan.r[0]+' '+plan.code[1])+' · '+r.role+'</p>':'')+'</div>'));
+  const covered=rows.filter(r=>r.n);
+  const avg=covered.length?(covered.reduce((s,r)=>s+100*r.y/r.n,0)/covered.length).toFixed(1):'—';
+  $('hStats').innerHTML=nums([['筛选议员',rows.length],['有投票样本',covered.length],['仅一票',rows.filter(r=>r.n===1).length],['无可比票',rows.length-covered.length],['人均鹰派指数',avg]]);
+  const breakdown=['众议员','参议员'];
+  if(cohorts.size&&!$('hCohort').value)breakdown.push('新增','转院');
+  $('hCoverage').textContent=breakdown.map(role=>{
+   const group=rows.filter(r=>r.x.role===role||cohorts.get(r.x.id)===role);
+   return group.length?role+'有样本 '+group.filter(r=>r.n).length+' / '+group.length+' 人':'';
+  }).filter(Boolean).concat('均值仅含有票议员，每人等权。两院表决议题不同，宜分院查看。').join('　·　');
+  table('hRows',['议员','党派 / 选区','支持 / 反对','鹰派指数','支持倾向分','所选提案'],rows,r=>['<b>'+esc(r.x.zh||r.x.name)+'</b><small>'+esc(r.x.name)+'</small><small>'+esc([r.x.role,cohorts.get(r.x.id)].filter(Boolean).join(' · '))+'</small>',esc((partyText[r.x.party]||r.x.party)+' · '+r.x.code),r.n?r.y+' / '+(r.n-r.y):'无样本',r.hawk??'—',r.score??'—',r.role],r=>modal(r.x.zh||r.x.name,'<div class="uDetail"><h3>逐票依据</h3>'+(r.n?'':'<p>该议员在当前口径下没有可比票，不估计立场。</p>')+pool.map(v=>'<p>'+v[0]+' · '+v[6]+' · '+v[5]+' · '+(['反对','赞成'][v[4][r.x.id]]||(v[10].includes(r.x.id)?'代理票 · 不计':'无有效票'))+(v[4][r.x.id]!=null&&!r.votes.includes(v)?' · 已采用全院票':'')+'　'+link(v[3],v[1])+'</p>').join('')+(plan?'<p>'+link('?bill='+encodeURIComponent(plan.r[0])+'#laws-us',plan.r[0]+' '+plan.code[1])+' · '+r.role+'</p>':'')+'</div>'));
  }
- const directMember=members.find(x=>x.id===new URLSearchParams(location.search).get('person'));if(directMember)$('hQ').value=directMember.name;
- for(const k of ['hMode','hPlan','hQ','hParty','hMin','hRole'])$(k).oninput=draw;draw();
+ congressMenu('hTerm',params.get('congress'));
+ if(person){
+  let direct=congressBook($('hTerm').value).rows.find(x=>x.id===person);
+  if(!direct){
+   const book=[window.PEOPLE,window.PEOPLE.alternate].find(b=>b?.rows.some(x=>x.id===person));
+   if(book){$('hTerm').value=book.congress;direct=book.rows.find(x=>x.id===person)}
+  }
+  if(direct)$('hQ').value=direct.name;
+ }
+ for(const k of ['hTerm','hCohort','hMode','hPlan','hQ','hParty','hMin','hRole'])$(k).oninput=draw;draw();
 }
 function techEvents(a){
  const weights={'听证会':1,'调查函':1,'调查报告':2,'立法监督':2,'传票':3};

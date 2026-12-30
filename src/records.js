@@ -48,6 +48,7 @@ async function showRecords(root,x){
  try{
   await loadBallots();
   const db=window.LAWBOOK,idx=recordIndex(db),euro=!!x.mep,delegate=x.role==='非投票代表';
+  if(!euro)x=congressBook(db.bills.congress).rows.find(m=>m.id===x.id)||x;
   const bills=[...(euro?idx.reports.get(fullKey(x.name)):idx.proposals.get(x.id))||[]].sort((a,b)=>(b[5]||b[4]).localeCompare(a[5]||a[4]));
   const votes=delegate?[]:personalRolls(x,db,idx);
   const scope=euro?'欧洲议会在跟踪程序中的报告员职责，不等同于提出法案。个人票仅列已核对的全会点名表决。 '+lawView.epCredit():

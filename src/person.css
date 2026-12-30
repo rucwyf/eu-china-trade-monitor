@@ -6,6 +6,8 @@
 .nextCard b,.nextLabel{color:#00695e}
 .nextCard small,#pFoot,.personInfo small{color:#52697e;line-height:1.7}
 .nextLabel{font-weight:600;font-size:12px;display:block;margin:6px 0 2px}
+#pCongress:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;margin-bottom:12px;font-size:14px}
+#pScope{flex:1 1 320px;color:#52697e;font-size:13px;line-height:1.6}
 #pStats{display:flex;margin:0 0 16px;padding:14px 0;overflow:auto}
 #pStats button{flex:1;min-width:105px;text-align:left;padding:4px 18px;font-size:13px;border:0;border-left:1px solid var(--line);border-radius:0;color:#536c80}
 #pStats button:first-child{border:0}

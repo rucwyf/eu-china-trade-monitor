@@ -9,8 +9,10 @@ function voteIndex(z,votes){
   for(const [key,v] of Object.entries(votes.rolls))for(const bucket of v.ballots||[])for(const id of bucket)ids[key[0]].add(id);
   chamberLists.set(votes,ids);
  }
+ const members=congressBook(votes.congress).rows;
+ if(!members.some(m=>m.id===z.id&&m.role===z.role))return -1;
  const chamber=z.role==='参议员'?'S':'H',key=normal(z.last),st=z.code.slice(0,2);
- if(!key||all.filter(a=>a.role===z.role&&a.code.startsWith(st)&&normal(a.last)===key).length!==1)return -1;
+ if(!key||members.filter(a=>a.role===z.role&&a.code.startsWith(st)&&normal(a.last)===key).length!==1)return -1;
  const ids=[];
  for(const id of chamberLists.get(votes)[chamber]){
   const [n,p,state]=votes.members[id];
@@ -27,7 +29,7 @@ function voteIndex(z,votes){
  return ids.length===1?ids[0]:-1;
 }
 function comparePanel(x,from){
- const choices=all.filter(y=>y!==x&&x.role===y.role).sort((a,b)=>a.name.localeCompare(b.name));
+ const choices=rosterFor(x).filter(y=>y!==x&&x.role===y.role).sort((a,b)=>a.name.localeCompare(b.name));
  if(!['众议员','参议员'].includes(x.role))return '';
  return '<h3>同院表决对比</h3><select aria-label="选择同院议员" class="compareWith"><option value="">选择一名议员…</option>'+choices.map(y=>'<option value="'+esc(y.id)+'" '+(from===y?'selected':'')+'>'+esc(heading(y)+' · '+y.name+' · '+y.code+' · '+party(y))+'</option>').join('')+'</select><div class="compareResult"></div>';
 }
@@ -36,7 +38,7 @@ function bindCompare(x){
  if(!sel)return;
  const box=sel.nextElementSibling;
  sel.onchange=async()=>{
-  const y=all.find(v=>v.id===sel.value);
+  const y=rosterFor(x).find(v=>v.id===sel.value);
   if(!y){box.textContent='';return}
   box.textContent='正在核对点名表决…';
   try{await loadBallots()}catch{box.textContent='表决数据暂不可用。';return}

@@ -1,5 +1,5 @@
 """Join current officeholders to public records. Never export contact fields."""
-import argparse,json,re,unicodedata
+import argparse,csv,json,re,unicodedata
 from pathlib import Path
 from datetime import datetime,timedelta,timezone
 from urllib.parse import urljoin
@@ -77,6 +77,73 @@ def localize(rows):
             r.update(zh=zh,bio=bio)
         else:print('Translation pending:',r['id'],r['name'])
 
+ELECTION_SOURCES={
+    '众院书记员名单':'https://clerk.house.gov/member_info/UTTD-120.pdf',
+    '参院当选名单':'https://www.dailypress.senate.gov/2027-senators-elect/',
+    '两院名单核对':'https://www.brynodc.com/congress/120/members',
+    '第120届名册':'https://en.wikipedia.org/wiki/120th_United_States_Congress',
+    '新成员履历':'https://en.wikipedia.org/wiki/List_of_new_members_of_the_120th_United_States_Congress',
+    '明尼苏达州接任安排':'https://dfl.org/governor-elect-klobuchar-appoints-congresswoman-kelly-morrison-to-u-s-senate-seat/'
+}
+
+def election_roster():
+    with Path(__file__).with_name('congress120.tsv').open(encoding='utf8') as f:
+        return list(csv.DictReader((line for line in f if not line.startswith('#')),delimiter='\t'))
+
+def add_congress(book,previous):
+    # Keep the live roster untouched for filings, roll calls and passage models.
+    term=book['congress']
+    election=election_roster()
+    if term==119:
+        known={x['id']:x for x in previous.get('rows',[])+book['rows']}
+        labels={line.split('\t')[0]:line.split('\t')[2:] for line in
+                Path(__file__).with_name('us-names.tsv').read_text('utf8').splitlines()
+                if line and not line.startswith('#')}
+        rows=[]
+        for entry in election:
+            code,uid,name=entry['code'],entry['bioguide'],entry['name']
+            st=code[:2]
+            role='参议员' if len(code)==2 else '众议员' if st in list(STATES)[:50] else '非投票代表'
+            old=known.get(uid)
+            if old and old['code'][:2]!=st:raise ValueError(name)
+            zh,bio=labels.get(uid,(entry['zh'],entry['bio']))
+            if not old and not zh:raise ValueError('Missing profile '+name)
+            # Never transfer a predecessor's votes or committee assignments by seat.
+            row=dict(old or {},id=uid or 'elect120-'+code+'-'+norm(name),
+                     role=role,code=code,area=STATES[st],party=entry['party'],groups=[],
+                     wiki='https://en.wikipedia.org/wiki/'+entry['wiki'])
+            if not old:
+                row.update(name=name,zh=zh,bio=bio,last=name.split()[-1],
+                           since='2027-01-03',history=[],prior='',alias='',
+                           url='https://bioguide.congress.gov/search/bio/'+uid if uid else
+                           ELECTION_SOURCES['参院当选名单' if len(code)==2 else '众院书记员名单'])
+            elif name!=old['name'] and not old.get('alias'):row['alias']=name
+            row['history']=[s.replace('在任','2027') for s in row['history']]+[
+                f"第120届 · {code} · {role}（预编名册）"]
+            rows.append(row)
+        if (len({x['id'] for x in rows})!=541 or len(rows)!=541 or
+            {k:sum(x['role']==k for x in rows) for k in ('参议员','众议员','非投票代表')}!=
+            {'参议员':100,'众议员':435,'非投票代表':6}):raise ValueError('Invalid election roster')
+        book['alternate']=dict(congress=120,rows=rows,checked='2026-12-30',preview=True,
+                               sources=ELECTION_SOURCES,vacant=[])
+    elif term==120:
+        if previous and previous.get('congress',119)==119:
+            book['alternate']=dict(congress=119,checked=previous['checked'],vacant=previous['vacant'],
+                rows=[x for x in previous['rows'] if x['role']!='州长'],sources={})
+        elif 'alternate' in previous:book['alternate']=previous['alternate']
+        # Match first-time members to their official IDs only after the switchover.
+        for x in book['rows']:
+            if x.get('zh') or x['role']=='州长':continue
+            def matches(e):
+                if e['bioguide']:return e['bioguide']==x['id']
+                if e['code']!=x['code']:return False
+                parts=norm(e['name'].split()[0]),norm(e['name'].split()[-1])
+                return any(norm(e['name'])==norm(a) or
+                           (norm(a).startswith(parts[0]) and norm(a).endswith(parts[1]))
+                           for a in (x['name'],x.get('alias','')))
+            hits=[e for e in election if e['zh'] and matches(e)]
+            if len(hits)==1:x.update(zh=hits[0]['zh'],bio=hits[0]['bio'])
+
 def us(data):
     house=ET.fromstring(data['house'])
     senators=ET.fromstring(data['sen'])
@@ -138,6 +205,13 @@ def us(data):
                 groups=[['HS'+n.get('comcode','')[:2],n.get('leadership','')] for n in m.findall('committee-assignments/committee') if 'HS'+n.get('comcode','')[:2] in com] or groups
             rows.append(dict(last=last,id=id,since=periods[-1][2] if periods else "",role=role,name=name,alias=alias,area=STATES[state],code=seat,party=party,history=history,prior=prior,edu=edu,groups=groups,url='https://bioguide.congress.gov/search/bio/'+id,wiki=url))
     links={txt(a).split(' Gov. ')[0]:a.get('href') for a in data['nga'].xpath('//a[contains(.," Gov. ")]')}
+    # During a rollover either chamber's feed may lag the other.
+    congress=int(house.findtext('title-info/congress-num'))
+    if congress==120:
+        expected={e['bioguide'] for e in election_roster() if len(e['code'])==2 and e['bioguide']}
+        seated={r['id'] for r in rows if r['role']=='参议员'}
+        if len(expected-seated)>4 and datetime.now().date().isoformat()<'2027-01-15':
+            raise ValueError('Senate roster has not yet switched to the 120th Congress')
     assert len(links)>=50 and len(rows)+len(vacant)==541
     for r in gov:
         state=txt(r[0]).split(' (')[0]
@@ -145,7 +219,7 @@ def us(data):
         rows.append(dict(id='gov'+k,role='州长',name=txt(r[2]),area=STATES[k],code=k,party=txt(r[4])[0],history=[txt(r[7])+' 起任州长'],prior=split(r[6]),url=links[state],wiki=wiki(r[2])))
     assert len({r['id'] for r in rows})==len(rows)
     localize(rows)
-    return dict(rows=rows,committees=com,vacant=vacant,houseDate=house.get('publish-date'))
+    return dict(congress=congress,rows=rows,committees=com,vacant=vacant,houseDate=house.get('publish-date'))
 
 def load(k):
     raw=(cache/k).read_bytes() if cache else fetch(URLS[k])
@@ -198,6 +272,7 @@ if __name__=='__main__':
     cache=parser.parse_args().cache
     with ThreadPoolExecutor(5) as pool:data=dict(zip(URLS,pool.map(load,URLS)))
     book=us(data)
+    add_congress(book,json.loads(TARGET.read_text('utf8')) if TARGET.exists() else {})
     book['eu']=europe(data)
     from votes import EP_MEMBERS
     for r in book['eu']:
