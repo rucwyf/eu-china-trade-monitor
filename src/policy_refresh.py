@@ -17,13 +17,13 @@ def apply(root):
         db['bills'].insert(0,[policy['billDate'],'S. 6088','Export Controls Modernization Act of 2026','R',
            policy['billURL'],'119s6088',True,'integrated circuits, export controls','Tom Cotton',
            False,True,'License requirements for covered integrated circuits'])
+    import admin_feed
+    admin_feed.materialize(db,policy)
     known={r[3] for r in policy['events']}
     for r in db['fr']:
         if r[3]=='2026-26009':r[1]='清单新增'
-        if r[3] in known or r[0]<=policy['review']:continue
-        if r[1]=='清单新增' and len(r)>6 and r[6]:
-            kind='uvl' if 'unverified list' in r[2].lower() and 'entity list' not in r[2].lower() else 'el'
-            policy['events'].append([r[6],kind,r[2],r[3],r[5]])
+        if r[3] not in known and r[0]>policy['review']:
+            policy['notes'].setdefault(r[3],[r[0],r[2],'BIS 目录待核实'])
     previous=db.get('policy',{}).get('extraBills',[])
     saved={r[5]:r for r in previous+book.get('tech',[]) if r[5] not in keys and r[5]!='119s6088'}
     policy['extraBills']=list(saved.values())

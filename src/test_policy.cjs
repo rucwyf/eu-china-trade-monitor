@@ -64,7 +64,19 @@ const data=ctx.plPanel(db,3);
 assert.equal(data.rows[0].month,'2018-03');
 assert.equal(new Set(db.policy.events.map(e=>e[1]+':'+e[3])).size,db.policy.events.length);
 assert.equal(db.policy.events.find(e=>e[3]==='2026-26009')[0],'2026-12-18');
-for(const r of data.rows)for(const score of [r.E,r.Y,r.P,r.Q]) assert(score>=0&&score<=100);
+const gross=ctx.plPanel(db,3,true);
+assert(data.rows.some(r=>r.Y<0));
+for(const [i,r] of data.rows.entries()){
+ for(const score of [r.E,r.P,r.Q])assert(score>=0&&score<=100);
+ assert(r.Y>=-100&&r.Y<=100);
+ assert.equal(r.scores[1],r.split[0]+r.split[1]);
+ assert.equal(gross.rows[i].scores[1],r.split[0]);
+ assert.equal(gross.rows[i].E,r.E);
+ assert(r.split[1]<=0);
+}
+assert.equal(data.raw.flatMap(r=>r.events).filter(e=>e.ref==='2024-24562').reduce((s,e)=>s+e.w,0),0);
+assert(data.raw.every(r=>r.events.every(e=>e.day<='2026-12-19')));
+assert(!data.raw.some(r=>r.events.some(e=>e.ref==='2026-26331')));
 for(const h of [1,3,6]){
  const result=ctx.plGap(data,panel,h,false,3);
  assert.equal(result.obs.length,result.yes.n+result.no.n);

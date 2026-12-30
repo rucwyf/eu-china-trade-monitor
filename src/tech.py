@@ -166,7 +166,14 @@ def main(seed):
         except Exception as e:
             print(k,e);db['failed'].append(k)
             if not db.get(k):raise
-    if not seed:update_senate(db,now)
+    if not seed:
+        import admin_feed
+        try:
+            if admin_feed.refresh(db)['failed']:db['failed'].append('adminFeed')
+        except Exception as exc:
+            print('Federal Register refresh error',exc)
+            db['failed'].append('adminFeed')
+        update_senate(db,now)
     target.write_text(json.dumps(db,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')+'\n','utf8',newline='\n')
     if db['failed']:sys.exit(1)
 if __name__=='__main__':main('--seed' in sys.argv)

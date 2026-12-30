@@ -24,10 +24,12 @@ function plPca(rows){
  const eig=a[best][best],share=eig/(plSum(ids.map(j=>a[j][j]))||1);
  return {weights,share,score:r=>plSum(z(r).map((x,j)=>weights[j]*x))/Math.sqrt(eig||1)};
 }
-function plPanel(a,span){
+function plPanel(a,span,gross=false){
+ const cutoff=window.LAWBOOK.checkedBJ.slice(0,10);
  const all=monthsTech(a,1),spec=a.policy;
  const byMonth=new Map(all.map(r=>[r.month,[]]));
  function push(day,k,title,ref,url,mul=1){
+  if(day>cutoff)return;
   const [label,w]=spec.formula[k];
   byMonth.get(day.slice(0,7))?.push({day,k,title,ref,url,label,w:w*mul});
  }
@@ -36,7 +38,7 @@ function plPanel(a,span){
   if(e.kind==='限制性提案')push(e.day,'bill',e.title,e.kind,e.url);
   if(e.w&&e.p!==undefined)push(e.day,'watch',e.title,e.kind,e.url,e.w);
  }
- const parts=[['bill','watch','eo','proposal'],['el','uvl','rule']];
+ const parts=[['bill','watch','eo','proposal'],['el','uvl','rule',...gross?[]:['del','meu','unverify','relief','delay','carve']]];
  const raw=all.map(r=>{
   const events=byMonth.get(r.month).sort((a,b)=>b.day.localeCompare(a.day)),count={},points=[0,0];
   for(const e of events){
@@ -45,43 +47,53 @@ function plPanel(a,span){
    count[key]=(count[key]||0)+1;
    points[side]+=e.w;
   }
-  return {month:r.month,events,count,points,partial:r.partial};
+  const pos=plSum(events.filter(e=>['el','uvl','rule'].includes(e.k)).map(e=>e.w));
+  const neg=plSum(events.filter(e=>e.w<0).map(e=>e.w));
+  const units=(count.el||0)+(count.uvl||0)+(count.rule||0)-(gross?0:events.filter(e=>e.w<0).length);
+  return {month:r.month,events,count,points,partial:r.partial,pos,neg,units};
  });
  const rows=[];
  for(let i=span-1;i<raw.length;i++){
   const win=raw.slice(i+1-span,i+1),r=raw[i];
   const features=parts.map(keys=>keys.map(k=>plSum(win.map(t=>t.count[k]||0))));
   const scores=parts.map((_,j)=>plSum(win.map(t=>t.points[j])));
-  rows.push({...r,features,scores,events:win.flatMap(t=>t.events).sort((a,b)=>b.day.localeCompare(a.day))});
+  const split=['pos','neg','units'].map(k=>plSum(win.map(t=>t[k])));
+  rows.push({...r,features,scores,split,events:win.flatMap(t=>t.events).sort((a,b)=>b.day.localeCompare(a.day))});
  }
  const train=rows.filter(r=>r.month<'2023-01'&&!r.partial);
  const pcs=parts.map((_,i)=>plPca(train.map(r=>r.features[i])));
- const scale=parts.map((_,i)=>plMean(train.map(r=>r.scores[i]))||1);
+ // Hold denominator fixed across gross/net displays, even when net activity is zero.
+ const scale=[plMean(train.map(r=>r.scores[0]))||1,plMean(train.map(r=>r.split[0]))||1];
+ // Orient the administration PC to positive covariance with the signed policy series.
+ const center=plMean(train.map(r=>r.scores[1]));
+ if(plSum(train.map(r=>(r.scores[1]-center)*pcs[1].score(r.features[1])))<0){
+  const pc=pcs[1];pcs[1]={share:pc.share,weights:pc.weights.map(x=>-x),score:r=>-pc.score(r)};
+ }
  for(const r of rows){
-  [r.E,r.Y]=r.scores.map((v,j)=>100*v/(v+scale[j]));
+  [r.E,r.Y]=r.scores.map((v,j)=>100*v/(Math.abs(v)+scale[j]));
   [r.P,r.Q]=pcs.map((model,j)=>50+50*Math.tanh(model.score(r.features[j])/2));
  }
- return {parts,raw,rows,pcs,scale};
+ return {parts,raw,rows,pcs,scale,gross};
 }
 // Expanding OLS, train on windows fully observed at each origin, compare to own history.
-function plPredict(rows,h,span,equal=false){
+function plPredict(rows,h,span,equal=false,gross=false){
  const xs=rows.filter(r=>!r.partial),obs=[],test=[];
  for(let t=0;t+h<xs.length;t++){
-  const now=xs[t],y=plMean(xs.slice(t+1,t+h+1).map(r=>equal?plSum([r.count.el||0,r.count.uvl||0,r.count.rule||0]):r.points[1]));
-  obs.push({a:now.scores[1],E:now.E,P:now.P,y});
+  const now=xs[t],y=plMean(xs.slice(t+1,t+h+1).map(r=>equal?r.units:r.points[1]));
+  obs.push({a:equal?now.split[2]:now.scores[1],E:now.E,P:now.P,y});
   if(now.month<'2023-01')continue;
   const train=obs.slice(0,t-h+1);
   function forecast(key){
    const mean=f=>plMean(train.map(f)),y0=mean(r=>r.y),a0=mean(r=>r.a);
    const aa=mean(r=>(r.a-a0)**2),ay=mean(r=>(r.a-a0)*(r.y-y0));
-   let fit=y0+(now.scores[1]-a0)*ay/(aa||1);
+   let fit=y0+(obs[t].a-a0)*ay/(aa||1);
    if(key){
     const b0=mean(r=>r[key]),slope=mean(r=>(r.a-a0)*(r[key]-b0))/(aa||1);
     const residual=r=>r[key]-b0-slope*(r.a-a0);
     const bb=mean(r=>residual(r)**2);
     if(bb>1e-9)fit+=residual(obs[t])*mean(r=>residual(r)*(r.y-y0))/bb;
    }
-   return Math.max(fit,0);
+   return gross?Math.max(fit,0):fit;
   }
   test.push(['','E','P'].map(k=>(y-forecast(k))**2));
  }
@@ -105,7 +117,7 @@ function plGap(panel,series,h,absolute,span){
   const strength=rs=>plMean(rs.map(x=>x.points[1]));
   const lists=plSum(future.map(x=>(x.count.el||0)+(x.count.uvl||0)));
   obs.push({month:r.month,prevC:b.C,prevA:b.A,old:b.gap,gap:r.gap,dc,da,driver,up,reverse,pre:strength(before),post:strength(future),
-   lists,rules:plSum(future.map(x=>x.count.rule||0)),enter:r.raw.filter(e=>e.kind==='清单新增').length,
+   pos:plMean(future.map(x=>x.pos)),neg:plMean(future.map(x=>x.neg)),lists,rules:plSum(future.map(x=>x.count.rule||0)),enter:r.raw.filter(e=>e.kind==='清单新增').length,
    exit:r.raw.filter(e=>e.kind==='清单新增').length+b.admin-r.admin,expired:xs[i-span].month});
  }
  const stats=fn=>{
@@ -115,7 +127,7 @@ function plGap(panel,series,h,absolute,span){
   const delta=avg(x=>x.post-x.pre);
   const within=hacTech(obs.map(x=>fn(x)?(x.post-x.pre-delta)/n:0),delta,Math.max(6,2*h,span),1);
   return {n,pre:avg(x=>x.pre),post:avg(x=>x.post),delta,within,
-   lists:avg(x=>x.lists),rules:avg(x=>x.rules),hit:avg(x=>+(x.post>0)),dc:avg(x=>x.dc),da:avg(x=>x.da)};
+   pos:avg(x=>x.pos),neg:avg(x=>x.neg),lists:avg(x=>x.lists),rules:avg(x=>x.rules),hit:avg(x=>+(x.post>0)),dc:avg(x=>x.dc),da:avg(x=>x.da)};
  };
  const yes=stats(x=>x.up),no=stats(x=>!x.up);
  function contrast(key){

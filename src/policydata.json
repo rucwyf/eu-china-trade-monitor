@@ -228,6 +228,13 @@
    "https://www.federalregister.gov/d/2018-01332"
   ],
   [
+   "2018-05-02",
+   "proposal",
+   "FCC 拟限制普遍服务基金购买存在国家安全风险的设备",
+   "2018-09090",
+   "https://www.federalregister.gov/d/2018-09090"
+  ],
+  [
    "2018-05-17",
    "uvl",
    "Revisions to the Unverified List (UVL)",
@@ -249,11 +256,39 @@
    "https://www.federalregister.gov/d/2018-18766"
   ],
   [
+   "2018-09-26",
+   "del",
+   "实体清单移出香港企业",
+   "2018-20954",
+   "https://www.federalregister.gov/d/2018-20954"
+  ],
+  [
    "2018-10-30",
    "el",
    "Addition of an Entity to the Entity List",
    "2018-23693",
    "https://www.federalregister.gov/d/2018-23693"
+  ],
+  [
+   "2018-11-10",
+   "rule",
+   "CFIUS 关键技术投资试点强制申报",
+   "2018-22182",
+   "https://www.federalregister.gov/d/2018-22182"
+  ],
+  [
+   "2018-11-19",
+   "advance",
+   "BIS 征询新兴技术出口管制",
+   "2018-25221",
+   "https://www.federalregister.gov/d/2018-25221"
+  ],
+  [
+   "2018-12-21",
+   "rule",
+   "国防采购中国军企特定受控物项禁令",
+   "2018-27558",
+   "https://www.federalregister.gov/d/2018-27558"
   ],
   [
    "2019-04-11",
@@ -284,11 +319,25 @@
    "https://www.federalregister.gov/d/2019-10616"
   ],
   [
+   "2019-05-20",
+   "carve",
+   "华为临时通用许可证放行有限交易",
+   "2019-10829",
+   "https://www.federalregister.gov/d/2019-10829"
+  ],
+  [
    "2019-06-24",
    "el",
    "Addition of Entities to the Entity List and Revision of an Entry on the Entity List",
    "2019-13245",
    "https://www.federalregister.gov/d/2019-13245"
+  ],
+  [
+   "2019-06-27",
+   "unverify",
+   "未经核实名单移出八家中国机构",
+   "2019-13639",
+   "https://www.federalregister.gov/d/2019-13639"
   ],
   [
    "2019-08-13",
@@ -305,11 +354,32 @@
    "https://www.federalregister.gov/d/2019-17409"
   ],
   [
+   "2019-08-14",
+   "del",
+   "实体清单移出中国等地实体",
+   "2019-17409",
+   "https://www.federalregister.gov/d/2019-17409"
+  ],
+  [
    "2019-08-19",
    "el",
    "Addition of Certain Entities to the Entity List and Revision of Entries on the Entity List",
    "2019-17921",
    "https://www.federalregister.gov/d/2019-17921"
+  ],
+  [
+   "2019-08-19",
+   "delay",
+   "延长华为临时通用许可证",
+   "2019-17920",
+   "https://www.federalregister.gov/d/2019-17920"
+  ],
+  [
+   "2019-09-24",
+   "proposal",
+   "CFIUS 拟将非控股关键技术投资等纳入审查",
+   "2019-20099",
+   "https://www.federalregister.gov/d/2019-20099"
   ],
   [
    "2019-10-09",
@@ -319,11 +389,67 @@
    "https://www.federalregister.gov/d/2019-22210"
   ],
   [
+   "2019-11-18",
+   "delay",
+   "再次延长华为临时通用许可证",
+   "2019-25189",
+   "https://www.federalregister.gov/d/2019-25189"
+  ],
+  [
    "2019-11-27",
    "proposal",
    "Securing the Information and Communications Technology and Services Supply Chain",
    "2019-25554",
    "https://www.federalregister.gov/d/2019-25554"
+  ],
+  [
+   "2019-12-13",
+   "rule",
+   "联邦采购指定电信设备及视频监控产品年度声明",
+   "2019-26579",
+   "https://www.federalregister.gov/d/2019-26579"
+  ],
+  [
+   "2019-12-31",
+   "rule",
+   "国防采购特定中俄防务电信设备限制",
+   "2019-27824",
+   "https://www.federalregister.gov/d/2019-27824"
+  ],
+  [
+   "2020-01-03",
+   "rule",
+   "FCC 禁止普遍服务基金采购指定高风险设备和服务",
+   "2019-27610",
+   "https://www.federalregister.gov/d/2019-27610"
+  ],
+  [
+   "2020-01-03",
+   "proposal",
+   "FCC 拟进一步处置高风险通信设备",
+   "2019-27646",
+   "https://www.federalregister.gov/d/2019-27646"
+  ],
+  [
+   "2020-02-13",
+   "rule",
+   "CFIUS 关键技术、基础设施及敏感数据投资审查扩围",
+   "2020-00188",
+   "https://www.federalregister.gov/d/2020-00188"
+  ],
+  [
+   "2020-02-13",
+   "delay",
+   "延长华为临时通用许可证",
+   "2020-03144",
+   "https://www.federalregister.gov/d/2020-03144"
+  ],
+  [
+   "2020-03-10",
+   "delay",
+   "延长华为临时通用许可证",
+   "2020-05190",
+   "https://www.federalregister.gov/d/2020-05190"
   ],
   [
    "2020-03-16",
@@ -333,11 +459,60 @@
    "https://www.federalregister.gov/d/2020-03157"
   ],
   [
+   "2020-04-04",
+   "eo",
+   "EO 13913 · 外资参与美国电信服务的国家安全审查委员会",
+   "2020-07530",
+   "https://www.federalregister.gov/d/2020-07530"
+  ],
+  [
+   "2020-04-28",
+   "proposal",
+   "BIS 拟收紧部分国家安全受控物项再出口例外",
+   "2020-07239",
+   "https://www.federalregister.gov/d/2020-07239"
+  ],
+  [
+   "2020-05-01",
+   "eo",
+   "EO 13920 · 限制外国对手参与美国大电网设备交易",
+   "2020-09695",
+   "https://www.federalregister.gov/d/2020-09695"
+  ],
+  [
+   "2020-05-05",
+   "advance",
+   "FCC 征求执行安全可信通信网络法建议",
+   "2020-08822",
+   "https://www.federalregister.gov/d/2020-08822"
+  ],
+  [
    "2020-05-15",
    "rule",
    "华为相关外国直接产品规则",
    "2020-10856",
    "https://www.federalregister.gov/d/2020-10856"
+  ],
+  [
+   "2020-05-15",
+   "delay",
+   "延长华为临时通用许可证",
+   "2020-10614",
+   "https://www.federalregister.gov/d/2020-10614"
+  ],
+  [
+   "2020-05-19",
+   "advance",
+   "FCC 征询含外资通信申请的行政审查",
+   "2020-09873",
+   "https://www.federalregister.gov/d/2020-09873"
+  ],
+  [
+   "2020-05-21",
+   "proposal",
+   "CFIUS 关键技术强制申报实施标准调整",
+   "2020-10034",
+   "https://www.federalregister.gov/d/2020-10034"
   ],
   [
    "2020-06-05",
@@ -354,11 +529,25 @@
    "https://www.federalregister.gov/d/2020-10869"
   ],
   [
+   "2020-06-18",
+   "carve",
+   "允许在标准制定中向华为及部分附属企业披露特定技术",
+   "2020-13093",
+   "https://www.federalregister.gov/d/2020-13093"
+  ],
+  [
    "2020-06-29",
    "rule",
    "对华军事最终用途及用户管制扩围",
    "2020-07241",
    "https://www.federalregister.gov/d/2020-07241"
+  ],
+  [
+   "2020-06-29",
+   "rule",
+   "取消民用最终用户 CIV 许可例外",
+   "2020-07240",
+   "https://www.federalregister.gov/d/2020-07240"
   ],
   [
    "2020-06-30",
@@ -403,6 +592,13 @@
    "https://www.federalregister.gov/d/2020-17700"
   ],
   [
+   "2020-08-10",
+   "proposal",
+   "FCC 拟细化通信供应链安全限制",
+   "2020-17223",
+   "https://www.federalregister.gov/d/2020-17223"
+  ],
+  [
    "2020-08-13",
    "rule",
    "联邦采购限制扩至使用指定电信设备或服务的承包商",
@@ -424,6 +620,13 @@
    "https://www.federalregister.gov/d/2020-18909"
   ],
   [
+   "2020-08-27",
+   "advance",
+   "BIS 征询基础技术出口管制",
+   "2020-18910",
+   "https://www.federalregister.gov/d/2020-18910"
+  ],
+  [
    "2020-09-22",
    "el",
    "Addition of Entities to the Entity List; Corrections to Certain Existing Entries on the Entity List",
@@ -436,6 +639,34 @@
    "Revisions to the Unverified List (UVL)",
    "2020-20012",
    "https://www.federalregister.gov/d/2020-20012"
+  ],
+  [
+   "2020-10-09",
+   "unverify",
+   "未经核实名单移出中国内地和香港等地对象",
+   "2020-20012",
+   "https://www.federalregister.gov/d/2020-20012"
+  ],
+  [
+   "2020-10-15",
+   "rule",
+   "CFIUS 关键技术申报改用出口授权标准",
+   "2020-18454",
+   "https://www.federalregister.gov/d/2020-18454"
+  ],
+  [
+   "2020-10-26",
+   "rule",
+   "联邦采购使用指定电信设备年度声明",
+   "2020-18772",
+   "https://www.federalregister.gov/d/2020-18772"
+  ],
+  [
+   "2020-10-29",
+   "rule",
+   "对华国家安全受控项目许可审查标准调整",
+   "2020-23962",
+   "https://www.federalregister.gov/d/2020-23962"
   ],
   [
    "2020-11-12",
@@ -466,11 +697,32 @@
    "https://www.federalregister.gov/d/2020-28101"
   ],
   [
+   "2020-12-28",
+   "rule",
+   "FCC 外资通信申请引入行政部门审查程序",
+   "2020-24355",
+   "https://www.federalregister.gov/d/2020-24355"
+  ],
+  [
+   "2021-01-05",
+   "eo",
+   "EO 13971 · 限制与八款中国关联软件应用交易",
+   "2021-00305",
+   "https://www.federalregister.gov/d/2021-00305"
+  ],
+  [
    "2021-01-11",
    "rule",
    "EO 13959 中资涉军企业证券交易限制起算",
    "2020-25459",
    "https://www.federalregister.gov/d/2020-25459"
+  ],
+  [
+   "2021-01-13",
+   "eo",
+   "EO 13974 · 修订中国军企证券投资限制",
+   "2021-01228",
+   "https://www.federalregister.gov/d/2021-01228"
   ],
   [
    "2021-01-14",
@@ -480,6 +732,20 @@
    "https://www.federalregister.gov/d/2021-00995"
   ],
   [
+   "2021-01-15",
+   "rule",
+   "国防采购中俄受限防务电信设备正式规则",
+   "2021-00612",
+   "https://www.federalregister.gov/d/2021-00612"
+  ],
+  [
+   "2021-01-16",
+   "rule",
+   "DOE 国防关键设施特定中国大电网设备禁令生效",
+   "DOE 2020-12-17",
+   "https://www.energy.gov/articles/secretary-energy-signs-order-mitigate-security-risks-nations-electric-grid"
+  ],
+  [
    "2021-01-18",
    "eo",
    "EO 13981 · Protecting the United States From Certain Unmanned Aircraft Systems",
@@ -487,11 +753,39 @@
    "https://www.federalregister.gov/d/2021-01646"
   ],
   [
+   "2021-01-19",
+   "eo",
+   "EO 13984 · 美国云基础设施境外客户身份识别与特别措施",
+   "2021-01714",
+   "https://www.federalregister.gov/d/2021-01714"
+  ],
+  [
+   "2021-01-20",
+   "delay",
+   "EO 13990 · 暂停大电网行政令 13920 九十天，按延期记一次",
+   "2021-01765",
+   "https://www.federalregister.gov/d/2021-01765"
+  ],
+  [
    "2021-03-04",
    "el",
    "Addition of Certain Entities to the Entity List; Correction of Existing Entries on the Entity List",
    "2021-04505",
    "https://www.federalregister.gov/d/2021-04505"
+  ],
+  [
+   "2021-03-15",
+   "rule",
+   "FCC 建立受限制设备和服务清单及替换制度",
+   "2021-00052",
+   "https://www.federalregister.gov/d/2021-00052"
+  ],
+  [
+   "2021-03-16",
+   "rule",
+   "军事情报最终用途、用户及美国人活动限制",
+   "2021-00977",
+   "https://www.federalregister.gov/d/2021-00977"
   ],
   [
    "2021-03-22",
@@ -506,6 +800,20 @@
    "Addition of Entities to the Entity List",
    "2021-07400",
    "https://www.federalregister.gov/d/2021-07400"
+  ],
+  [
+   "2021-04-20",
+   "relief",
+   "DOE 正式撤回 2020 年 12 月针对关键国防设施的设备禁令",
+   "DOE 2021-04-20",
+   "https://www.energy.gov/sites/default/files/2021-04/Revocation%20of%20Prohibition%20Order%2004202021.pdf"
+  ],
+  [
+   "2021-06-01",
+   "meu",
+   "移出中国军事最终用户清单一项",
+   "2021-11304",
+   "https://www.federalregister.gov/d/2021-11304"
   ],
   [
    "2021-06-03",
@@ -543,6 +851,20 @@
    "https://www.federalregister.gov/d/2021-12019"
   ],
   [
+   "2021-08-19",
+   "proposal",
+   "FCC 拟禁止为受限设备颁发设备授权",
+   "2021-16085",
+   "https://www.federalregister.gov/d/2021-16085"
+  ],
+  [
+   "2021-09-24",
+   "advance",
+   "商务部征询云基础设施境外用户身份识别",
+   "2021-20430",
+   "https://www.federalregister.gov/d/2021-20430"
+  ],
+  [
    "2021-11-26",
    "el",
    "Addition of Entities and Revision of Entries on the Entity List; and Addition of Entity to the Military End-User (MEU) List",
@@ -578,6 +900,13 @@
    "https://www.federalregister.gov/d/2022-03029"
   ],
   [
+   "2022-02-16",
+   "rule",
+   "财政部发布中国军工复合体证券制裁实施规则",
+   "2022-03378",
+   "https://www.federalregister.gov/d/2022-03378"
+  ],
+  [
    "2022-06-28",
    "el",
    "Addition of Entities, Revision and Correction of Entries, and Removal of Entities From the Entity List",
@@ -585,11 +914,39 @@
    "https://www.federalregister.gov/d/2022-14069"
   ],
   [
+   "2022-06-28",
+   "del",
+   "实体清单移出中国实体及关联地址",
+   "2022-14069",
+   "https://www.federalregister.gov/d/2022-14069"
+  ],
+  [
+   "2022-08-15",
+   "rule",
+   "GAAFET 集成电路设计软件及相关材料等出口管制",
+   "2022-17125",
+   "https://www.federalregister.gov/d/2022-17125"
+  ],
+  [
    "2022-08-24",
    "el",
    "Additions of Entities to the Entity List",
    "2022-18268",
    "https://www.federalregister.gov/d/2022-18268"
+  ],
+  [
+   "2022-09-09",
+   "carve",
+   "标准制定活动向实体清单对象披露特定物项的授权扩围",
+   "2022-19415",
+   "https://www.federalregister.gov/d/2022-19415"
+  ],
+  [
+   "2022-09-15",
+   "eo",
+   "EO 14083 · CFIUS 审查要求考虑技术领先、供应链及数据风险",
+   "2022-20450",
+   "https://www.federalregister.gov/d/2022-20450"
   ],
   [
    "2022-10-07",
@@ -606,11 +963,39 @@
    "https://www.federalregister.gov/d/2022-21658"
   ],
   [
+   "2022-10-07",
+   "unverify",
+   "完成最终用途核查后移出九名中国对象",
+   "2022-21714",
+   "https://www.federalregister.gov/d/2022-21714"
+  ],
+  [
    "2022-12-16",
    "el",
    "Additions and Revisions to the Entity List and Conforming Removal From the Unverified List",
    "2022-27151",
    "https://www.federalregister.gov/d/2022-27151"
+  ],
+  [
+   "2022-12-16",
+   "unverify",
+   "未经核实名单移出经核实的二十六名中国对象",
+   "2022-27149",
+   "https://www.federalregister.gov/d/2022-27149"
+  ],
+  [
+   "2023-01-17",
+   "rule",
+   "对澳门扩大先进计算及半导体制造物项管制",
+   "2023-00888",
+   "https://www.federalregister.gov/d/2023-00888"
+  ],
+  [
+   "2023-02-06",
+   "rule",
+   "FCC 禁止授权特定受限通信设备",
+   "2022-28263",
+   "https://www.federalregister.gov/d/2022-28263"
   ],
   [
    "2023-02-10",
@@ -634,6 +1019,20 @@
    "https://www.federalregister.gov/d/2023-04558"
   ],
   [
+   "2023-03-08",
+   "proposal",
+   "FCC 进一步征求受限设备授权程序意见",
+   "2023-04608",
+   "https://www.federalregister.gov/d/2023-04608"
+  ],
+  [
+   "2023-03-23",
+   "proposal",
+   "芯片法案补贴护栏拟限制在关注国扩产与技术合作",
+   "2023-05869",
+   "https://www.federalregister.gov/d/2023-05869"
+  ],
+  [
    "2023-03-24",
    "uvl",
    "Revisions to the Unverified List",
@@ -655,11 +1054,39 @@
    "https://www.federalregister.gov/d/2023-07840"
   ],
   [
+   "2023-06-02",
+   "rule",
+   "联邦合同禁止在指定信息技术设备使用字节跳动受限应用",
+   "2023-11756",
+   "https://www.federalregister.gov/d/2023-11756"
+  ],
+  [
    "2023-06-12",
    "el",
    "Additions of Entities to the Entity List and Removal of Entity From the Entity List",
    "2023-12726",
    "https://www.federalregister.gov/d/2023-12726"
+  ],
+  [
+   "2023-06-16",
+   "el",
+   "实体清单实质补列此前遗漏的中国企业",
+   "2023-13196",
+   "https://www.federalregister.gov/d/2023-13196"
+  ],
+  [
+   "2023-07-17",
+   "rule",
+   "ICTS 审查明确联网软件应用认定标准",
+   "2023-12925",
+   "https://www.federalregister.gov/d/2023-12925"
+  ],
+  [
+   "2023-08-01",
+   "proposal",
+   "FCC 国际通信第214条授权拟加强国家安全复审",
+   "2023-13040",
+   "https://www.federalregister.gov/d/2023-13040"
   ],
   [
    "2023-08-09",
@@ -683,9 +1110,23 @@
    "https://www.federalregister.gov/d/2023-17164"
   ],
   [
+   "2023-08-22",
+   "unverify",
+   "未经核实名单移出二十七名中国对象",
+   "2023-18125",
+   "https://www.federalregister.gov/d/2023-18125"
+  ],
+  [
    "2023-09-27",
    "el",
    "Addition of Entities and Revision to Existing Entities on the Entity List; Removal of Existing Entity From the Military End User List",
+   "2023-21080",
+   "https://www.federalregister.gov/d/2023-21080"
+  ],
+  [
+   "2023-09-27",
+   "meu",
+   "中国浙江企业移出军事最终用户清单",
    "2023-21080",
    "https://www.federalregister.gov/d/2023-21080"
   ],
@@ -704,6 +1145,20 @@
    "https://www.federalregister.gov/d/2023-23048"
   ],
   [
+   "2023-10-17",
+   "carve",
+   "更新三星和 SK 海力士在华工厂 VEU 授权范围",
+   "2023-22873",
+   "https://www.federalregister.gov/d/2023-22873"
+  ],
+  [
+   "2023-11-16",
+   "del",
+   "中国公安部物证鉴定中心移出实体清单",
+   "2023-25557",
+   "https://www.federalregister.gov/d/2023-25557"
+  ],
+  [
    "2023-11-17",
    "rule",
    "先进计算及超级计算机最终用途新规",
@@ -718,6 +1173,13 @@
    "https://www.federalregister.gov/d/2023-23049"
   ],
   [
+   "2023-11-24",
+   "rule",
+   "芯片法案补贴限制在关注国扩产及技术合作",
+   "2023-20471",
+   "https://www.federalregister.gov/d/2023-20471"
+  ],
+  [
    "2023-12-07",
    "el",
    "Addition of Entities to the Entity List",
@@ -725,11 +1187,39 @@
    "https://www.federalregister.gov/d/2023-26935"
   ],
   [
+   "2023-12-15",
+   "unverify",
+   "未经核实名单移出四名中国对象",
+   "2023-27932",
+   "https://www.federalregister.gov/d/2023-27932"
+  ],
+  [
    "2023-12-19",
    "uvl",
    "Additions to the Unverified List",
    "2023-27928",
    "https://www.federalregister.gov/d/2023-27928"
+  ],
+  [
+   "2023-12-28",
+   "rule",
+   "芯片法案护栏明确新建工厂属于实质扩张",
+   "2023-28627",
+   "https://www.federalregister.gov/d/2023-28627"
+  ],
+  [
+   "2024-01-19",
+   "unverify",
+   "未经核实名单移出一名中国对象",
+   "2024-01253",
+   "https://www.federalregister.gov/d/2024-01253"
+  ],
+  [
+   "2024-01-29",
+   "proposal",
+   "美国云基础设施客户身份识别及大型模型训练报告拟议规则",
+   "2024-01580",
+   "https://www.federalregister.gov/d/2024-01580"
   ],
   [
    "2024-02-23",
@@ -760,6 +1250,13 @@
    "https://www.federalregister.gov/d/2024-04382"
   ],
   [
+   "2024-03-05",
+   "advance",
+   "DOJ 征询关注国获取美国敏感个人及政府数据限制",
+   "2024-04594",
+   "https://www.federalregister.gov/d/2024-04594"
+  ],
+  [
    "2024-04-11",
    "el",
    "Addition of Entities to and Revision of Entry on the Entity List",
@@ -781,6 +1278,13 @@
    "https://www.federalregister.gov/d/2024-10485"
   ],
   [
+   "2024-06-12",
+   "el",
+   "对俄制裁同文新增在华实体，地址不另计",
+   "2024-13148",
+   "https://www.federalregister.gov/d/2024-13148"
+  ],
+  [
    "2024-07-03",
    "el",
    "Addition of Entities and Revision of Entries on the Entity List",
@@ -795,11 +1299,32 @@
    "https://www.federalregister.gov/d/2024-14642"
   ],
   [
+   "2024-07-03",
+   "unverify",
+   "未经核实名单移出六名中国对象",
+   "2024-14642",
+   "https://www.federalregister.gov/d/2024-14642"
+  ],
+  [
    "2024-07-05",
    "proposal",
    "Provisions Pertaining to U.S. Investments in Certain National Security Technologies and Products in Countries of Concern",
    "2024-13923",
    "https://www.federalregister.gov/d/2024-13923"
+  ],
+  [
+   "2024-07-05",
+   "proposal",
+   "FCC 拟加强通信设备认证和测试机构安全审查",
+   "2024-14491",
+   "https://www.federalregister.gov/d/2024-14491"
+  ],
+  [
+   "2024-07-18",
+   "carve",
+   "明确标准制定活动技术交流的出口管制豁免边界",
+   "2024-15810",
+   "https://www.federalregister.gov/d/2024-15810"
   ],
   [
    "2024-07-29",
@@ -809,11 +1334,25 @@
    "https://www.federalregister.gov/d/2024-16496"
   ],
   [
+   "2024-07-29",
+   "proposal",
+   "外国安全最终用户、美国人支持活动和人脸识别技术限制",
+   "2024-16498",
+   "https://www.federalregister.gov/d/2024-16498"
+  ],
+  [
    "2024-08-27",
    "el",
    "Revisions to the Entity List",
    "2024-19130",
    "https://www.federalregister.gov/d/2024-19130"
+  ],
+  [
+   "2024-09-06",
+   "rule",
+   "量子、半导体及增材制造技术多国出口管制",
+   "2024-19633",
+   "https://www.federalregister.gov/d/2024-19633"
   ],
   [
    "2024-09-26",
@@ -830,9 +1369,23 @@
    "https://www.federalregister.gov/d/2024-23638"
   ],
   [
+   "2024-10-16",
+   "unverify",
+   "未经核实名单移出一名中国对象",
+   "2024-23638",
+   "https://www.federalregister.gov/d/2024-23638"
+  ],
+  [
    "2024-10-23",
    "el",
    "Addition of Entities, Revision of an Entry, and Removal of Entries on the Entity List",
+   "2024-24562",
+   "https://www.federalregister.gov/d/2024-24562"
+  ],
+  [
+   "2024-10-23",
+   "del",
+   "实体清单移出中国实体一项",
    "2024-24562",
    "https://www.federalregister.gov/d/2024-24562"
   ],
@@ -849,6 +1402,13 @@
    "Additions and Revisions of Entities to the Entity List",
    "2024-25411",
    "https://www.federalregister.gov/d/2024-25411"
+  ],
+  [
+   "2024-11-12",
+   "rule",
+   "联邦采购和使用特定外国实体无人机限制",
+   "2024-26061",
+   "https://www.federalregister.gov/d/2024-26061"
   ],
   [
    "2024-12-02",
@@ -875,8 +1435,8 @@
    "2025-01-02",
    "rule",
    "对外投资限制及申报制度",
-   "EO 14105 实施规则",
-   "https://home.treasury.gov/policy-issues/international/outbound-investment-program/program-regulations"
+   "2024-25422",
+   "https://www.federalregister.gov/d/2024-25422"
   ],
   [
    "2025-01-03",
@@ -914,6 +1474,34 @@
    "https://www.federalregister.gov/d/2025-00711"
   ],
   [
+   "2025-01-16",
+   "rule",
+   "特定生物技术设备及相关技术出口管制",
+   "2025-00723",
+   "https://www.federalregister.gov/d/2025-00723"
+  ],
+  [
+   "2025-01-20",
+   "delay",
+   "EO 14166 · 暂缓执行针对 TikTok 的外国对手应用法",
+   "2025-02087",
+   "https://www.federalregister.gov/d/2025-02087"
+  ],
+  [
+   "2025-02-04",
+   "rule",
+   "商务部外国对手 ICTS 交易审查终规",
+   "2024-28335",
+   "https://www.federalregister.gov/d/2024-28335"
+  ],
+  [
+   "2025-03-13",
+   "proposal",
+   "FCC 海底电缆登陆许可国家安全审查",
+   "2025-03718",
+   "https://www.federalregister.gov/d/2025-03718"
+  ],
+  [
    "2025-03-17",
    "rule",
    "中国、俄罗斯关联联网汽车供应链限制",
@@ -935,11 +1523,18 @@
    "https://www.federalregister.gov/d/2025-05426"
   ],
   [
+   "2025-04-04",
+   "delay",
+   "EO 14258 · 延长 TikTok 执法暂缓期",
+   "2025-06162",
+   "https://www.federalregister.gov/d/2025-06162"
+  ],
+  [
    "2025-04-08",
    "rule",
    "敏感个人及政府数据安全规则",
-   "EO 14117 实施规则",
-   "https://www.justice.gov/nsd/data-security"
+   "2024-31486",
+   "https://www.federalregister.gov/d/2024-31486"
   ],
   [
    "2025-04-25",
@@ -949,6 +1544,20 @@
    "https://www.federalregister.gov/d/2025-07185"
   ],
   [
+   "2025-04-25",
+   "unverify",
+   "未经核实名单移出三名中国对象",
+   "2025-07185",
+   "https://www.federalregister.gov/d/2025-07185"
+  ],
+  [
+   "2025-06-19",
+   "delay",
+   "EO 14310 · 再次延期执行 TikTok 限制",
+   "2025-11682",
+   "https://www.federalregister.gov/d/2025-11682"
+  ],
+  [
    "2025-06-20",
    "proposal",
    "Protecting Our Communications Networks by Promoting Transparency Regarding Foreign Adversary Control",
@@ -956,11 +1565,39 @@
    "https://www.federalregister.gov/d/2025-11360"
   ],
   [
+   "2025-07-16",
+   "proposal",
+   "FCC 强化通信设备测试和认证安全审查",
+   "2025-13308",
+   "https://www.federalregister.gov/d/2025-13308"
+  ],
+  [
+   "2025-09-08",
+   "rule",
+   "FCC 要求测试及认证机构证明不受受限实体控制",
+   "2025-14970",
+   "https://www.federalregister.gov/d/2025-14970"
+  ],
+  [
    "2025-09-12",
    "el",
    "Additions and Revisions to the Entity List",
    "2025-17893",
    "https://www.federalregister.gov/d/2025-17893"
+  ],
+  [
+   "2025-09-16",
+   "delay",
+   "EO 14350 · 延长 TikTok 执法暂缓期",
+   "2025-18482",
+   "https://www.federalregister.gov/d/2025-18482"
+  ],
+  [
+   "2025-09-25",
+   "delay",
+   "EO 14352 · TikTok 合格剥离方案过渡期暂缓执法",
+   "2025-19139",
+   "https://www.federalregister.gov/d/2025-19139"
   ],
   [
    "2025-09-29",
@@ -977,11 +1614,46 @@
    "https://www.federalregister.gov/d/2025-19508"
   ],
   [
+   "2025-10-27",
+   "proposal",
+   "FCC 拟进一步限制外国对手参与海底电缆",
+   "2025-19657",
+   "https://www.federalregister.gov/d/2025-19657"
+  ],
+  [
    "2025-11-10",
    "relief",
    "暂停关联方扩围规则一年",
    "2025-19846",
    "https://www.federalregister.gov/d/2025-19846"
+  ],
+  [
+   "2025-11-10",
+   "del",
+   "中国实体移出实体清单，同文别名调整不重复计分",
+   "2025-19858",
+   "https://www.federalregister.gov/d/2025-19858"
+  ],
+  [
+   "2025-11-26",
+   "rule",
+   "FCC 海底电缆许可国家安全审查及所有权限制",
+   "2025-19658",
+   "https://www.federalregister.gov/d/2025-19658"
+  ],
+  [
+   "2025-12-04",
+   "proposal",
+   "FCC 拟扩大受限设备授权及执法限制",
+   "2025-21928",
+   "https://www.federalregister.gov/d/2025-21928"
+  ],
+  [
+   "2025-12-26",
+   "rule",
+   "FCC 禁止授权含特定受限模块的设备",
+   "2025-21001",
+   "https://www.federalregister.gov/d/2025-21001"
   ],
   [
    "2025-12-31",
@@ -1005,8 +1677,85 @@
    "https://www.federalregister.gov/d/2026-03065"
   ],
   [
+   "2026-04-07",
+   "delay",
+   "推迟集成电路授权设计者资格及申请期限",
+   "2026-06851",
+   "https://www.federalregister.gov/d/2026-06851"
+  ],
+  [
+   "2026-05-08",
+   "proposal",
+   "FCC 国内电信服务国家安全限制",
+   "2026-09190",
+   "https://www.federalregister.gov/d/2026-09190"
+  ],
+  [
+   "2026-05-15",
+   "proposal",
+   "FCC 拟停止认可部分测试实验室和认证机构",
+   "2026-09821",
+   "https://www.federalregister.gov/d/2026-09821"
+  ],
+  [
+   "2026-06-09",
+   "rule",
+   "FCC 外国对手控制许可的披露义务",
+   "2026-06992",
+   "https://www.federalregister.gov/d/2026-06992"
+  ],
+  [
+   "2026-06-15",
+   "rule",
+   "FCC 设备检测、事后监督和受禁实体筛查新规",
+   "2026-09822",
+   "https://www.federalregister.gov/d/2026-09822"
+  ],
+  [
+   "2026-07-27",
+   "proposal",
+   "FCC 海底电缆国家安全第二次追加提议",
+   "2026-15120",
+   "https://www.federalregister.gov/d/2026-15120"
+  ],
+  [
+   "2026-08-07",
+   "proposal",
+   "FCC 通信设备授权及供应链安全进一步提议",
+   "2026-16197",
+   "https://www.federalregister.gov/d/2026-16197"
+  ],
+  [
+   "2026-08-26",
+   "eo",
+   "EO 14421 · 美国大电网设备交易国家紧急状态与安全限制",
+   "2026-17843",
+   "https://www.federalregister.gov/d/2026-17843"
+  ],
+  [
+   "2026-09-25",
+   "rule",
+   "FCC 海底线路终端设备许可及安全要求",
+   "2026-15123",
+   "https://www.federalregister.gov/d/2026-15123"
+  ],
+  [
+   "2026-10-13",
+   "rule",
+   "FCC 加强设备授权程序供应链安全限制",
+   "2026-18535",
+   "https://www.federalregister.gov/d/2026-18535"
+  ],
+  [
+   "2026-10-26",
+   "proposal",
+   "美国对外投资安全计划新规及限制交易范围调整",
+   "2026-21786",
+   "https://www.federalregister.gov/d/2026-21786"
+  ],
+  [
    "2026-11-09",
-   "relief",
+   "delay",
    "延长关联方扩围规则暂停期",
    "2026-22793",
    "https://www.federalregister.gov/d/2026-22793"
@@ -1019,11 +1768,46 @@
    "https://www.federalregister.gov/d/2026-23529"
   ],
   [
+   "2026-12-15",
+   "rule",
+   "关键量子和半导体物项全球出口许可要求",
+   "2026-25447",
+   "https://www.federalregister.gov/d/2026-25447"
+  ],
+  [
    "2026-12-18",
    "el",
    "Additions and Revisions to the Entity List",
    "2026-26009",
    "https://www.federalregister.gov/d/2026-26009"
+  ],
+  [
+   "2026-12-29",
+   "proposal",
+   "能源部美国大电网设备外国对手交易限制",
+   "2026-26453",
+   "https://www.federalregister.gov/d/2026-26453"
+  ],
+  [
+   "2026-12-29",
+   "proposal",
+   "FCC 设备授权机构所有权核验及法人识别码提议",
+   "2026-26475",
+   "https://www.federalregister.gov/d/2026-26475"
+  ],
+  [
+   "2027-01-07",
+   "rule",
+   "美国安全无人机法配套设备限制范围",
+   "2026-24845",
+   "https://www.federalregister.gov/d/2026-24845"
+  ],
+  [
+   "2027-02-26",
+   "rule",
+   "FCC 限制通信设备测试实验室认可范围",
+   "2026-26331",
+   "https://www.federalregister.gov/d/2026-26331"
   ]
  ],
  "formula": {
@@ -1060,8 +1844,1168 @@
    3
   ],
   "relief": [
-   "放松或延期",
-   0
+   "解除或放宽实质限制",
+   -3
+  ],
+  "delay": [
+   "暂缓执行或延期",
+   -1
+  ],
+  "carve": [
+   "局部放宽或许可例外",
+   -1
+  ],
+  "del": [
+   "移出实体清单",
+   -2
+  ],
+  "meu": [
+   "移出军事最终用户清单",
+   -2
+  ],
+  "unverify": [
+   "移出未经核实名单",
+   -1
+  ]
+ },
+ "baseCount": 4195,
+ "meta": {
+  "2019-10538": [
+   "2019-05-17",
+   "Presidential Document",
+   "Securing the Information and Communications Technology and Services Supply Chain"
+  ],
+  "2020-07530": [
+   "2020-04-08",
+   "Presidential Document",
+   "Establishing the Committee for the Assessment of Foreign Participation in the United States Telecommunications Services Sector"
+  ],
+  "2020-09695": [
+   "2020-05-04",
+   "Presidential Document",
+   "Securing the United States Bulk-Power System"
+  ],
+  "2020-15646": [
+   "2020-07-17",
+   "Presidential Document",
+   "The President's Executive Order on Hong Kong Normalization"
+  ],
+  "2020-17699": [
+   "2020-08-11",
+   "Presidential Document",
+   "Addressing the Threat Posed by TikTok, and Taking Additional Steps To Address the National Emergency With Respect to the Information and Communications Technology and Services Supply Chain"
+  ],
+  "2020-17700": [
+   "2020-08-11",
+   "Presidential Document",
+   "Addressing the Threat Posed by WeChat, and Taking Additional Steps To Address the National Emergency With Respect to the Information and Communications Technology and Services Supply Chain"
+  ],
+  "2020-25459": [
+   "2020-11-17",
+   "Presidential Document",
+   "Addressing the Threat From Securities Investments That Finance Communist Chinese Military Companies"
+  ],
+  "2021-00305": [
+   "2021-01-08",
+   "Presidential Document",
+   "Addressing the Threat Posed by Applications and Other Software Developed or Controlled by Chinese Companies"
+  ],
+  "2021-01228": [
+   "2021-01-19",
+   "Presidential Document",
+   "Amending Executive Order 13959--Addressing the Threat From Securities Investments That Finance Communist Chinese Military Companies"
+  ],
+  "2021-01646": [
+   "2021-01-22",
+   "Presidential Document",
+   "Protecting the United States From Certain Unmanned Aircraft Systems"
+  ],
+  "2021-01714": [
+   "2021-01-25",
+   "Presidential Document",
+   "Taking Additional Steps To Address the National Emergency With Respect to Significant Malicious Cyber- Enabled Activities"
+  ],
+  "2021-12019": [
+   "2021-06-07",
+   "Presidential Document",
+   "Addressing the Threat From Securities Investments That Finance Certain Companies of the People's Republic of China"
+  ],
+  "2021-12506": [
+   "2021-06-11",
+   "Presidential Document",
+   "Protecting Americans' Sensitive Data From Foreign Adversaries"
+  ],
+  "2022-20450": [
+   "2022-09-20",
+   "Presidential Document",
+   "Ensuring Robust Consideration of Evolving National Security Risks by the Committee on Foreign Investment in the United States"
+  ],
+  "2023-17449": [
+   "2023-08-11",
+   "Presidential Document",
+   "Addressing United States Investments in Certain National Security Technologies and Products in Countries of Concern"
+  ],
+  "2024-04573": [
+   "2024-03-01",
+   "Presidential Document",
+   "Preventing Access to Americans' Bulk Sensitive Personal Data and United States Government-Related Data by Countries of Concern"
+  ],
+  "2025-02087": [
+   "2025-01-30",
+   "Presidential Document",
+   "Application of Protecting Americans From Foreign Adversary Controlled Applications Act to TikTok"
+  ],
+  "2025-06162": [
+   "2025-04-09",
+   "Presidential Document",
+   "Extending the TikTok Enforcement Delay"
+  ],
+  "2025-11682": [
+   "2025-06-24",
+   "Presidential Document",
+   "Further Extending the TikTok Enforcement Delay"
+  ],
+  "2025-18482": [
+   "2025-09-23",
+   "Presidential Document",
+   "Further Extending the TikTok Enforcement Delay"
+  ],
+  "2025-19139": [
+   "2025-09-30",
+   "Presidential Document",
+   "Saving TikTok While Protecting National Security"
+  ],
+  "2026-17843": [
+   "2026-08-31",
+   "Presidential Document",
+   "Declaring a National Emergency To Secure the United States Bulk-Power System"
+  ],
+  "2018-01332": [
+   "2018-01-26",
+   "Rule",
+   "Addition of Certain Entities; Removal of Certain Entities; and Revisions of Entries on the Entity List"
+  ],
+  "2018-10528": [
+   "2018-05-17",
+   "Rule",
+   "Revisions to the Unverified List (UVL)"
+  ],
+  "2018-16474": [
+   "2018-08-01",
+   "Rule",
+   "Addition of Certain Entities; and Modification of Entry on the Entity List"
+  ],
+  "2018-18766": [
+   "2018-09-04",
+   "Rule",
+   "Addition of Certain Entities to the Entity List, Revision of Entries on the Entity List and Removal of Certain Entities From the Entity List"
+  ],
+  "2018-20954": [
+   "2018-09-26",
+   "Rule",
+   "Addition of Certain Entities to the Entity List, Revision of an Entry on the Entity List and Removal of an Entity From the Entity List"
+  ],
+  "2018-23693": [
+   "2018-10-30",
+   "Rule",
+   "Addition of an Entity to the Entity List"
+  ],
+  "2018-25221": [
+   "2018-11-19",
+   "Proposed Rule",
+   "Review of Controls for Certain Emerging Technologies"
+  ],
+  "2019-07211": [
+   "2019-04-11",
+   "Rule",
+   "Revisions to the Unverified List (UVL)"
+  ],
+  "2019-09945": [
+   "2019-05-14",
+   "Rule",
+   "Addition of Certain Entities to the Entity List, Revision of an Entry on the Entity List, and Removal of an Entity From the Entity List"
+  ],
+  "2019-10616": [
+   "2019-05-21",
+   "Rule",
+   "Addition of Entities to the Entity List"
+  ],
+  "2019-10829": [
+   "2019-05-22",
+   "Rule",
+   "Temporary General License"
+  ],
+  "2019-13245": [
+   "2019-06-24",
+   "Rule",
+   "Addition of Entities to the Entity List and Revision of an Entry on the Entity List"
+  ],
+  "2019-13639": [
+   "2019-06-27",
+   "Rule",
+   "Revisions to the Unverified List (UVL)"
+  ],
+  "2019-17409": [
+   "2019-08-14",
+   "Rule",
+   "Addition of Certain Entities to the Entity List, Revision of Entries on the Entity List, and Removal of Entities From the Entity List"
+  ],
+  "2019-17920": [
+   "2019-08-21",
+   "Rule",
+   "Temporary General License: Extension of Validity, Clarifications to Authorized Transactions, and Changes to Certification Statement Requirements"
+  ],
+  "2019-17921": [
+   "2019-08-21",
+   "Rule",
+   "Addition of Certain Entities to the Entity List and Revision of Entries on the Entity List"
+  ],
+  "2019-22210": [
+   "2019-10-09",
+   "Rule",
+   "Addition of Certain Entities to the Entity List"
+  ],
+  "2019-25189": [
+   "2019-11-20",
+   "Rule",
+   "Temporary General License: Extension of Validity"
+  ],
+  "2020-03144": [
+   "2020-02-18",
+   "Rule",
+   "Temporary General License: Extension of Validity"
+  ],
+  "2020-05190": [
+   "2020-03-12",
+   "Rule",
+   "Temporary General License: Extension of Validity"
+  ],
+  "2020-03157": [
+   "2020-03-16",
+   "Rule",
+   "Addition of Entities to the Entity List, and Revision of Entry on the Entity List"
+  ],
+  "2020-07239": [
+   "2020-04-28",
+   "Proposed Rule",
+   "Modification of License Exception Additional Permissive Reexports (APR)"
+  ],
+  "2020-07240": [
+   "2020-04-28",
+   "Rule",
+   "Elimination of License Exception Civil End Users (CIV)"
+  ],
+  "2020-07241": [
+   "2020-04-28",
+   "Rule",
+   "Expansion of Export, Reexport, and Transfer (in-Country) Controls for Military End Use or Military End Users in the People's Republic of China, Russia, or Venezuela"
+  ],
+  "2020-10614": [
+   "2020-05-18",
+   "Rule",
+   "Temporary General License: Extension of Validity"
+  ],
+  "2020-10856": [
+   "2020-05-19",
+   "Rule",
+   "Export Administration Regulations: Amendments to General Prohibition Three (Foreign-Produced Direct Product Rule) and the Entity List"
+  ],
+  "2020-10868": [
+   "2020-06-05",
+   "Rule",
+   "Addition of Certain Entities to the Entity List; Revision of Existing Entries on the Entity List"
+  ],
+  "2020-10869": [
+   "2020-06-05",
+   "Rule",
+   "Addition of Entities to the Entity List, Revision of Certain Entries on the Entity List"
+  ],
+  "2020-13093": [
+   "2020-06-18",
+   "Rule",
+   "Release of “Technology” to Certain Entities on the Entity List in the Context of Standards Organizations"
+  ],
+  "2020-15827": [
+   "2020-07-22",
+   "Rule",
+   "Addition of Certain Entities to the Entity List; Revision of Existing Entries on the Entity List"
+  ],
+  "2020-16278": [
+   "2020-07-31",
+   "Rule",
+   "Revision to the Export Administration Regulations: Suspension of License Exceptions for Hong Kong"
+  ],
+  "2020-18213": [
+   "2020-08-20",
+   "Rule",
+   "Addition of Huawei Non-U.S. Affiliates to the Entity List, the Removal of Temporary General License, and Amendments to General Prohibition Three (Foreign-Produced Direct Product Rule)"
+  ],
+  "2020-18909": [
+   "2020-08-27",
+   "Rule",
+   "Addition of Entities to the Entity List, and Revision of Entries on the Entity List"
+  ],
+  "2020-18910": [
+   "2020-08-27",
+   "Proposed Rule",
+   "Identification and Review of Controls for Certain Foundational Technologies"
+  ],
+  "2020-18515": [
+   "2020-09-22",
+   "Rule",
+   "Addition of Entities to the Entity List; Corrections to Certain Existing Entries on the Entity List"
+  ],
+  "2020-20012": [
+   "2020-10-09",
+   "Rule",
+   "Revisions to the Unverified List (UVL)"
+  ],
+  "2020-23962": [
+   "2020-10-29",
+   "Rule",
+   "Amendments to National Security License Review Policy Under the Export Administration Regulations"
+  ],
+  "2020-28031": [
+   "2020-12-22",
+   "Rule",
+   "Addition of Entities to the Entity List, Revision of Entry on the Entity List, and Removal of Entities From the Entity List"
+  ],
+  "2020-28052": [
+   "2020-12-23",
+   "Rule",
+   "Addition of `Military End User' (MEU) List to the Export Administration Regulations and Addition of Entities to the MEU List"
+  ],
+  "2020-28101": [
+   "2020-12-23",
+   "Rule",
+   "Removal of Hong Kong as a Separate Destination Under the Export Administration Regulations"
+  ],
+  "2021-00977": [
+   "2021-01-15",
+   "Rule",
+   "Expansion of Certain End-Use and End-User Controls and Controls on Specific Activities of U.S. Persons"
+  ],
+  "2021-00995": [
+   "2021-01-15",
+   "Rule",
+   "Addition of Entity to the Entity List, and Addition of Entity to the Military End-User (MEU) List and Removals From the MEU List"
+  ],
+  "2021-04505": [
+   "2021-03-04",
+   "Rule",
+   "Addition of Certain Entities to the Entity List; Correction of Existing Entries on the Entity List"
+  ],
+  "2021-07400": [
+   "2021-04-09",
+   "Rule",
+   "Addition of Entities to the Entity List"
+  ],
+  "2021-11304": [
+   "2021-06-01",
+   "Rule",
+   "Addition of Entities, Revision of Entries, and Removal of Entity From the Entity List; and Revision of Entry and Removal of Entity From the Military End-User List (MEU)"
+  ],
+  "2021-13395": [
+   "2021-06-24",
+   "Rule",
+   "Addition of Certain Entities to the Entity List"
+  ],
+  "2021-14656": [
+   "2021-07-12",
+   "Rule",
+   "Addition of Certain Entities to the Entity List; Revision of Existing Entry on the Entity List; Removal of Entity From the Unverified List; and Addition of Entity to the Military End-User (MEU) List"
+  ],
+  "2021-25808": [
+   "2021-11-26",
+   "Rule",
+   "Addition of Entities and Revision of Entries on the Entity List; and Addition of Entity to the Military End-User (MEU) List"
+  ],
+  "2021-27406": [
+   "2021-12-17",
+   "Rule",
+   "Addition of Certain Entities to the Entity List and Revision of an Entry on the Entity List"
+  ],
+  "2022-02536": [
+   "2022-02-08",
+   "Rule",
+   "Revisions to the Unverified List"
+  ],
+  "2022-03029": [
+   "2022-02-14",
+   "Rule",
+   "Addition of Certain Entities to the Entity List"
+  ],
+  "2022-14069": [
+   "2022-06-30",
+   "Rule",
+   "Addition of Entities, Revision and Correction of Entries, and Removal of Entities From the Entity List"
+  ],
+  "2022-17125": [
+   "2022-08-15",
+   "Rule",
+   "Implementation of Certain 2021 Wassenaar Arrangement Decisions on Four Section 1758 Technologies"
+  ],
+  "2022-18268": [
+   "2022-08-24",
+   "Rule",
+   "Additions of Entities to the Entity List"
+  ],
+  "2022-19415": [
+   "2022-09-09",
+   "Rule",
+   "Authorization of Certain “Items” to Entities on the Entity List in the Context of Specific Standards Activities"
+  ],
+  "2022-21658": [
+   "2022-10-13",
+   "Rule",
+   "Implementation of Additional Export Controls: Certain Advanced Computing and Semiconductor Manufacturing Items; Supercomputer and Semiconductor End Use; Entity List Modification"
+  ],
+  "2022-21714": [
+   "2022-10-13",
+   "Rule",
+   "Revisions to the Unverified List; Clarifications to Activities and Criteria That May Lead to Additions to the Entity List"
+  ],
+  "2022-27149": [
+   "2022-12-16",
+   "Rule",
+   "Revisions to the Unverified List and the Entity List"
+  ],
+  "2022-27151": [
+   "2022-12-19",
+   "Rule",
+   "Additions and Revisions to the Entity List and Conforming Removal From the Unverified List"
+  ],
+  "2023-03193": [
+   "2023-02-14",
+   "Rule",
+   "Additions to the Entity List"
+  ],
+  "2023-03929": [
+   "2023-02-27",
+   "Rule",
+   "Additions of Entities to the Entity List"
+  ],
+  "2023-04558": [
+   "2023-03-06",
+   "Rule",
+   "Additions and Revisions of Entities to the Entity List"
+  ],
+  "2023-06171": [
+   "2023-03-24",
+   "Rule",
+   "Revisions to the Unverified List"
+  ],
+  "2023-06663": [
+   "2023-03-30",
+   "Rule",
+   "Additions to the Entity List; Amendment To Confirm Basis for Adding Certain Entities to the Entity List Includes Foreign Policy Interest of Protection of Human Rights Worldwide"
+  ],
+  "2023-07840": [
+   "2023-04-17",
+   "Rule",
+   "Additions and Revisions of Entities to the Entity List"
+  ],
+  "2023-12726": [
+   "2023-06-14",
+   "Rule",
+   "Additions of Entities to the Entity List and Removal of Entity From the Entity List"
+  ],
+  "2023-17243": [
+   "2023-08-14",
+   "Rule",
+   "Expansion of Nuclear Nonproliferation Controls on the People's Republic of China and Macau"
+  ],
+  "2023-18125": [
+   "2023-08-22",
+   "Rule",
+   "Revisions to the Unverified List"
+  ],
+  "2023-21080": [
+   "2023-09-27",
+   "Rule",
+   "Addition of Entities and Revision to Existing Entities on the Entity List; Removal of Existing Entity From the Military End User List"
+  ],
+  "2023-22536": [
+   "2023-10-11",
+   "Rule",
+   "Addition of Entities to the Entity List"
+  ],
+  "2023-22873": [
+   "2023-10-17",
+   "Rule",
+   "Existing Validated End-User Authorizations in the People's Republic of China: Samsung China Semiconductor Co. Ltd. and SK Hynix Semiconductor (China) Ltd."
+  ],
+  "2023-23048": [
+   "2023-10-19",
+   "Rule",
+   "Entity List Additions"
+  ],
+  "2023-23049": [
+   "2023-10-25",
+   "Rule",
+   "Export Controls on Semiconductor Manufacturing Items"
+  ],
+  "2023-23055": [
+   "2023-10-25",
+   "Rule",
+   "Implementation of Additional Export Controls: Certain Advanced Computing Items; Supercomputer and Semiconductor End Use; Updates and Corrections"
+  ],
+  "2023-25557": [
+   "2023-11-17",
+   "Rule",
+   "Entity List Removal"
+  ],
+  "2023-26935": [
+   "2023-12-07",
+   "Rule",
+   "Addition of Entities to the Entity List"
+  ],
+  "2023-27932": [
+   "2023-12-19",
+   "Rule",
+   "Removals From the Unverified List"
+  ],
+  "2023-27928": [
+   "2023-12-20",
+   "Rule",
+   "Additions to the Unverified List"
+  ],
+  "2024-01253": [
+   "2024-01-23",
+   "Rule",
+   "Removals From the Unverified List"
+  ],
+  "2024-03674": [
+   "2024-02-27",
+   "Rule",
+   "Additions of Entities, Revisions of Entries, and Removal of an Entity From the Entity List"
+  ],
+  "2024-03969": [
+   "2024-02-27",
+   "Rule",
+   "Additions of Entities to the Entity List"
+  ],
+  "2024-04382": [
+   "2024-03-01",
+   "Proposed Rule",
+   "Securing the Information and Communications Technology and Services Supply Chain: Connected Vehicles"
+  ],
+  "2024-07760": [
+   "2024-04-11",
+   "Rule",
+   "Addition of Entities to and Revision of Entry on the Entity List"
+  ],
+  "2024-10485": [
+   "2024-05-14",
+   "Rule",
+   "Additions of Entities to the Entity List"
+  ],
+  "2024-14635": [
+   "2024-07-03",
+   "Rule",
+   "Addition of Entities and Revision of Entries on the Entity List"
+  ],
+  "2024-14642": [
+   "2024-07-03",
+   "Rule",
+   "The Unverified List; Additions and Removals"
+  ],
+  "2024-15810": [
+   "2024-07-18",
+   "Rule",
+   "Standards-Related Activities and the Export Administration Regulations"
+  ],
+  "2024-16496": [
+   "2024-07-29",
+   "Proposed Rule",
+   "End-Use and End-User Based Export Controls, Including U.S. Persons Activities Controls: Military and Intelligence End Uses and End Users"
+  ],
+  "2024-16498": [
+   "2024-07-29",
+   "Proposed Rule",
+   "Export Administration Regulations: Crime Controls and Expansion/Update of U.S. Persons Controls"
+  ],
+  "2024-19130": [
+   "2024-08-27",
+   "Rule",
+   "Revisions to the Entity List"
+  ],
+  "2024-19633": [
+   "2024-09-06",
+   "Rule",
+   "Commerce Control List Additions and Revisions; Implementation of Controls on Advanced Technologies Consistent With Controls Implemented by International Partners"
+  ],
+  "2024-21903": [
+   "2024-09-26",
+   "Proposed Rule",
+   "Securing the Information and Communications Technology and Services Supply Chain: Connected Vehicles"
+  ],
+  "2024-23638": [
+   "2024-10-16",
+   "Rule",
+   "Revisions to the Unverified List"
+  ],
+  "2024-24562": [
+   "2024-10-23",
+   "Rule",
+   "Addition of Entities, Revision of an Entry, and Removal of Entries on the Entity List"
+  ],
+  "2024-25411": [
+   "2024-11-01",
+   "Rule",
+   "Additions and Revisions of Entities to the Entity List"
+  ],
+  "2024-28267": [
+   "2024-12-05",
+   "Rule",
+   "Additions and Modifications to the Entity List; Removals From the Validated End-User (VEU) Program"
+  ],
+  "2024-28270": [
+   "2024-12-05",
+   "Rule",
+   "Foreign-Produced Direct Product Rule Additions, and Refinements to Controls for Advanced Computing and Semiconductor Manufacturing Items"
+  ],
+  "2024-29136": [
+   "2024-12-11",
+   "Rule",
+   "Additions to the Entity List"
+  ],
+  "2024-30209": [
+   "2025-01-03",
+   "Proposed Rule",
+   "Securing the Information and Communications Technology and Services Supply Chain: Unmanned Aircraft Systems"
+  ],
+  "2024-31468": [
+   "2025-01-06",
+   "Rule",
+   "Revisions to the Entity List"
+  ],
+  "2025-00480": [
+   "2025-01-16",
+   "Rule",
+   "Additions to the Entity List"
+  ],
+  "2025-00592": [
+   "2025-01-16",
+   "Rule",
+   "Securing the Information and Communications Technology and Services Supply Chain: Connected Vehicles"
+  ],
+  "2025-00704": [
+   "2025-01-16",
+   "Rule",
+   "Addition of Entities to and Revision of Entry on the Entity List"
+  ],
+  "2025-00711": [
+   "2025-01-16",
+   "Rule",
+   "Implementation of Additional Due Diligence Measures for Advanced Computing Integrated Circuits; Amendments and Clarifications; and Extension of Comment Period"
+  ],
+  "2025-00723": [
+   "2025-01-16",
+   "Rule",
+   "Controls on Certain Laboratory Equipment and Related Technology To Address Dual Use Concerns About Biotechnology"
+  ],
+  "2025-05426": [
+   "2025-03-28",
+   "Rule",
+   "Additions and Modifications to the Entity List"
+  ],
+  "2025-05427": [
+   "2025-03-28",
+   "Rule",
+   "Additions to the Entity List"
+  ],
+  "2025-07185": [
+   "2025-04-25",
+   "Rule",
+   "Revisions to the Unverified List"
+  ],
+  "2025-16735": [
+   "2025-09-02",
+   "Rule",
+   "Revocation of Validated End-User Authorizations in the People's Republic of China"
+  ],
+  "2025-17893": [
+   "2025-09-16",
+   "Rule",
+   "Additions and Revisions to the Entity List"
+  ],
+  "2025-19001": [
+   "2025-09-30",
+   "Rule",
+   "Expansion of End-User Controls To Cover Affiliates of Certain Listed Entities"
+  ],
+  "2025-19508": [
+   "2025-10-09",
+   "Rule",
+   "Additions to the Entity List"
+  ],
+  "2025-19846": [
+   "2025-11-12",
+   "Rule",
+   "One Year Suspension of Expansion of End-User Controls for Affiliates of Certain Listed Entities"
+  ],
+  "2025-19858": [
+   "2025-11-12",
+   "Rule",
+   "Revisions to the Entity List"
+  ],
+  "2026-00789": [
+   "2026-01-15",
+   "Rule",
+   "Revision to License Review Policy for Advanced Computing Commodities"
+  ],
+  "2026-06851": [
+   "2026-04-09",
+   "Rule",
+   "Extension of Authorized Integrated Circuit (IC) Designer Status and Application Deadline To Become an Approved IC Designer"
+  ],
+  "2026-22793": [
+   "2026-11-09",
+   "Rule",
+   "Extension of the Suspension of Expansion of End-User Controls for Affiliates of Certain Listed Entities"
+  ],
+  "2026-23529": [
+   "2026-11-19",
+   "Rule",
+   "Addressing Remote Access to Advanced Semiconductors"
+  ],
+  "2026-25447": [
+   "2026-12-15",
+   "Rule",
+   "Implementation of Certain Controls on Critical Quantum and Semiconductor Technologies"
+  ],
+  "2026-26009": [
+   "2026-12-22",
+   "Rule",
+   "Additions and Revisions to the Entity List"
+  ],
+  "2018-09090": [
+   "2018-05-02",
+   "Proposed Rule",
+   "Protecting Against National Security Threats to the Communications Supply Chain Through FCC Programs"
+  ],
+  "2019-27610": [
+   "2020-01-03",
+   "Rule",
+   "Protecting Against National Security Threats to the Communications Supply Chain Through FCC Programs; Huawei Designation; ZTE Designation"
+  ],
+  "2019-27646": [
+   "2020-01-03",
+   "Proposed Rule",
+   "Protecting Against National Security Threats to the Communications Supply Chain Through FCC Programs"
+  ],
+  "2020-08822": [
+   "2020-05-05",
+   "Proposed Rule",
+   "National Security Threats to the Communications Supply Chain Through FCC Programs"
+  ],
+  "2020-09873": [
+   "2020-05-19",
+   "Proposed Rule",
+   "Process Reform for Executive Branch Review of Certain FCC Applications and Petitions Involving Foreign Ownership"
+  ],
+  "2020-17223": [
+   "2020-08-10",
+   "Proposed Rule",
+   "Protecting Against National Security Threats to the Communications Supply Chain Through FCC Programs"
+  ],
+  "2020-24355": [
+   "2020-11-27",
+   "Rule",
+   "Process Reform for Executive Branch Review of Certain FCC Applications and Petitions Involving Foreign Ownership"
+  ],
+  "2021-00052": [
+   "2021-01-13",
+   "Rule",
+   "Protecting Against National Security Threats to the Communications Supply Chain Through FCC Programs"
+  ],
+  "2021-16085": [
+   "2021-08-19",
+   "Proposed Rule",
+   "Protecting Against National Security Threats to the Communications Supply Chain Through the Equipment Authorization Program and the Competitive Bidding Program"
+  ],
+  "2023-04608": [
+   "2023-03-08",
+   "Proposed Rule",
+   "Protecting Against National Security Threats to the Communications Supply Chain Through the Equipment Authorization Program and the Competitive Bidding Program"
+  ],
+  "2023-13040": [
+   "2023-08-01",
+   "Proposed Rule",
+   "Review of International Authorizations To Assess Evolving National Security, Law Enforcement, Foreign Policy, and Trade Policy Risks; Amendment of the Schedule of Application Fees"
+  ],
+  "2024-14491": [
+   "2024-07-05",
+   "Proposed Rule",
+   "Promoting the Integrity and Security of Telecommunications Certification Bodies, Measurement Facilities, and the Equipment Authorization Program"
+  ],
+  "2025-03718": [
+   "2025-03-13",
+   "Proposed Rule",
+   "Review of Submarine Cable Landing License Rules and Procedures To Assess Evolving National Security, Law Enforcement, Foreign Policy, and Trade Policy Risks; Schedule of Application Fees"
+  ],
+  "2025-11360": [
+   "2025-06-20",
+   "Proposed Rule",
+   "Protecting Our Communications Networks by Promoting Transparency Regarding Foreign Adversary Control"
+  ],
+  "2025-13308": [
+   "2025-07-16",
+   "Proposed Rule",
+   "Promoting the Integrity and Security of Telecommunications Certification Bodies, Measurement Facilities, and the Equipment Authorization Program"
+  ],
+  "2025-14970": [
+   "2025-08-07",
+   "Rule",
+   "Promoting the Integrity and Security of Telecommunications Certification Bodies, Measurement Facilities, and the Equipment Authorization Program"
+  ],
+  "2025-19657": [
+   "2025-10-27",
+   "Proposed Rule",
+   "Review of Submarine Cable Landing License Rules and Procedures To Assess Evolving National Security, Law Enforcement, Foreign Policy, and Trade Policy Risks"
+  ],
+  "2025-19658": [
+   "2025-10-27",
+   "Rule",
+   "Review of Submarine Cable Landing License Rules and Procedures To Assess Evolving National Security, Law Enforcement, Foreign Policy, and Trade Policy Risks"
+  ],
+  "2025-21001": [
+   "2025-11-25",
+   "Rule",
+   "Protecting Against National Security Threats to the Communications Supply Chain Through the Equipment Authorization Program"
+  ],
+  "2025-21928": [
+   "2025-12-04",
+   "Proposed Rule",
+   "Protecting Against National Security Threats to the Communications Supply Chain Through the Equipment Authorization Program"
+  ],
+  "2026-06992": [
+   "2026-04-10",
+   "Rule",
+   "Protecting Our Communications Networks by Promoting Transparency Regarding Foreign Adversary Control"
+  ],
+  "2026-09190": [
+   "2026-05-08",
+   "Proposed Rule",
+   "Protecting Against National Security Threats in Domestic Telecommunications Service"
+  ],
+  "2026-09821": [
+   "2026-05-15",
+   "Proposed Rule",
+   "Promoting the Integrity and Security of Telecommunications Certification Bodies, Measurement Facilities, and the Equipment Authorization Program"
+  ],
+  "2026-09822": [
+   "2026-05-15",
+   "Rule",
+   "Promoting the Integrity and Security of Telecommunications Certification Bodies, Measurement Facilities, and the Equipment Authorization Program"
+  ],
+  "2026-15120": [
+   "2026-07-27",
+   "Proposed Rule",
+   "Review of Submarine Cable Landing License Rules and Procedures To Assess Evolving National Security, Law Enforcement, Foreign Policy, and Trade Policy Risks"
+  ],
+  "2026-15123": [
+   "2026-07-27",
+   "Rule",
+   "Review of Submarine Cable Landing License Rules and Procedures To Assess Evolving National Security, Law Enforcement, Foreign Policy, and Trade Policy Risks"
+  ],
+  "2026-16197": [
+   "2026-08-07",
+   "Proposed Rule",
+   "Protecting Against National Security Threats to the Communications Supply Chain Through the Equipment Authorization Program"
+  ],
+  "2026-18535": [
+   "2026-09-11",
+   "Rule",
+   "Protecting Against National Security Threats to the Communications Supply Chain Through the Equipment Authorization Program"
+  ],
+  "2026-26331": [
+   "2026-12-28",
+   "Rule",
+   "Promoting the Integrity and Security of Telecommunications Certification Bodies, Measurement Facilities, and the Equipment Authorization Program"
+  ],
+  "2019-17201": [
+   "2019-08-13",
+   "Rule",
+   "Federal Acquisition Regulation: Prohibition on Contracting for Certain Telecommunications and Video Surveillance Services or Equipment"
+  ],
+  "2019-27824": [
+   "2019-12-31",
+   "Rule",
+   "Defense Federal Acquisition Regulation Supplement: Covered Defense Telecommunications Equipment or Services (DFARS Case 2018-D022)"
+  ],
+  "2020-15293": [
+   "2020-07-14",
+   "Rule",
+   "Federal Acquisition Regulation: Prohibition on Contracting With Entities Using Certain Telecommunications and Video Surveillance Services or Equipment"
+  ],
+  "2020-18772": [
+   "2020-08-27",
+   "Rule",
+   "Federal Acquisition Regulation: Prohibition on Contracting With Entities Using Certain Telecommunications and Video Surveillance Services or Equipment"
+  ],
+  "2021-00612": [
+   "2021-01-15",
+   "Rule",
+   "Defense Federal Acquisition Regulation Supplement: Covered Defense Telecommunications Equipment or Services (DFARS Case 2018-D022)"
+  ],
+  "2021-01234": [
+   "2021-01-19",
+   "Rule",
+   "Securing the Information and Communications Technology and Services Supply Chain"
+  ],
+  "2021-25329": [
+   "2021-11-26",
+   "Proposed Rule",
+   "Securing the Information and Communications Technology and Services Supply Chain; Connected Software Applications"
+  ],
+  "2022-03378": [
+   "2022-02-16",
+   "Rule",
+   "Chinese Military-Industrial Complex Sanctions Regulations"
+  ],
+  "2023-05869": [
+   "2023-03-23",
+   "Proposed Rule",
+   "Preventing the Improper Use of CHIPS Act Funding"
+  ],
+  "2023-11756": [
+   "2023-06-02",
+   "Rule",
+   "Federal Acquisition Regulation: Prohibition on a ByteDance Covered Application"
+  ],
+  "2023-17164": [
+   "2023-08-14",
+   "Proposed Rule",
+   "Provisions Pertaining to U.S. Investments in Certain National Security Technologies and Products in Countries of Concern"
+  ],
+  "2023-20471": [
+   "2023-09-25",
+   "Rule",
+   "Preventing the Improper Use of CHIPS Act Funding"
+  ],
+  "2024-04594": [
+   "2024-03-05",
+   "Proposed Rule",
+   "National Security Division; Provisions Regarding Access to Americans' Bulk Sensitive Personal Data and Government-Related Data by Countries of Concern"
+  ],
+  "2024-08735": [
+   "2024-05-03",
+   "Proposed Rule",
+   "Federal Acquisition Regulation: Prohibition on Certain Semiconductor Products and Services"
+  ],
+  "2024-13923": [
+   "2024-07-05",
+   "Proposed Rule",
+   "Provisions Pertaining to U.S. Investments in Certain National Security Technologies and Products in Countries of Concern"
+  ],
+  "2024-24582": [
+   "2024-10-29",
+   "Proposed Rule",
+   "Provisions Pertaining to Preventing Access to U.S. Sensitive Personal Data and Government-Related Data by Countries of Concern or Covered Persons"
+  ],
+  "2024-25422": [
+   "2024-11-15",
+   "Rule",
+   "Provisions Pertaining to U.S. Investments in Certain National Security Technologies and Products in Countries of Concern"
+  ],
+  "2024-28335": [
+   "2024-12-06",
+   "Rule",
+   "Securing the Information and Communications Technology and Services Supply Chain"
+  ],
+  "2024-31486": [
+   "2025-01-08",
+   "Rule",
+   "Preventing Access to U.S. Sensitive Personal Data and Government-Related Data by Countries of Concern or Covered Persons"
+  ],
+  "2026-03065": [
+   "2026-02-17",
+   "Proposed Rule",
+   "Federal Acquisition Regulation: Prohibition on Certain Semiconductor Products and Services"
+  ],
+  "2026-21786": [
+   "2026-10-26",
+   "Proposed Rule",
+   "Outbound Investment Security Program Regulations"
+  ],
+  "2019-25554": [
+   "2019-11-27",
+   "Proposed Rule",
+   "Securing the Information and Communications Technology and Services Supply Chain"
+  ],
+  "2023-12925": [
+   "2023-06-16",
+   "Rule",
+   "Securing the Information and Communications Technology and Services Supply Chain; Connected Software Applications"
+  ],
+  "2024-01580": [
+   "2024-01-29",
+   "Proposed Rule",
+   "Taking Additional Steps To Address the National Emergency With Respect to Significant Malicious Cyber-Enabled Activities"
+  ],
+  "2023-28627": [
+   "2023-12-28",
+   "Rule",
+   "Preventing the Improper Use of CHIPS Act Funding; Revised Definition of “Material Expansion”"
+  ],
+  "2019-26579": [
+   "2019-12-13",
+   "Rule",
+   "Federal Acquisition Regulation: Prohibition on Contracting for Certain Telecommunications and Video Surveillance Services or Equipment"
+  ],
+  "2026-26453": [
+   "2026-12-29",
+   "Proposed Rule",
+   "Securing the United States Bulk-Power System"
+  ],
+  "2018-22182": [
+   "2018-10-11",
+   "Rule",
+   "Determination and Temporary Provisions Pertaining to a Pilot Program To Review Certain Transactions Involving Foreign Persons and Critical Technologies"
+  ],
+  "2020-00188": [
+   "2020-01-17",
+   "Rule",
+   "Provisions Pertaining to Certain Investments in the United States by Foreign Persons"
+  ],
+  "2021-20430": [
+   "2021-09-24",
+   "Proposed Rule",
+   "Taking Additional Steps To Address the National Emergency With Respect to Significant Malicious Cyber-Enabled Activities"
+  ],
+  "2019-20099": [
+   "2019-09-24",
+   "Proposed Rule",
+   "Provisions Pertaining to Certain Investments in the United States by Foreign Persons"
+  ],
+  "2020-10034": [
+   "2020-05-21",
+   "Proposed Rule",
+   "Provisions Pertaining to Certain Investments in the United States by Foreign Persons"
+  ],
+  "2020-18454": [
+   "2020-09-15",
+   "Rule",
+   "Provisions Pertaining to Certain Investments in the United States by Foreign Persons"
+  ],
+  "2024-26061": [
+   "2024-11-12",
+   "Rule",
+   "Federal Acquisition Regulation: Prohibition on Unmanned Aircraft Systems From Covered Foreign Entities"
+  ],
+  "2018-27558": [
+   "2018-12-21",
+   "Rule",
+   "Defense Federal Acquisition Regulation Supplement: Foreign Commercial Satellite Services and Certain Items on the Commerce Control List (DFARS Case 2018-D020)"
+  ],
+  "2022-28263": [
+   "2023-02-06",
+   "Rule",
+   "Protecting Against National Security Threats to the Communications Supply Chain Through the Equipment Authorization Program"
+  ],
+  "2023-00888": [
+   "2023-01-18",
+   "Rule",
+   "Implementation of Additional Export Controls: Certain Advanced Computing and Semiconductor Manufacturing Items; Supercomputer and Semiconductor End Use; Entity List Modification; Updates to the Controls To Add Macau"
+  ],
+  "2023-13196": [
+   "2023-06-21",
+   "Rule",
+   "Additions of Entities to the Entity List and Removal of Entity From the Entity List; Correction"
+  ],
+  "2024-13148": [
+   "2024-06-18",
+   "Rule",
+   "Implementation of Additional Sanctions Against Russia and Belarus Under the Export Administration Regulations (EAR) and Refinements to Existing Controls"
+  ],
+  "2026-24845": [
+   "2026-12-08",
+   "Rule",
+   "American Security Drone Act of 2023; Unmanned Aircraft System (UAS) List of Associated Elements"
+  ],
+  "2026-26475": [
+   "2026-12-29",
+   "Proposed Rule",
+   "Promoting the Integrity and Security of Telecommunications Certification Bodies, Measurement Facilities, and the Equipment Authorization Program"
+  ],
+  "2021-01765": [
+   "2021-01-25",
+   "Presidential Document",
+   "Protecting Public Health and the Environment and Restoring Science To Tackle the Climate Crisis"
+  ]
+ },
+ "screened": {
+  "Rule": 2079,
+  "Proposed Rule": 1489,
+  "Presidential Document": 627
+ },
+ "notes": {
+  "2021-14656": [
+   "2021-07-12",
+   "Addition of Certain Entities to the Entity List; Revision of Existing Entry on the Entity List; Removal of Entity From the Unverified List; and Addition of Entity to the Military End-User (MEU) List",
+   "移出未经核实名单同时转入实体清单，保留新增"
+  ],
+  "2022-27151": [
+   "2022-12-19",
+   "Additions and Revisions to the Entity List and Conforming Removal From the Unverified List",
+   "转入更严格名单，保留新增"
+  ],
+  "2025-00636": [
+   "2025-01-15",
+   "Framework for Artificial Intelligence Diffusion",
+   "AI 扩散规则未实际执行，依 2026-23529 不计落地或撤回"
+  ],
+  "2026-17231": [
+   "2026-08-24",
+   "Revisions to the Entity List",
+   "仅删除关联地址"
+  ],
+  "2021-13156": [
+   "2021-06-23",
+   "Rescission of Identification of Prohibited Transactions With Respect to TikTok and WeChat",
+   "撤回受司法禁令阻止的微信与 TikTok 措施"
+  ],
+  "2024-07004": [
+   "2024-04-04",
+   "Implementation of Additional Export Controls: Certain Advanced Computing Items; Supercomputer and Semiconductor End Use; Updates and Corrections; and Export Controls on Semiconductor Manufacturing Items; Corrections and Clarifications",
+   "技术修正、澄清及混合影响"
+  ],
+  "2025-02655": [
+   "2025-02-14",
+   "Implementation of Additional Due Diligence Measures for Advanced Computing Integrated Circuits; Amendments and Clarifications; and Extension of Comment Period; Correction",
+   "更正既有许可要求"
+  ],
+  "2025-10050": [
+   "2025-06-11",
+   "Review of Submarine Cable Landing License Rules and Procedures To Assess Evolving National Security, Law Enforcement, Foreign Policy, and Trade Policy Risks; Schedule of Application Fees",
+   "仅延长征求意见期"
+  ],
+  "2020-05194": [
+   "2020-03-12",
+   "Request for Comments on Future Extensions of Temporary General License (TGL)",
+   "临时许可续期征询未计为新增限制"
+  ],
+  "2021-06529": [
+   "2021-03-29",
+   "Securing the Information and Communications Technology and Services Supply Chain: Licensing Procedures",
+   "ICTS 事前许可机制征询方向不确定"
+  ],
+  "2025-06477": [
+   "2025-04-18",
+   "Pertaining To Preventing Access to U.S. Sensitive Personal Data and Government-Related Data by Countries of Concern or Covered Persons",
+   "交叉引用更正"
+  ],
+  "2023-23312": [
+   "2023-11-08",
+   "Existing Validated End-User Authorizations in the People's Republic of China: Samsung China Semiconductor Co. Ltd. and SK hynix Semiconductor (China)) Ltd; Correction",
+   "在华 VEU 授权更正"
+  ],
+  "2024-30937": [
+   "2024-12-30",
+   "Federal Acquisition Regulation: Prohibition on Unmanned Aircraft Systems From Covered Foreign Entities",
+   "无人机采购规则评论期调整"
   ]
  }
 }
