@@ -12,6 +12,11 @@
 .tech .tool>*{max-width:100%;min-width:0}
 .tech .tool input{min-width:min(240px,100%)}
 #hawk .tool input[type=checkbox]{min-width:0;width:auto;accent-color:#137f78}
+#hBands{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0;color:#526779;font-size:13px}
+#hBands>b{margin-right:5px}
+#hBands button{padding:5px 9px;font-size:12px;color:#496174;border:1px solid #dbe5ea;border-radius:6px;background:#fff}
+#hBands strong{padding-left:3px;font-variant-numeric:tabular-nums}
+#hBands button:hover,#hBands [aria-pressed=true]{background:#eaf7f4;color:#006b60;border-color:#27897f}
 #hRows .composite{color:#00695e;font-size:17px}
 #hRows small{display:block;color:#52697e;line-height:1.55}
 #hRows th{white-space:normal}

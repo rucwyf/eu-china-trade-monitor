@@ -36,15 +36,27 @@ function scoreMember(pool,x,domain){
  }
  return {x,n,y,votes,hawk:n?Math.round(100*y/n):null,score:n?Math.round(100*(s+1)/(w+2)):null};
 }
-// Each topic carries one vote in the speech index, even with many related bills.
-function policyMean(items){
+// Sparse evidence is shrunk toward the scale midpoint. A missing record remains null.
+// The same measure can have both an attributed statement and a sponsorship.
+function policyEstimate(items){
  const topics=new Map();
  for(const e of items){
   if(!topics.has(e.topic))topics.set(e.topic,[]);
-  topics.get(e.topic).push(e.score);
+  topics.get(e.topic).push(e);
  }
- return topics.size?Array.from(topics.values()).reduce((sum,values)=>
-  sum+values.reduce((a,b)=>a+b,0)/values.length,0)/topics.size:null;
+ let sum=0,weight=0;
+ const parts=[];
+ for(const [topic,group] of topics){
+  let points=0,mass=0;
+  for(const e of group){
+   const w=e.kind==='联署'?0.5:1;
+   points+=e.score*w;mass+=w;
+  }
+  const value=points/mass,units=Math.min(1,mass);
+  parts.push({topic,value,units});
+  sum+=value*units;weight+=units;
+ }
+ return {score:weight?(sum+50)/(weight+1):null,weight,parts};
 }
 function techScores(members,pool,domain,positions,statementsOnly=false){
  const groups=new Map(),index=new Map();
@@ -65,12 +77,17 @@ function techScores(members,pool,domain,positions,statementsOnly=false){
   }
   // A personal vote supersedes sponsorship of that very measure only in the composite.
   const refs=new Set(vote.votes.map(v=>Math.floor((+v[0].slice(0,4)-1789)/2+1)+'-'+v[1].split(' · ')[0]));
-  const evidence=(index.get(x.id)||index.get(x.electionId)||[]).map(e=>({...e,overlap:refs.has(e.ref)}))
-   .sort((a,b)=>b.day.localeCompare(a.day));
-  const speech=policyMean(evidence),independent=policyMean(evidence.filter(e=>!e.overlap));
+  const records=[...(index.get(x.id)||[]),...(x.electionId&&x.electionId!==x.id?index.get(x.electionId)||[]:[])];
+  const stated=new Set(records.map(e=>e.measure).filter(Boolean));
+  const evidence=records.filter(e=>!e.ref||!stated.has(e.ref))
+   .map(e=>({...e,overlap:refs.has(e.ref||e.measure)})).sort((a,b)=>b.day.localeCompare(a.day));
+  const estimate=policyEstimate(evidence),speech=estimate.score;
+  const independent=policyEstimate(evidence.filter(e=>!e.overlap)).score;
   const combined=ratio==null?speech:independent==null?ratio:(2*ratio+independent)/3;
   const basis=ratio==null?speech==null?'缺少个人证据':'仅言论':independent==null?'仅投票':'投票＋言论';
-  return {...vote,ratio,speech,combined,basis,evidence,independent};
+  const sources=evidence.length===0?'暂无依据':evidence.every(e=>e.kind==='联署')?'仅联署':
+   evidence.every(e=>e.ref)?'含主提':evidence.some(e=>e.ref)?'表态及署名':'公开表态';
+  return {...vote,ratio,speech,combined,basis,evidence,independent,estimate,sources};
  });
  // Calculate before applying UI filters. Never include peer estimates in personal averages.
  for(const row of result){
