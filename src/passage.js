@@ -101,7 +101,7 @@ function projection(r){
   const origin=r[2].startsWith('s')?2:1;
   const scale=(p,side)=>p===1||!side.ref?p:p*side.share/(p*side.share+(1-p)*side.ref);
   const a=scale(base[0],irt[origin]),b=a*scale(base[1]/base[0],irt[3-origin]);
-  scenario=[a,b,b*base[2]/base[1]];
+  scenario=[a,b,b*(base[2]/base[1])];
  }
  const result={key,base,n,first,both,laws,irt,waiting,scenario};
  pgCache.set(r,result);return result;

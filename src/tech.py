@@ -7,7 +7,7 @@ from laws import fetch
 from concurrent.futures import ThreadPoolExecutor
 ROOT=Path(__file__).resolve().parents[1]
 BIS='https://data.trade.gov/downloadable_consolidated_screening_list/v1/consolidated.csv'
-FR='https://www.federalregister.gov/api/v1/documents.json?conditions[agencies][]=industry-and-security-bureau&conditions[publication_date][gte]=2023-01-01&per_page=1000'
+FR='https://www.federalregister.gov/api/v1/documents.json?conditions[agencies][]=industry-and-security-bureau&conditions[publication_date][gte]=2023-01-01&per_page=1000' + ''.join('&fields[]='+k for k in ('title','type','abstract','document_number','html_url','publication_date','effective_on'))
 HOUSE='https://chinaselectcommittee.house.gov'
 PATH={'letters':'media/letters','ccp':'media/investigations','hear':'committee-activity/hearings/all'}
 TYPES={'letters':'调查函','ccp':'调查报告','hear':'听证会'}
@@ -40,11 +40,11 @@ def rules(raw):
             if re.search(r'\badd(?:ing|s)?\b.{0,120}?(?:Entity List|Unverified List)',a,re.I) and re.search(r'\bChina\b',a,re.I):
                 kind='清单新增候选'
                 if k in ADDS or (k[:4]>="2026" and re.search(r"China(?:, People.s Republic of)?(?: \(China\))? \([1-9]\d*\)",a.split("These entities")[0]) and not re.search("remov",a,re.I)):kind="清单新增"
-        out.append([r['publication_date'],kind,t,k,a,r['html_url']])
+        out.append([r['publication_date'],kind,t,k,a,r['html_url'],r.get('effective_on') or ''])
     if len(out)<25:raise ValueError('BIS rules incomplete')
     return sorted(out,reverse=True)
 # Manually reviewed country scope. Mixed-destination decisions are counted once.
-ADDS=set("""2023-03193 2023-03929 2023-04558 2023-06171 2023-06663 2023-07840 2023-12726 2023-21080 2023-22536 2023-23048 2023-26935 2023-27928 2024-03674 2024-03969 2024-07760 2024-10485 2024-14635 2024-14642 2024-19130 2024-23638 2024-24562 2024-25411 2024-28267 2024-29136 2024-31468 2025-00480 2025-00704 2025-05426 2025-05427 2025-07185 2025-17893 2025-19508""".split())
+ADDS=set("""2023-03193 2023-03929 2023-04558 2023-06171 2023-06663 2023-07840 2023-12726 2023-21080 2023-22536 2023-23048 2023-26935 2023-27928 2024-03674 2024-03969 2024-07760 2024-10485 2024-14635 2024-14642 2024-19130 2024-23638 2024-24562 2024-25411 2024-28267 2024-29136 2024-31468 2025-00480 2025-00704 2025-05426 2025-05427 2025-07185 2025-17893 2025-19508 2026-26009""".split())
 TECH=r'\b(?:ai|h200|h20|chips?|semiconductors?|nvidia|huawei|zte|deepseek|tiktok|dji|drones?|quantum|robotics?|robots?|biotech\w*|genomic\w*|telecom\w*|export controls?|supercomput\w*|advanced computing|artificial intelligence|connected vehicle\w*|autonomous vehicles?|technology|technologies|cyber\w*|lidar|sensors?|data security|surveillance|futurewei|satellite\w*|software|aerospace|batteries|battery|microelectronics|5G|communications equipment)\b'
 def oversight(raw,key):
     nodes=html.fromstring(raw.decode('utf8')).xpath('//div[@class="media-body"]')

@@ -30,16 +30,16 @@ table,tbody{display:block}thead{display:none}tbody tr{position:relative;display:
 <nav id="markets" aria-label="类别目录">
 <div class="dirTitle"><span>类别目录</span><button id="fold" title="隐藏目录" aria-label="隐藏目录">‹</button></div>
 <h2><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5m-9 5v9M7.5 5.5l9 5"/></svg>关税</h2><button type="button" data-view="us">美国对华</button><button type="button" data-view="cases">欧盟对华</button><button type="button" data-view="goods">分商品</button><button type="button" data-view="rates">税率</button>
-<h2><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM9 9h6m-6 4h6m-6 4h4"/></svg>法规</h2><button type="button" data-view="laws-us">美国法规</button><button type="button" data-view="laws-eu">欧盟法规</button><button type="button" data-view="controls">美国科技管制</button>
+<h2><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5zM9 9h6m-6 4h6m-6 4h4"/></svg>法规</h2><button type="button" data-view="laws-us">美国法规</button><button type="button" data-view="laws-eu">欧盟法规</button><button type="button" data-view="controls">美国科技管制</button><button type="button" data-view="discretion">S.6088 裁量权</button>
 <h2><svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 4a4 4 0 0 1 0 7m2 3q4 1 4 7"/></svg>政治人物</h2><button type="button" data-view="people-us">美国人物</button><button type="button" data-view="positions">最新持仓推算</button><button type="button" data-view="trades">近期买卖</button><button type="button" data-view="ranking">议员投资能力榜</button><button type="button" data-view="holdings">年末持仓</button><button type="button" data-view="people-eu">欧洲人物</button>
-<h2><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 16l4-7 4 3 6-9"/></svg>指标</h2><button type="button" data-view="hawk">议员科技立场</button><button type="button" data-view="pressure">国会与行政压力</button><button type="button" data-view="gap">政策分歧检验</button>
+<h2><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 16l4-7 4 3 6-9"/></svg>指标</h2><button type="button" data-view="hawk">议员科技立场</button><button type="button" data-view="pressure">国会与行政压力</button><button type="button" data-view="signals">预期与实际管制</button><button type="button" data-view="gap">政策分歧检验</button>
 </nav>
 <main><section class="title"><div><h1>欧盟对华双反进度表</h1><div class="sub" id="asof"></div></div>
 <button class="primary" id="export"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>导出<span class="desktop"> CSV</span></button></section>
 <div id="alert"></div>
 <nav id="views" aria-label="页面导航"><button type="button" data-view="cases">案件进度</button><button type="button" data-view="analysis">统计分析</button><button type="button" data-view="guide">双反流程</button></nav>
 /*laws.html*/
-<section id="techArea" class="tech" hidden><div id="controls"></div><div id="hawk"></div><div id="pressure"></div><div id="gap"></div></section>
+<section id="techArea" class="tech" hidden><div id="controls"></div><div id="hawk"></div><div id="pressure"></div><div id="gap"></div><div id="signals"></div><div id="discretion"></div></section>
 /*person.html*/
 /*usa.html*/
 /*views.html*/

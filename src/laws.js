@@ -59,9 +59,14 @@ const lawView=(()=>{
   modal(r[0]+' · '+r[3],'<div class="uDetail lawInfo"><h2>'+esc(r[1])+'</h2><p>'+esc(kinds[r[2]]||r[2])+'　'+esc(r[9]?.[2]||'')+'　'+esc(domains(r).join(' · '))+'</p>'+
    (europe?'<h3>提出机构</h3><p>'+esc(actor(r))+'　'+esc(r[9]?.[1])+'</p><h3>欧洲议会报告员与党团</h3>':'<h3>'+(agency?'主管机构':'主提案人与党派')+'</h3>')+member(r)+'<div id="pLinks"></div>'+
    (r[8]?'<h3>'+(europe?'议会委员会':agency?'监管优先级':'政策领域')+'</h3><p>'+esc(r[8])+'</p>':'')+
+   (!europe&&datasets().bills.congress===119&&r[0]==='S. 6088'?'<div class="nextCard"><b>第 2–6 节的行政自由裁量权</b><p>逐项查看强制禁令、推定拒绝、豁免与报告义务。</p><button type="button" id="openDiscretion">查看条款评分</button></div>':'')+
    proof+(europe?'':passageCard(r))+'<h3>'+esc(r[3])+'</h3><p>'+(r[5]?'提出 '+esc(r[5])+'　·　':'')+(agency?'议程生成 ':europe?'最新记录 ':'最新行动 ')+esc(latestDate(r))+'</p>'+
    (note(r)?'<p>'+(agency?'议程时间表（含计划）　':'')+esc(note(r))+'</p>':'')+
    (["已成法","未通过或终止"].includes(r[3])?"":planCard(r))+'<p>'+link(official(r),'查看官方记录与完整进展')+'</p>'+voteSection(r)+'</div>');
+  if($('openDiscretion'))$('openDiscretion').onclick=()=>{
+   $('dialog').addEventListener('close',()=>requestAnimationFrame(()=>switchView('discretion')),{once:true});
+   exitPanel(true);
+  };
   bindVotes(r);directory.attach(r,europe);if(!europe)bindProjection(r);
  }
  function exportLaw(){

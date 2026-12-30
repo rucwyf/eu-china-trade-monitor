@@ -164,7 +164,7 @@ const usa=(()=>{
   $('lawArea').hidden=!laws;
   const profiles=id==='people-us'||id==='people-eu'||id==='holdings'||id==='trades'||id==='ranking'||id==='positions';
   $('personArea').hidden=!profiles;
-  const tech=['controls','hawk','pressure','gap'].includes(id);
+  const tech=Object.hasOwn(techTitle,id);
   $('techArea').hidden=!tech;
   if(laws||profiles||tech){
    for(const key of ['views','euFoot','alert','usnav','usFoot','flowFoot','usWarning'])$(key).hidden=true;
