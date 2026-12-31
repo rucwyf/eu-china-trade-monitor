@@ -1,4 +1,4 @@
-const techTitle={partyforecast:'国会压力 · 分党预测',signals:'对华科技管制 · 预期与实际',discretion:'S.6088 · 行政自由裁量权',controls:'美国对华科技管制',hawk:'对华科技管制鹰派指数',pressure:'国会压力与行政管制强度',gap:'国会与行政部门政策分歧'};
+const techTitle={alignment:'总统党派与参众两院',partyforecast:'国会压力 · 分党预测',signals:'对华科技管制 · 预期与实际',discretion:'S.6088 · 行政自由裁量权',controls:'美国对华科技管制',hawk:'对华科技管制鹰派指数',pressure:'国会压力与行政管制强度',gap:'国会与行政部门政策分歧'};
 const listNames={EL:'实体清单',UVL:'未经核实名单',MEU:'军事最终用户',CMIC:'涉军工复合体企业',DPL:'被拒绝人员'};
 const partyText={R:'共和党',D:'民主党',RD:'两党',I:'独立人士','':'归属未核实'};
 const nums=items=>'<div class="nums">'+items.map(([a,b])=>'<div>'+esc(a)+'<b>'+esc(String(b))+'</b></div>').join('')+'</div>';
@@ -18,6 +18,7 @@ async function showTech(id){
  for(const k in techTitle)$(k).replaceChildren();
  if(id==='discretion')return plLaw(a);
  if(id==='signals')return plSignals(a);
+ if(id==='alignment')return agView(a);
  if(id==='partyforecast')return pfView(a);
  if(id==='controls')return controlView(a);
  const book=window.LAWBOOK.bills;
@@ -186,6 +187,8 @@ function monthsTech(a,span,chamber=""){
 /*policy_ui.js*/
 /*party_model.js*/
 /*party_ui.js*/
+/*alignment_model.js*/
+/*alignment_ui.js*/
 function policyChart(series,keys){
  const palette={E:['预期压力','#096f68'],Y:[series.some(r=>r.Y<0)?'实际净管制':'实际收紧','#b55428'],P:['预期 PCA','#5454b1'],Q:['实际 PCA','#ae7310'],C:['国会','#137f78'],R:['共和党','#b64b37'],D:['民主党','#3469bb'],joint:['共识','#8a67ab'],A:['行政','#bb7e18'],gap:['分歧','#215978']};
  const compact=['E','Y','P','Q'].includes(keys[0]),w=Math.max(740,series.length*(compact?9:24)+60),dx=(w-80)/(series.length-1||1),x=i=>42+i*dx,isGap=keys.length===1||keys.includes('Y')&&series.some(r=>r.Y<0),y=v=>isGap?134-v*1.1:236-v*2.14;

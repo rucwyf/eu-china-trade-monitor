@@ -7,7 +7,7 @@ function pfView(db){
  '<select id="pfTarget" aria-label="预测目标"><option>月均政策强度</option><option>至少一次的概率</option></select>'+
  '<select id="pfRelief" aria-label="延期计入"><option>放松含延期</option><option>放松不含延期</option></select>'+
  '<select id="pfBase" aria-label="基准"><option>对比行政历史模型</option><option>对比历史均值</option></select>'+
- '<button id="pfReset">恢复默认</button></div><p id="pfSample"></p>'+
+ '<button id="pfReset">恢复默认</button><button type="button" data-view="alignment">总统党派与两院</button></div><p id="pfSample"></p>'+
  '<div class="pfPair" id="pfGrid"></div><p id="pfLegend"></p><div id="pfFinding" class="plNote"></div></section>'+
  '<section class="panel" id="pfDetail"></section><section class="panel" id="pfMore"></section>';
  const form=$('pfForm'),horizons=[1,3,6,12],sides=['收紧','放松'],cache=new Map();

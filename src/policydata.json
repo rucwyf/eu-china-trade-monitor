@@ -3007,5 +3007,23 @@
    "Federal Acquisition Regulation: Prohibition on Unmanned Aircraft Systems From Covered Foreign Entities",
    "无人机采购规则评论期调整"
   ]
- }
+ },
+ "presidencies": [
+  [
+   "2017-01-20",
+   "R",
+   "特朗普第一任"
+  ],
+  [
+   "2021-01-20",
+   "D",
+   "拜登"
+  ],
+  [
+   "2025-01-20",
+   "R",
+   "特朗普第二任"
+  ]
+ ],
+ "termSource": "https://www.inaugural.senate.gov/past-inaugural-ceremonies/"
 }

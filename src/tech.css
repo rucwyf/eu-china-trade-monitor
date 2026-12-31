@@ -77,3 +77,20 @@
 .pfPlot svg{display:block;width:100%;max-width:1000px;margin:auto;fill:#50677c;font-size:13px}
 .pfPlot small{margin-left:12px}
 @media(max-width:550px){.pfPair{gap:14px}.pfMatrix,.pfFoot{gap:2px}.pfMatrix b,.pfMatrix span,.pfFoot,.tech .pfMatrix button{font-size:11px}.pfMatrix b{padding-left:3px}.pfPlot{overflow:auto}.pfPlot svg{min-width:570px}.pfPlot small{margin:0;display:block}}
+
+.tech .agMini{min-width:500px}
+.agMini .agVal{display:block;min-width:65px;text-align:center;font-size:15px;font-weight:650;padding:9px 6px;background:#f2f6f9;border-radius:5px;font-variant-numeric:tabular-nums}
+.agMini .agGood{background:#def2ec;color:#086354}.agMini .agBad{background:#fbece2;color:#994525}
+.agMini .agVal small{display:block;font-size:11px;font-weight:400;padding-top:4px}
+.tech .agMini :is(td,th):not(:first-child){text-align:center;padding:5px}
+#agCondition .plNote{margin:15px 0}
+@media(max-width:600px){.tech .agMini{min-width:0}.tech .agMini :is(td,th):not(:first-child){padding:3px 1px;font-size:11px}.agMini .agVal{min-width:48px;font-size:11px;padding:10px 2px}.tech .agMini :is(th,td):first-child{font-size:11px;white-space:normal;max-width:83px;padding:7px 3px}}
+
+/* Keep the comparison matrix aligned when the main case table switches to cards. */
+.tech table.plTable{display:table}
+.tech .plTable thead{display:table-header-group}
+.tech .plTable tbody{display:table-row-group}
+.tech .plTable tr{display:table-row;position:static;cursor:default}
+.tech .plTable :is(td,th){display:table-cell}
+.tech .agMini .agVal small{font-size:11px}
+@media(max-width:600px){.tech .agMini{table-layout:fixed}.tech .agMini .agVal{min-width:0;font-size:11px}.tech .agMini :is(td,th){white-space:normal;overflow-wrap:anywhere}}

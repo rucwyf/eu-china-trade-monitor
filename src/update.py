@@ -183,7 +183,7 @@ def render(db):
         if not c['url'].startswith(TRON) or not all(e['url'].startswith(('https://eur-lex.europa.eu/','https://tron.trade.ec.europa.eu/')) for e in c['events']):
             raise ValueError('Unexpected link '+c['no'])
     page=(ROOT/'src/page.html').read_text('utf8')
-    for asset in ('views.css', 'views.html', 'views.js', 'usa.css', 'usa.html', 'usa.js', 'flows.js', 'laws.css', 'laws.html', 'laws.js', 'fields.js', 'votes.js', 'next.js', 'passage.js', 'person.js', 'person.css', 'person.html', 'compare.js', 'network.js', 'records.js', 'china.js', 'stocks.js', 'stocks.css', 'ledger.js', 'ledger.css', 'series.js', 'eventstudy.js', 'impact.js', 'rankstats.js', 'ranking.js', 'tech.js','ballots.js','inference.js','tech.css','policy_math.js','policy_ui.js','party_model.js','party_ui.js','loader.js','sources.js','sources.css'):
+    for asset in ('views.css', 'views.html', 'views.js', 'usa.css', 'usa.html', 'usa.js', 'flows.js', 'laws.css', 'laws.html', 'laws.js', 'fields.js', 'votes.js', 'next.js', 'passage.js', 'person.js', 'person.css', 'person.html', 'compare.js', 'network.js', 'records.js', 'china.js', 'stocks.js', 'stocks.css', 'ledger.js', 'ledger.css', 'series.js', 'eventstudy.js', 'impact.js', 'rankstats.js', 'ranking.js', 'tech.js','ballots.js','inference.js','tech.css','policy_math.js','policy_ui.js','party_model.js','party_ui.js','alignment_model.js','alignment_ui.js','loader.js','sources.js','sources.css'):
         page=page.replace('/*'+asset+'*/',(ROOT/'src'/asset).read_text('utf8'))
     us=json.loads((ROOT/'us.json').read_text('utf8'))
     if len(us['lines'])<18000:raise ValueError('Incomplete US schedule')

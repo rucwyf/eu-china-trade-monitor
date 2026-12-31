@@ -1,6 +1,6 @@
 // Congressional signals only. Use the same origins and administration-only benchmark for all three.
-function pfInputs(db,span,noDelay=false){
- const series=monthsTech(db,span).filter(r=>!r.partial),all=plPanel(db,1).raw;
+function pfInputs(db,span,noDelay=false,chamber=''){
+ const series=monthsTech(db,span,chamber).filter(r=>!r.partial),all=plPanel(db,1).raw;
  const admin=all.map(r=>r.events.filter(e=>!(noDelay&&e.k==='delay')).filter(e=>e.w<0||['rule','el','uvl'].includes(e.k)).map(e=>({
    from:(db.policy.meta[e.ref]?.[0]||e.day).slice(0,7),w:e.w
  })));
@@ -35,7 +35,7 @@ function pfFit(train,now){
  });
  return {base:base(now),preds};
 }
-function pfStudy(inputs,{span=3,solo=false,delta=false,binary=false,flat=false}={}){
+function pfStudy(inputs,{span=3,solo=false,delta=false,binary=false,flat=false,minTrain=24,extra=null}={}){
  const rows=inputs.rows,out=[],detail=[];
  const signal=r=>solo?r.solo:r.normal;
  const bound=v=>Math.max(0,binary?Math.min(1,v):v);
@@ -58,16 +58,17 @@ function pfStudy(inputs,{span=3,solo=false,delta=false,binary=false,flat=false}=
   for(const row of sample){
    if(row.month<'2023-01')continue;
    const train=sample.filter(o=>o.end<=row.month).map(o=>({...o,y:o.target(row.month)}));
-   if(train.length<24)continue;
+   if(train.length<minTrain)continue;
    const fit=pfFit(train,row);
    const r={h,side,month:row.month,end:row.end,n:train.length,a:row.a,x:row.x,y:row.y,base:bound(fit.base),
     values:fit.preds.map(p=>bound(p.value)),beta:fit.preds.map(p=>p.beta)};
+   if(extra)r.extra=extra(train,row,h);
    tests.push(r);detail.push(r);
   }
   const n=tests.length,loss=tests.map(r=>(r.base-r.y)**2),mse=plMean(loss);
   const hits=tests.filter(r=>r.y>0).length;
   const degenerate=new Set(tests.map(r=>r.y)).size<2;
-  for(const j of [0,1,2]){
+  for(let j=0;j<(inputs.rows[0]?.normal.length||0);j++){
    const errors=tests.map(r=>(r.values[j]-r.y)**2);
    const model=plMean(errors),diff=mse-model;
    const used=tests.filter(r=>r.beta[j]!=null);

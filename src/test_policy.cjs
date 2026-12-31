@@ -123,3 +123,51 @@ const check=ctx.pfStudy(altered).detail[0];
 assert.deepEqual([...check.values],[...sample.values]);
 assert.equal(check.y,sample.y+300);
 console.log('Party forecasts, sign splits, publication timing and Holm tests passed');
+
+vm.runInNewContext(read('src/alignment_model.js'),ctx);
+const agOpts={span:3,clean:true};
+const agGroups=['','参院','众院'].map(ch=>{
+ const input=ctx.agInputs(db,3,false,false,ch);
+ return {input,tests:ctx.agForecast(input,agOpts)};
+});
+const gov=ctx.agRun(agGroups,agOpts);
+assert.equal(gov.results.length,24);
+assert.equal(gov.effects.length,24);
+for(const {input,tests} of agGroups){
+ assert.equal(input.rows.find(r=>r.month==='2025-03').first,'2025-01');
+ assert.equal(input.rows.find(r=>r.month==='2025-04').first,'2025-02');
+ assert(!tests.find(t=>t.month==='2025-03').clean);
+ assert(tests.find(t=>t.month==='2025-04').clean);
+ for(const r of tests){
+  const origin=input.rows.findIndex(v=>v.month===r.month);
+  const isTransition=['2021-01','2025-01'].some(m=>input.rows[origin].first<=m&&r.end>=m);
+  assert.equal(r.clean,!isTransition);
+  if(!r.clean)assert.equal(r.extra,null);
+  if(r.clean){
+   const republican=input.terms[r.term][1]==='R';
+   assert.equal(r.x[0],r.x[republican?2:3]);
+   assert.equal(r.x[1],r.x[republican?3:2]);
+  }
+  if(r.extra)assert(r.extra.every(v=>Number.isFinite(v)&&v>=0));
+ }
+}
+for(const x of gov.results){
+ assert(x.rs.every(r=>r.clean));
+ assert.equal(x.split[0]+x.split[1],x.n);
+ assert(x.inc.n<=x.n);
+ if(!x.chamber){
+  const initial=pf.detail.filter(r=>r.h===x.h&&r.side===x.side);
+  for(const r of x.rs){
+   const old=initial.find(t=>t.month===r.month);
+   assert.equal(r.values[0],old.values[1]);
+   assert.equal(r.values[1],old.values[0]);
+  }
+ }
+}
+for(const ef of gov.effects){
+ if(ef.delta!=null)assert(Math.abs(ef.rep-ef.dem-ef.delta)<1e-9);
+ if(ef.adj!=null)assert(ef.adj>=ef.p&&ef.adj<=1);
+}
+const common=ctx.agRun(agGroups,{...agOpts,common:true});
+for(const x of common.results)assert.equal(x.n,common.results.find(r=>r.side===x.side&&r.h===x.h).n);
+console.log('Presidential calendar, chambers, common observations and slope comparisons passed');
