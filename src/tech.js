@@ -1,4 +1,4 @@
-const techTitle={signals:'对华科技管制 · 预期与实际',discretion:'S.6088 · 行政自由裁量权',controls:'美国对华科技管制',hawk:'对华科技管制鹰派指数',pressure:'国会压力与行政管制强度',gap:'国会与行政部门政策分歧'};
+const techTitle={partyforecast:'国会压力 · 分党预测',signals:'对华科技管制 · 预期与实际',discretion:'S.6088 · 行政自由裁量权',controls:'美国对华科技管制',hawk:'对华科技管制鹰派指数',pressure:'国会压力与行政管制强度',gap:'国会与行政部门政策分歧'};
 const listNames={EL:'实体清单',UVL:'未经核实名单',MEU:'军事最终用户',CMIC:'涉军工复合体企业',DPL:'被拒绝人员'};
 const partyText={R:'共和党',D:'民主党',RD:'两党',I:'独立人士','':'归属未核实'};
 const nums=items=>'<div class="nums">'+items.map(([a,b])=>'<div>'+esc(a)+'<b>'+esc(String(b))+'</b></div>').join('')+'</div>';
@@ -18,6 +18,7 @@ async function showTech(id){
  for(const k in techTitle)$(k).replaceChildren();
  if(id==='discretion')return plLaw(a);
  if(id==='signals')return plSignals(a);
+ if(id==='partyforecast')return pfView(a);
  if(id==='controls')return controlView(a);
  const book=window.LAWBOOK.bills;
  const bills=[...book.rows,...book.archive].filter(r=>book.china?.[r[0]]?.code.startsWith('科技')).map(r=>({r,code:book.china[r[0]].code.split('|'),sign:book.china[r[0]].cosign}));
@@ -183,6 +184,8 @@ function monthsTech(a,span,chamber=""){
 /*inference.js*/
 /*policy_math.js*/
 /*policy_ui.js*/
+/*party_model.js*/
+/*party_ui.js*/
 function policyChart(series,keys){
  const palette={E:['预期压力','#096f68'],Y:[series.some(r=>r.Y<0)?'实际净管制':'实际收紧','#b55428'],P:['预期 PCA','#5454b1'],Q:['实际 PCA','#ae7310'],C:['国会','#137f78'],R:['共和党','#b64b37'],D:['民主党','#3469bb'],joint:['共识','#8a67ab'],A:['行政','#bb7e18'],gap:['分歧','#215978']};
  const compact=['E','Y','P','Q'].includes(keys[0]),w=Math.max(740,series.length*(compact?9:24)+60),dx=(w-80)/(series.length-1||1),x=i=>42+i*dx,isGap=keys.length===1||keys.includes('Y')&&series.some(r=>r.Y<0),y=v=>isGap?134-v*1.1:236-v*2.14;
@@ -208,7 +211,7 @@ function coverageTable(events){
 }
 function panelView(id,a){
  const gap=id==='gap';
- $(id).innerHTML='<div class="panel"><div class="tool"><b>月度观察</b><select id="tSpan"><option value="3">滚动 3 个月</option><option value="1">当月</option><option value="6">滚动 6 个月</option></select><select id="tSource" aria-label="国会压力样本"><option value="">国会压力 · 全部来源</option><option value="参院">压力仅取参院来源</option><option value="众院">压力仅取众院来源</option></select><select id="tMonth"  aria-label="观察月"></select>'+(gap?'':'<select id="tLines"><option>总体与行政</option><option>两党与共识</option></select>')+'</div><div id="tNumbers"></div><div id="policyChart"></div><p>点击图中月份查阅窗口内的原始事件。最后一个月可能不完整。来源筛选只改变监督事件与国会压力，预测目标仍为两院提案和行政新增。</p>'+coverageTable(techEvents(a))+'<details><summary>计分公式与样本范围</summary><p>国会压力 C 按听证、调查函各 1，调查报告、法定监督各 2，传票 3 加总。共和党、民主党分别计入可识别的本党和联名事件。共识 = 两党共同事件权重 / 可辨党派事件权重 × 100，无分母留空。只反映样本内共同参与度。</p><p>行政强度 A 取 BIS 公报中确认有对华 EL 或 UVL 新增的文件数，同一文件多主体只计 1。含增删并行文件，不计撤销、纯修订及待核候选，零分表示未识别到新增。两侧均按 100 × 月均值 /（月均值 + 基准）缩放，国会基准 2，行政基准 2/3，属人为设定，分数对权重敏感。分歧 G = C − A，正值表示国会分数更高。</p>'+howTech+'</details></div>'+
+ $(id).innerHTML='<div class="panel"><div class="tool"><b>月度观察</b><select id="tSpan"><option value="3">滚动 3 个月</option><option value="1">当月</option><option value="6">滚动 6 个月</option></select><select id="tSource" aria-label="国会压力样本"><option value="">国会压力 · 全部来源</option><option value="参院">压力仅取参院来源</option><option value="众院">压力仅取众院来源</option></select><select id="tMonth"  aria-label="观察月"></select>'+(gap?'':'<select id="tLines"><option>总体与行政</option><option>两党与共识</option></select><button data-view="partyforecast">分党预测</button>')+'</div><div id="tNumbers"></div><div id="policyChart"></div><p>点击图中月份查阅窗口内的原始事件。最后一个月可能不完整。来源筛选只改变监督事件与国会压力，预测目标仍为两院提案和行政新增。</p>'+coverageTable(techEvents(a))+'<details><summary>计分公式与样本范围</summary><p>国会压力 C 按听证、调查函各 1，调查报告、法定监督各 2，传票 3 加总。共和党、民主党分别计入可识别的本党和联名事件。共识 = 两党共同事件权重 / 可辨党派事件权重 × 100，无分母留空。只反映样本内共同参与度。</p><p>行政强度 A 取 BIS 公报中确认有对华 EL 或 UVL 新增的文件数，同一文件多主体只计 1。含增删并行文件，不计撤销、纯修订及待核候选，零分表示未识别到新增。两侧均按 100 × 月均值 /（月均值 + 基准）缩放，国会基准 2，行政基准 2/3，属人为设定，分数对权重敏感。分歧 G = C − A，正值表示国会分数更高。</p>'+howTech+'</details></div>'+
  (gap?'<div class="panel"><h3>分歧扩大之后，行政管制如何变化？</h3><div class="tool"><select id="gapBasis" aria-label="结果口径"><option>净管制（含放松）</option><option>只计新增收紧</option></select><select id="gapType"><option>绝对分歧 |G| 扩大</option><option selected>国会相对行政走强 · G 上升</option></select><select id="gapH"><option value="1">未来 1 个月</option><option value="3" selected>未来 3 个月</option><option value="6">未来 6 个月</option></select></div><div id="plGap"></div><h3>原口径 · 立法及清单事件</h3><div id="gapCompare"></div><p>按月对比上月，分别计算两组在随后完整窗口内至少出现一次指定事件的月份比例。国会端统计提出限制性法案，行政端统计 BIS 清单新增公告。提案不等于成法。剔除未完月和未来窗口不足的月份。</p><details><summary>如何判断显著性和预测力</summary><p>差异为上升组减去其余组。区间与双侧 p 值按线性概率模型和 Newey–West 标准误计算，Bartlett 权重、滞后 6 个月、正态近似。每种分歧定义和滚动期内，对两类事件 × 三个预测期做 Bonferroni 校正，显著性阈值 5%。默认滚动 3 个月、绝对分歧，其他设置供敏感性分析。区间未校正。另按窗口内件数做同口径辅助检验，避免长窗口内每月均有提案时无法比较，按件数检验单独校正。</p><p>逐月回测从 36 个已知结果开始，只使用截至预测月已经走完后续窗口的历史记录，分别用所在组和全样本历史频率预测，均加一平滑。Brier 改善 = 基准均方误差 − 分组均方误差，正值代表加入分歧信号后误差下降。对两者逐期损失差单独做同口径检验。件数预测比较分组和总体历史平均件数，不做平滑，均方误差改善同样是正值较好。回测期内结果恒定时不报告概率改善的显著性。各检验分组校正，未对切换来源等全部探索性选择统一校正。</p></details><p class="warn">回测按事件日回填，历史披露时滞、2023 年起委员会来源扩展及不同阶段覆盖差异都可能影响结果。重叠窗口减少独立信息量。组间关联不等于因果，回测也不代表实时预测表现。</p></div>':'')+
  '<div class="panel"><div class="tool"><b id="eTitle"></b><select id="eScope"><option>当前窗口</option><option>全部历史</option></select><input id="eSearch" type="search" aria-label="检索历史" placeholder="标题、法案号、议员或年份"><select id="eKind"><option value="">全部事件</option></select><select id="eChamber"><option value="">全部来源</option><option>参院</option><option>众院</option></select><select id="eParty"><option value="">全部归属</option><option value="R">共和党参与</option><option value="D">民主党参与</option><option value="RD">两党共同</option></select></div><p id="eInfo"></p><details><summary>样本与计数说明</summary><p>2018 年起筛查 GovInfo 第 115 至 119 届两院法案与联合决议的标题、摘要，覆盖涉华主体和外国对手等间接条款。限制性提案按提出日计，每个案号一次，含不同届、两院平行版本。候选可能只在背景提及，方向未核，不计入收紧事件。历史分类固定，新提案按原始标题同时命中涉华、技术和限制用语初筛。</p><p>记名票按官方表决去重，程序票和综合法案可在鹰派指数页查看分类。来源按发布机构或听证文号标识，跨院联名未必有两条记录。议员指数只用选定点名票。法案归属取主提人，法案和投票均不重复计入国会压力。早年函件、非记名行动与未刊发听证覆盖有限，零值表示本样本未检出。</p></details><div id="eventRows"></div></div>';
  const archive=techEvents(a),count=k=>archive.filter(e=>e.kind===k).length;

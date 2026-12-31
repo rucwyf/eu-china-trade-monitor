@@ -90,3 +90,36 @@ for(const h of [1,3,6]){
  assert.equal(scores[0].n,data.rows.filter(r=>!r.partial&&r.month>='2023-01').length-h);
  assert(scores.every(v=>v.rmse>=0));
 }
+
+// Both outcomes use the same monthly origins and the same benchmark for all parties.
+vm.runInNewContext(read('src/party_model.js'),ctx);
+const inputs=ctx.pfInputs(db,3),pf=ctx.pfStudy(inputs);
+assert.equal(pf.out.length,24);
+assert.equal(inputs.rows.at(-1).month,panel.at(-2).month);
+assert(pf.out.every(r=>r.p==null||r.p<=r.adj&&r.adj<=1));
+for(const h of [1,3,6,12])for(const side of [0,1]){
+ const set=pf.out.filter(r=>r.h===h&&r.side===side);
+ assert.equal(set.length,3);
+ const tests=pf.detail.filter(r=>r.h===h&&r.side===side);
+ assert(set.every(r=>r.n===tests.length&&r.mse===set[0].mse));
+ for(const r of tests){
+  const i=inputs.rows.findIndex(o=>o.month===r.month);
+  assert.equal(r.n,i-h+1);
+  assert.equal(r.end,inputs.rows[i+h].month);
+  assert.equal(r.y,inputs.rows.slice(i+1,i+h+1).flatMap(o=>o.events).reduce((s,e)=>s+Math.max(0,(side?-1:1)*e.w),0)/h);
+  assert(r.values.every(v=>v>=0));
+ }
+}
+const probability=ctx.pfStudy(inputs,{binary:true,delta:true});
+assert(probability.detail.every(r=>[0,1].includes(r.y)&&r.values.every(v=>v>=0&&v<=1)));
+assert(probability.out.filter(r=>r.hits===r.n||!r.hits).every(r=>r.gain===null));
+const unique=ctx.pfStudy(ctx.pfInputs(db,3,true),{solo:true,flat:true});
+assert(unique.detail.every(r=>r.a===0));
+assert(unique.detail.every((r,i)=>r.side?r.y<=pf.detail[i].y:r.y===pf.detail[i].y));
+// Revising the next month's result must never change a forecast already issued.
+const altered=JSON.parse(JSON.stringify(inputs)),sample=pf.detail[0];
+altered.rows.find(o=>o.month===sample.end).events.push({from:sample.end,w:300});
+const check=ctx.pfStudy(altered).detail[0];
+assert.deepEqual([...check.values],[...sample.values]);
+assert.equal(check.y,sample.y+300);
+console.log('Party forecasts, sign splits, publication timing and Holm tests passed');
